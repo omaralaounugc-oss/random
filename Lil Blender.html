@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lil Blender – Roblox Model Builder</title>
+<style>
+:root{--bg:#eceef2;--p:#fff;--p2:#f1f3f6;--bd:#d6dae2;--tx:#1c2029;--mu:#667085;--ac:#2f6df6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--p:#1f2227;--p2:#2a2e35;--bd:#363b44;--tx:#e8eaee;--mu:#8e96a5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171b;--p:#1f2227;--p2:#2a2e35;--bd:#363b44;--tx:#e8eaee;--mu:#8e96a5;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header b{font-size:15px;margin-right:auto;letter-spacing:.2px}
+button{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:150px 1fr 300px}
+aside{background:var(--p);overflow:auto;padding:12px}
+#L{border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}#L button{text-align:left}
+#R{border-left:1px solid var(--bd)}
+h5{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)}h5:first-child{margin-top:0}
+#view{position:relative;min-height:0;overflow:hidden;background:#1b1e26}#view canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#9aa3b5;font-size:12px;pointer-events:none}
+#hint{color:var(--mu);padding:30px 6px;text-align:center;line-height:1.6}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>button{flex:1}
+#qs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#qs button{padding:6px 2px;font-size:11px}
+#pt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#pt button{padding:2px;border-radius:6px;line-height:0}#pt button.on{outline:2px solid var(--ac)}#pt canvas{width:100%;border-radius:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cols label{font-size:11px;color:var(--mu)}
+input[type=color]{width:100%;height:32px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none;display:block}
+input[type=text]{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;font:inherit}
+label.r{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:6px;margin:4px 0;color:var(--mu)}label.r output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac)}
+#vt{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap}#vt button{background:#262b36d9;color:#e8eaee;border-color:#3d4453;padding:6px 11px}#vt button.on{background:var(--ac)}#ol{display:flex;flex-direction:column;gap:3px}#ol button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;font-size:12px}
+.n3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.n3 label{font-size:11px;color:var(--mu)}.n3 input{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 6px;font:inherit}
+#lib{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#lib button{width:46px;height:46px;padding:0;background-size:cover;background-position:center}#lib button.on{outline:2px solid var(--ac)}
+#sw{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}#sw button{width:24px;height:24px;padding:0;border-radius:50%}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#8a93a6;font-size:16px;text-align:center;line-height:1.8}
+#drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#2f6df655;color:#fff;font-size:18px;border:3px dashed #fff;pointer-events:none}
+#ov,#ai{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#ov .bx,#ai .bx{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:12px;width:min(760px,100%);display:flex;flex-direction:column;gap:8px}
+#ov textarea,#ai textarea{height:55vh;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;font:12px ui-monospace,Menlo,monospace;padding:8px;resize:none}
+#ai textarea{height:110px;font:14px system-ui,sans-serif}#aix button{flex:none;font-size:12px}
+@media(max-width:860px){body{height:auto}main{grid-template-columns:1fr}#view{height:55vh}#L{flex-direction:row;flex-wrap:wrap;border:0}#R{border:0}}
+</style></head><body>
+<header><b>Lil Blender</b><button id="bnew">New</button><button id="bun">Undo</button><button id="bre">Redo</button><button id="bai" class="pri">Ask Claude</button><button class="pri" id="bex">Export to Roblox</button></header>
+<main>
+<aside id="L"><h5>Add part</h5>
+<button data-add="box">Block</button><button data-add="plate">Plate (floor)</button><button data-add="wall">Wall</button><button data-add="pillar">Pillar</button><button data-add="cyl">Cylinder</button><button data-add="wheel">Wheel</button><button data-add="ball">Sphere</button><button data-add="wedge">Ramp</button><h5>Ready-made</h5><button data-tp="Tree">Tree</button><button data-tp="House">House</button><button data-tp="Table">Table</button><button data-tp="Chair">Chair</button><button data-tp="Lamp">Street lamp</button><button data-tp="Fence">Fence</button><button data-tp="Stairs">Stairs</button><button data-tp="Car">Car</button>
+<h5>Parts</h5><div id="ol"></div></aside>
+<div id="view"><div id="vt"><button data-v="persp">3D</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="top">Top</button><button data-v="focus">Focus</button><button data-v="spin">Spin</button></div><div id="tip">Drag: orbit · Right-drag / 2 fingers: pan · Scroll / pinch: zoom · Double-click: focus · Arrows: nudge · F: focus · W / E / R: move / rotate / size</div><div id="empty">Empty scene<br>Pick a part on the left to start building</div><div id="drop">Drop image to texture the selected part</div></div>
+<aside id="R">
+<div id="hint">Click a part to edit it,<br>or add one from the left.</div>
+<div id="ctl" hidden>
+<input type="text" id="nm" placeholder="Part name">
+<h5>Transform</h5>
+<div class="row"><button data-mode="translate" class="on">Move</button><button data-mode="rotate">Rotate</button><button data-mode="scale">Size</button><button id="spc" title="Gizmo space">World</button></div>
+<label style="display:block;margin-top:6px;color:var(--mu)"><input type="checkbox" id="snp" checked> Snap to grid</label><div class="row" style="margin-top:8px"><button data-r="x">Turn X 90°</button><button data-r="y">Turn Y 90°</button><button data-r="z">Turn Z 90°</button></div><div class="row" style="margin-top:6px"><button id="flr">Drop to floor</button></div>
+<h5>Quick looks (one click)</h5><div id="qs"></div>
+<h5>My photo</h5><button id="up" class="pri" style="width:100%">Upload photo as texture</button><div id="lib"></div>
+<div id="pctl" hidden><div class="row" style="margin-top:6px"><button data-pm="fit">One picture</button><button data-pm="tile">Repeat</button></div><div class="row" style="margin-top:6px"><button id="prot">Turn photo</button><button id="pfl">Flip</button><button id="prm">Remove</button></div></div>
+<h5>Texture pattern</h5><div id="pt"></div>
+<div class="cols" style="margin-top:8px"><div><label>Main colour</label><input type="color" id="c1"></div><div><label>Second colour</label><input type="color" id="c2"></div></div>
+<div id="sw"></div><label class="r">Tile size<input type="range" id="tl" min="1" max="16" step="1"><output></output></label>
+<button id="all" style="width:100%;margin-top:8px">Apply look to all parts</button><input type="file" id="fi" accept="image/*" hidden>
+<h5>Surface</h5>
+<label class="r">Shiny<input type="range" id="shy" min="0" max="1" step=".05"><output></output></label>
+<label class="r">Metal<input type="range" id="met" min="0" max="1" step=".05"><output></output></label>
+<label class="r">Opacity<input type="range" id="opa" min=".1" max="1" step=".05"><output></output></label>
+<label style="display:block;margin-top:4px;color:var(--mu)"><input type="checkbox" id="em"> Glow (neon)</label>
+<h5>Move</h5><div class="n3"><label>X<input type="number" step=".25" data-ps="0"></label><label>Y<input type="number" step=".25" data-ps="1"></label><label>Z<input type="number" step=".25" data-ps="2"></label></div>
+<h5>Rotate (degrees)</h5><div class="n3"><label>X<input type="number" step="15" data-rt="0"></label><label>Y<input type="number" step="15" data-rt="1"></label><label>Z<input type="number" step="15" data-rt="2"></label></div><button id="rr" style="width:100%;margin-top:6px">Reset rotation</button>
+<h5>Size</h5><div class="n3"><label>Width<input type="number" step=".25" min=".1" data-sz="0"></label><label>Height<input type="number" step=".25" min=".1" data-sz="1"></label><label>Length<input type="number" step=".25" min=".1" data-sz="2"></label></div><label style="display:block;margin-top:6px;color:var(--mu)"><input type="checkbox" id="lk"> Keep proportions</label>
+
+
+
+<div class="row" style="margin-top:12px"><button id="dup">Copy</button><button id="arr">Copy ×5</button><button id="mir">Mirror</button><button id="del">Delete</button></div>
+</div></aside>
+</main>
+<div id="ai"><div class="bx"><b>Ask Claude to build or change your model</b><textarea id="aip" placeholder="Describe what you want, e.g. a small stone castle with two towers and a gate"></textarea><div class="row" id="aix"></div><div id="aik" hidden><input type="password" id="akv" placeholder="Claude API key (sk-ant-...)" autocomplete="off" style="width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px;font:inherit"><div style="color:var(--mu);font-size:12px;margin-top:4px">Needed only when this file is opened from your computer. Get a key at console.anthropic.com. It is saved only in this browser and sent only to Anthropic.</div></div><label style="color:var(--mu)"><input type="checkbox" id="air"> Replace the current model</label><details style="border:1px solid var(--bd);border-radius:6px;padding:8px"><summary style="cursor:pointer">No key? Use your normal Claude chat (copy and paste)</summary><div style="color:var(--mu);font-size:12px;margin:6px 0">1) Type your request above and copy the prompt. 2) Paste it in a Claude chat. 3) Paste Claude's reply below.</div><div class="row"><button id="apc">Copy prompt: build</button><button id="ape">Copy prompt: change selected part</button></div><textarea id="apt" readonly hidden style="height:60px;margin-top:6px"></textarea><textarea id="apr" placeholder="Paste Claude's reply here" style="height:80px;margin-top:6px"></textarea><button id="apb" class="pri" style="margin-top:6px;width:100%">Build from pasted reply</button></details>
+<div class="row"><button class="pri" id="aib">Build it</button><button id="aie">Change selected part</button><button id="aic">Close</button></div><div id="ais" style="color:var(--mu);min-height:18px"></div></div></div>
+<div id="ov"><div class="bx"><b>Roblox script – paste into the Studio Command Bar, then press Enter</b><textarea id="ta" readonly></textarea><div class="row"><button class="pri" id="cp">Copy</button><button id="cl">Close</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+<script>
+const T=THREE,$=s=>document.querySelector(s),view=$('#view');
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;view.appendChild(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x1b1e26);S.fog=new T.Fog(0x1b1e26,45,90);
+const cam=new T.PerspectiveCamera(45,1,.1,500);cam.position.set(11,6.5,13);
+const oc=new T.OrbitControls(cam,R.domElement);oc.target.set(0,1.3,0);oc.enableDamping=true;oc.dampingFactor=.08;oc.maxPolarAngle=Math.PI*.495;oc.screenSpacePanning=true;oc.minDistance=2;oc.maxDistance=60;oc.rotateSpeed=.9;oc.zoomSpeed=1.1;oc.panSpeed=1.1;oc.autoRotateSpeed=2.5;oc.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
+S.add(new T.HemisphereLight(0xdfe8ff,0x2a2f3d,.8));
+const dl=new T.DirectionalLight(0xfff4e5,1.1);dl.position.set(9,16,7);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-.0004;Object.assign(dl.shadow.camera,{left:-14,right:14,top:14,bottom:-14});S.add(dl);
+const rl=new T.DirectionalLight(0x6f8cff,.35);rl.position.set(-8,5,-9);S.add(rl);
+const gr=new T.GridHelper(40,40,0x4a5266,0x2b3140);gr.material.transparent=true;gr.material.opacity=.7;S.add(gr);
+const fl=new T.Mesh(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.35}));fl.receiveShadow=true;S.add(fl);
+const tc=new T.TransformControls(cam,R.domElement);S.add(tc);
+tc.setTranslationSnap(.25);tc.setRotationSnap(T.MathUtils.degToRad(15));tc.setScaleSnap(.25);tc.setSize(1.3);
+tc.addEventListener('dragging-changed',e=>{oc.enabled=!e.value;if(!e.value){if(sel)look(sel);hsave();panel()}});
+tc.addEventListener('objectChange',()=>{if(sel)sizes()});
+function fit(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(fit).observe(view);fit();
+let anim=null;
+(function loop(){requestAnimationFrame(loop);if(anim){anim.k=Math.min(1,anim.k+.05);const e=1-Math.pow(1-anim.k,3);cam.position.lerpVectors(anim.p0,anim.p1,e);oc.target.lerpVectors(anim.t0,anim.t1,e);if(anim.k>=1)anim=null}oc.update();R.render(S,cam)})();
+function fly(p,t){anim={p0:cam.position.clone(),t0:oc.target.clone(),p1:p,t1:t,k:0}}
+function goView(n){const t=oc.target.clone(),d=Math.max(cam.position.distanceTo(oc.target),8),v={persp:[.62,.42,.7],front:[0,.05,1],side:[1,.05,0],top:[0,1,.001]}[n];fly(t.clone().add(new T.Vector3(...v).normalize().multiplyScalar(d)),t)}
+function focus(){const b=new T.Box3();(sel?[sel]:parts).forEach(m=>b.expandByObject(m));if(b.isEmpty())return;const c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()*.5+1,dir=cam.position.clone().sub(oc.target).normalize();fly(c.clone().add(dir.multiplyScalar(r*2.2)),c)}
+// geometry
+const wd=new T.Shape();wd.moveTo(-.5,-.5);wd.lineTo(.5,-.5);wd.lineTo(.5,.5);wd.closePath();
+const wg=new T.ExtrudeGeometry(wd,{depth:1,bevelEnabled:false});wg.translate(0,0,-.5);wg.rotateY(-Math.PI/2);
+const GEO={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(.5,.5,1,48),ball:new T.SphereGeometry(.5,48,32),wedge:wg};
+// textures: every pattern is built from two colours, so the user only picks colours
+const PATS=[['solid','Plain','SmoothPlastic'],['checker','Checker','SmoothPlastic'],['stripes','Stripes','SmoothPlastic'],['dots','Dots','SmoothPlastic'],['grid','Grid','SmoothPlastic'],['bricks','Bricks','Brick'],['wood','Wood','Wood'],['noise','Rough','Slate'],['carbon','Carbon','Metal'],['hazard','Hazard','SmoothPlastic'],['tiles','Tiles','Marble'],['zigzag','Zigzag','SmoothPlastic'],['gradient','Fade','SmoothPlastic'],['camo','Camo','Fabric'],['plus','Plus','SmoothPlastic'],['waves','Waves','SmoothPlastic'],['planks','Planks','WoodPlanks']];
+function draw(k,a,b,N=256){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),u=N/8;x.fillStyle=a;x.fillRect(0,0,N,N);x.fillStyle=b;x.strokeStyle=b;
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ if(k==='checker'){for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)x.fillRect(i*u,j*u,u,u)}
+ else if(k==='stripes'){for(let i=0;i<4;i++)x.fillRect(i*2*u+u*.5,0,u,N)}
+ else if(k==='dots'){for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.beginPath();x.arc(i*2*u+u,j*2*u+u,u*.6,0,7);x.fill()}}
+ else if(k==='grid'){x.lineWidth=N/48;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*2*u,0);x.lineTo(i*2*u,N);x.moveTo(0,i*2*u);x.lineTo(N,i*2*u);x.stroke()}}
+ else if(k==='bricks'){const h=N/8;for(let r=0;r<8;r++){x.fillRect(0,r*h,N,N/64+1);for(let i=0;i<4;i++)x.fillRect(i*N/4+(r%2?N/8:0),r*h,N/64+1,h)}}
+ else if(k==='wood'){x.globalAlpha=.35;for(let i=0;i<70;i++){x.fillRect(0,rnd()*N,N,1+rnd()*3)}x.globalAlpha=1}
+ else if(k==='noise'){x.globalAlpha=.35;for(let i=0;i<2500;i++)x.fillRect(rnd()*N,rnd()*N,2+rnd()*3,2+rnd()*3);x.globalAlpha=1}
+ else if(k==='carbon'){for(let i=0;i<16;i++)for(let j=0;j<16;j++)if((i+j)%2)x.fillRect(i*N/16,j*N/16,N/16,N/16)}
+ else if(k==='hazard'){x.save();x.rotate(-Math.PI/4);for(let i=-16;i<16;i++)if(i%2)x.fillRect(i*u*.7,-N,u*.7,N*3);x.restore()}
+ else if(k==='tiles'){x.lineWidth=N/24;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*N/4,0);x.lineTo(i*N/4,N);x.moveTo(0,i*N/4);x.lineTo(N,i*N/4);x.stroke()}}
+ else if(k==='zigzag'){x.lineWidth=N/16;for(let r=0;r<4;r++){x.beginPath();for(let i=0;i<=8;i++)x.lineTo(i*u,r*N/4+(i%2?N/8:N/32));x.stroke()}}
+ else if(k==='gradient'){const g=x.createLinearGradient(0,0,0,N);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,N,N)}
+ else if(k==='camo'){x.globalAlpha=.8;for(let i=0;i<22;i++){x.beginPath();x.ellipse(rnd()*N,rnd()*N,N*(.06+rnd()*.12),N*(.04+rnd()*.08),rnd()*3,0,7);x.fill()}x.globalAlpha=1}
+ else if(k==='plus'){for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillRect(i*2*u+u*.7,j*2*u+u*.3,u*.6,u*1.4);x.fillRect(i*2*u+u*.3,j*2*u+u*.7,u*1.4,u*.6)}}
+ else if(k==='waves'){x.lineWidth=N/28;for(let r=0;r<5;r++){x.beginPath();for(let i=0;i<=64;i++)x.lineTo(i*N/64,r*N/5+N/10+Math.sin(i/64*Math.PI*4)*N/24);x.stroke()}}
+ else if(k==='planks'){x.lineWidth=N/48;for(let r=0;r<4;r++){x.beginPath();x.moveTo(0,r*N/4);x.lineTo(N,r*N/4);x.moveTo((r%2?.3:.7)*N,r*N/4);x.lineTo((r%2?.3:.7)*N,(r+1)*N/4);x.stroke()}x.globalAlpha=.2;for(let i=0;i<60;i++)x.fillRect(0,rnd()*N,N,1+rnd()*2);x.globalAlpha=1}
+ return c}
+function look(m){const u=m.userData,mt=m.material;if(mt.map){mt.map.dispose();mt.map=null}let t=null;
+ mt.color.set(u.tex==='solid'?u.c1:'#ffffff');
+ if(u.tex==='img'){t=new T.TextureLoader().load(u.img)}else if(u.tex!=='solid')t=new T.CanvasTexture(draw(u.tex,u.c1,u.c2));
+ if(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;mt.map=t}tile(m);
+ mt.emissive.set(u.em?u.c1:0);mt.emissiveIntensity=.9;mt.roughness=u.r;mt.metalness=u.m;mt.opacity=u.o;mt.transparent=u.o<1;mt.needsUpdate=true}
+function tile(m){const t=m.material.map,u=m.userData;if(!t)return;const n=u.tex==='img'&&u.fit?1:u.tl;t.center.set(.5,.5);t.rotation=u.tex==='img'?(u.ir||0)*Math.PI/2:0;t.repeat.set(n*(u.fl?-1:1),n)}
+const auto=s=>Math.max(1,Math.round(Math.max(s[0],s[1],s[2])/2));
+// parts
+const parts=[];let sel=null,hist=[],redoS=[];
+function ol(){$('#empty').style.display=parts.length?'none':'flex';$('#ol').innerHTML=parts.map((m,i)=>`<button data-p="${i}" class="${m===sel?'on':''}">${m.userData.n.replace(/</g,'&lt;')}</button>`).join('')}
+const DEF={tex:'solid',c1:'#4f8cff',c2:'#1d2433',r:.45,m:.1,o:1,em:false};
+function mk(d){const u={...DEF,...d};u.tl=d.tl||auto(d.s);u.n=d.n||d.t;
+ const m=new T.Mesh(GEO[d.t],new T.MeshStandardMaterial());m.castShadow=m.receiveShadow=true;m.userData=u;
+ m.position.fromArray(d.p);m.quaternion.fromArray(d.q||[0,0,0,1]);m.scale.fromArray(d.s);S.add(m);parts.push(m);look(m);if(u.img&&!LIB.includes(u.img))LIB.push(u.img);ol();return m}
+const KEYS=['t','n','tex','c1','c2','tl','em','r','m','o','img','fit','ir','fl'];
+const ser=m=>{const o={};KEYS.forEach(k=>{if(m.userData[k]!==undefined)o[k]=m.userData[k]});o.p=m.position.toArray();o.q=m.quaternion.toArray();o.s=m.scale.toArray();return o};
+function hsave(){redoS=[];const j=JSON.stringify(parts.map(ser));hist.push(j);if(hist.length>40)hist.shift();try{localStorage.setItem('lilb3',j)}catch(e){}}
+function clear(){pick(null);parts.splice(0).forEach(m=>{S.remove(m);m.material.dispose()})}
+function load(j){clear();JSON.parse(j).forEach(mk)}
+function undo(){if(hist.length<2)return;redoS.push(hist.pop());load(hist[hist.length-1])}
+function redo(){if(!redoS.length)return;const j=redoS.pop();hist.push(j);load(j)}
+// example car
+const rz=[0,0,Math.SQRT1_2,Math.SQRT1_2];
+const CAR=[];const B=(t,p,s,c,n,o={})=>CAR.push({t,p,s,c1:c,n,...o});
+const GL={tex:'solid',c1:'#223044',o:.6,r:.05,m:.3};
+B('box',[0,1.2,0],[4,.9,8.2],'#d62839','Body',{r:.25,m:.5});
+B('box',[0,1.95,.6],[3.5,.7,3.6],'#d62839','Roof base',{r:.25,m:.5});
+B('box',[0,2.45,.6],[3.2,.5,3.2],'#223044','Cabin glass',{o:.6,r:.05,m:.3});
+B('wedge',[0,2.2,-1.9],[3.2,.9,1.4],'#223044','Windshield',{o:.6,r:.05,m:.3});
+B('box',[0,.75,-4.15],[4.2,.35,.35],'#cfd5de','Front bumper',{m:.9,r:.2});
+B('box',[0,.75,4.15],[4.2,.35,.35],'#cfd5de','Back bumper',{m:.9,r:.2});
+B('box',[0,2.5,3.7],[3.6,.15,.8],'#111827','Spoiler');
+[1.3,-1.3].forEach(x=>{B('box',[x,2.1,3.7],[.2,.7,.2],'#111827','Spoiler leg');B('box',[x,1.4,-4.12],[.9,.35,.12],'#fde68a','Headlight',{em:true});B('box',[x,1.4,4.12],[.9,.35,.12],'#ef4444','Taillight',{em:true})});
+B('box',[0,1.15,-4.1],[1.6,.4,.1],'#0b0f17','Grille',{tex:'carbon',c2:'#2a3140'});
+[[2.3,-2.6],[-2.3,-2.6],[2.3,2.6],[-2.3,2.6]].forEach(w=>{B('cyl',[w[0],.9,w[1]],[1.8,.8,1.8],'#14171d','Tyre',{q:rz,r:.95,m:0});B('cyl',[w[0]+Math.sign(w[0])*.42,.9,w[1]],[1.1,.1,1.1],'#d5dae3','Rim',{q:rz,m:1,r:.2})});
+function car(){clear();CAR.forEach(mk);hsave()}
+// UI
+function pick(m){sel=m;tc.detach();if(m)tc.attach(m);panel()}
+const QL={Wood:{tex:'wood',c1:'#b5793b',c2:'#5a320c',r:.8,m:0,o:1,em:false},Brick:{tex:'bricks',c1:'#b4533c',c2:'#d8d0c4',r:.9,m:0,o:1,em:false},Grass:{tex:'noise',c1:'#4caf50',c2:'#1f5f24',r:1,m:0,o:1,em:false},Steel:{tex:'noise',c1:'#aeb6c4',c2:'#7b8494',r:.3,m:.9,o:1,em:false},Glass:{tex:'solid',c1:'#9ad6ff',r:.05,m:.2,o:.5,em:false},Neon:{tex:'solid',c1:'#22d3ee',r:.3,m:0,o:1,em:true},Rubber:{tex:'solid',c1:'#1b1d22',r:1,m:0,o:1,em:false},Carbon:{tex:'carbon',c1:'#14171d',c2:'#3a4252',r:.35,m:.4,o:1,em:false},Gold:{tex:'solid',c1:'#d4af37',r:.25,m:1,o:1,em:false},Chrome:{tex:'solid',c1:'#e5e9f0',r:.05,m:1,o:1,em:false},Concrete:{tex:'noise',c1:'#9ca3af',c2:'#6b7280',r:1,m:0,o:1,em:false},Marble:{tex:'tiles',c1:'#f1f1f1',c2:'#b8bcc6',r:.2,m:0,o:1,em:false},Ice:{tex:'solid',c1:'#bfe9ff',r:.05,m:0,o:.55,em:false},Sand:{tex:'noise',c1:'#e0c48a',c2:'#b89a5e',r:1,m:0,o:1,em:false},Lava:{tex:'camo',c1:'#ff5a1f',c2:'#ffb703',r:.4,m:0,o:1,em:true},CarPaint:{tex:'solid',c1:'#d62839',r:.2,m:.6,o:1,em:false}};
+$('#qs').innerHTML=Object.keys(QL).map(k=>`<button data-q="${k}">${k}</button>`).join('');
+$('#pt').innerHTML=PATS.map(p=>`<button data-tx="${p[0]}" title="${p[1]}"></button>`).join('');
+function thumbs(){const u=sel.userData;document.querySelectorAll('[data-tx]').forEach(b=>{const k=b.dataset.tx;b.innerHTML='';const c=draw(k,u.c1,u.c2,64);b.appendChild(c);b.classList.toggle('on',u.tex===k)})}
+const OUT=(i,v)=>{const o=i.parentElement.querySelector('output');if(o)o.textContent=(+v).toFixed(i.step&&i.step<1?(i.step<.1?2:1):0)};
+function sizes(){if(!sel)return;const r=new T.Euler().setFromQuaternion(sel.quaternion,'YXZ'),a=[r.x,r.y,r.z];document.querySelectorAll('[data-sz]').forEach(i=>i.value=+sel.scale.getComponent(+i.dataset.sz).toFixed(2));document.querySelectorAll('[data-ps]').forEach(i=>i.value=+sel.position.getComponent(+i.dataset.ps).toFixed(2));document.querySelectorAll('[data-rt]').forEach(i=>i.value=Math.round(T.MathUtils.radToDeg(a[+i.dataset.rt]))||0)}
+function sync(i,v){i.value=v;OUT(i,v)}
+function panel(){ol();$('#hint').hidden=!!sel;$('#ctl').hidden=!sel;if(!sel)return;const u=sel.userData;$('#nm').value=u.n;$('#c1').value=u.c1;$('#c2').value=u.c2;
+ sync($('#tl'),u.tl);sync($('#shy'),1-u.r);sync($('#met'),u.m);sync($('#opa'),u.o);$('#em').checked=u.em;sizes();thumbs();$('#pctl').hidden=u.tex!=='img';document.querySelectorAll('[data-pm]').forEach(b=>b.classList.toggle('on',(b.dataset.pm==='fit')===!!u.fit));libR()}
+function upd(){look(sel);panel()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add){addPart(d.add)}
+ else if(d.tp){addTpl(d.tp)}
+ else if(d.c&&sel){sel.userData.c1=d.c;if(sel.userData.tex==='img')sel.userData.tex='solid';upd();hsave()}
+ else if(b.id==='arr'&&sel){const w=Math.max(.5,sel.scale.x)+.25;for(let i=1;i<=5;i++){const d2=ser(sel);d2.p[0]+=w*i;mk(d2)}hsave()}
+ else if(d.v){if(d.v==='focus')focus();else if(d.v==='spin'){oc.autoRotate=!oc.autoRotate;b.classList.toggle('on',oc.autoRotate)}else goView(d.v)}
+ else if(d.p!==undefined){pick(parts[+d.p])}
+ else if(d.r&&sel){sel.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(d.r==='x'?1:0,d.r==='y'?1:0,d.r==='z'?1:0),Math.PI/2));hsave()}
+ else if(d.pm&&sel){sel.userData.fit=d.pm==='fit';look(sel);panel();hsave()}
+ else if(b.id==='prot'&&sel){sel.userData.ir=((sel.userData.ir||0)+1)%4;tile(sel);hsave()}
+ else if(b.id==='pfl'&&sel){sel.userData.fl=!sel.userData.fl;tile(sel);hsave()}
+ else if(b.id==='prm'&&sel){Object.assign(sel.userData,{tex:'solid',c1:'#4f8cff'});upd();hsave()}
+ else if(d.li!==undefined&&sel){setImg(LIB[+d.li])}
+ else if(b.id==='rr'&&sel){sel.quaternion.set(0,0,0,1);sizes();hsave()}
+ else if(b.id==='spc'){const l=tc.space==='local';tc.setSpace(l?'world':'local');b.textContent=l?'World':'Local'}
+ else if(b.id==='flr'&&sel){const bb=new T.Box3().setFromObject(sel);sel.position.y-=bb.min.y;hsave()}
+ else if(b.id==='bre')redo();
+ else if(d.mode){tc.setMode(d.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(d.q&&sel){const q=QL[d.q];Object.assign(sel.userData,{c2:'#1d2433'},q);upd();hsave()}
+ else if(d.tx&&sel){if(sel.userData.tex==='img'&&sel.userData.c1==='#ffffff')sel.userData.c1='#4f8cff';sel.userData.tex=d.tx;upd();hsave()}
+ else if(b.id==='up'&&sel)$('#fi').click();
+ else if(b.id==='all'&&sel){const u=sel.userData;parts.forEach(p=>{if(p!==sel){Object.assign(p.userData,{tex:u.tex,c1:u.c1,c2:u.c2,r:u.r,m:u.m,o:u.o,em:u.em,img:u.img,fit:u.fit,ir:u.ir,fl:u.fl});look(p)}});hsave()}
+ else if(b.id==='dup'&&sel){const d2=ser(sel);d2.p[0]+=Math.max(1,sel.scale.x)+.25;pick(mk(d2));hsave()}
+ else if(b.id==='mir'&&sel){const d2=ser(sel);d2.p[0]*=-1;d2.q=[d2.q[0],-d2.q[1],-d2.q[2],d2.q[3]];pick(mk(d2));hsave()}
+ else if(b.id==='del'&&sel)del();
+ else if(b.id==='bcar')car();else if(b.id==='bnew'){clear();hsave()}else if(b.id==='bun')undo();
+ else if(b.id==='bai'){$('#aie').disabled=!sel;$('#ai').style.display='flex'}else if(b.id==='aic')$('#ai').style.display='none';else if(b.id==='apc')copyPrompt(false);else if(b.id==='ape')copyPrompt(true);else if(b.id==='apb')askAI(pm,$('#apr').value);else if(b.id==='aib')askAI(false);else if(b.id==='aie')askAI(true);else if(d.ex){$('#aip').value=d.ex}
+ else if(b.id==='bex'){$('#ta').value=lua();$('#ov').style.display='flex'}else if(b.id==='cl')$('#ov').style.display='none';
+ else if(b.id==='cp'){const t=$('#ta');t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand('copy')}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}});
+const SH={box:['Block','box',[2,2,2]],plate:['Plate','box',[4,.3,4]],wall:['Wall','box',[4,3,.4]],pillar:['Pillar','box',[.6,3,.6]],cyl:['Cylinder','cyl',[1.4,2,1.4]],wheel:['Wheel','cyl',[1.8,.8,1.8]],ball:['Sphere','ball',[1.6,1.6,1.6]],wedge:['Ramp','wedge',[2,1.2,2.5]]};
+function addPart(k){const [n,t,s]=SH[k],w=k==='wheel',c=oc.target,y=w?s[0]/2:s[1]/2,z=Math.round(c.z*4)/4;let x=Math.round(c.x*4)/4;
+ while(parts.some(q=>Math.abs(q.position.x-x)<.2&&Math.abs(q.position.z-z)<.2&&Math.abs(q.position.y-y)<.2))x+=1;
+ const m=mk({t,s:[...s],n,c1:w?'#14171d':'#4f8cff',r:w?.95:.45,m:w?0:.1,q:w?rz:null,p:[x,y,z]});pick(m);hsave()}
+const Q=(t,p,s,c,n,o={})=>({t,p,s,c1:c,n,r:.6,m:0,...o});const WD={tex:'wood',c2:'#3d2410',r:.9};
+const TPL={
+Tree:[Q('cyl',[0,1.5,0],[.8,3,.8],'#7a4b24','Trunk',WD),Q('ball',[0,4.3,0],[3.8,3.6,3.8],'#2f9e44','Leaves',{r:.9}),Q('ball',[1.1,3.6,.7],[2.4,2.4,2.4],'#40c057','Leaves',{r:.9}),Q('ball',[-1,3.7,-.6],[2.4,2.4,2.4],'#37b24d','Leaves',{r:.9})],
+House:[Q('box',[0,1.5,0],[7,3,6],'#c8553d','Walls',{tex:'bricks',c2:'#e9e2d5',r:.9}),Q('box',[0,3.2,0],[7.6,.4,6.6],'#3b3f4a','Roof'),Q('box',[0,1.1,3.02],[1.4,2.2,.15],'#6b4423','Door',WD),Q('box',[-2.2,1.8,3.02],[1.4,1.2,.15],'#9ad6ff','Window',{o:.5,r:.05}),Q('box',[2.2,1.8,3.02],[1.4,1.2,.15],'#9ad6ff','Window',{o:.5,r:.05}),Q('box',[2.2,3.8,-1],[.9,1.4,.9],'#8d3a28','Chimney')],
+Table:[Q('box',[0,1.6,0],[4,.25,2.4],'#b5793b','Top',{tex:'planks',c2:'#7a4b24'}),...[[1.7,1],[-1.7,1],[1.7,-1],[-1.7,-1]].map(a=>Q('box',[a[0],.75,a[1]],[.25,1.5,.25],'#7a4b24','Leg'))],
+Chair:[Q('box',[0,1,0],[1.4,.2,1.4],'#b5793b','Seat'),Q('box',[0,1.9,-.62],[1.4,1.6,.15],'#b5793b','Back'),...[[.55,.55],[-.55,.55],[.55,-.55],[-.55,-.55]].map(a=>Q('box',[a[0],.45,a[1]],[.15,.9,.15],'#7a4b24','Leg'))],
+Lamp:[Q('cyl',[0,2,0],[.2,4,.2],'#2b2f38','Pole',{m:.8,r:.3}),Q('ball',[0,4.2,0],[.9,.9,.9],'#fde68a','Bulb',{em:true})],
+Fence:[...[-3,-1.5,0,1.5,3].map(x=>Q('box',[x,.9,0],[.25,1.8,.25],'#b5793b','Post')),Q('box',[0,1.4,0],[6.2,.2,.12],'#c58b4a','Rail'),Q('box',[0,.7,0],[6.2,.2,.12],'#c58b4a','Rail')],
+Stairs:[0,1,2,3,4,5].map(i=>Q('box',[0,.25*(i+1),i*.8],[3,.5*(i+1),.8],'#9aa3b2','Step',{tex:'noise',c2:'#6b7385'})),
+Car:CAR};
+function addTpl(k){const c=oc.target,ox=Math.round(c.x),oz=Math.round(c.z);TPL[k].forEach(d=>mk({...d,p:[d.p[0]+ox,d.p[1],d.p[2]+oz]}));pick(null);hsave();focus()}
+const SW=['#e11d48','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#ffffff','#9ca3af','#374151','#111827','#7a4b24','#d4a373'];
+$('#sw').innerHTML=SW.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('');
+function del(){const m=sel;pick(null);S.remove(m);parts.splice(parts.indexOf(m),1);hsave()}
+const bind=(id,f)=>{const i=$(id);i.oninput=()=>{if(!sel)return;f(+i.value||i.value,i);OUT(i,i.value)};i.onchange=()=>{if(sel){hsave()}}};
+bind('#c1',v=>{sel.userData.c1=v;look(sel);thumbs()});bind('#c2',v=>{sel.userData.c2=v;look(sel);thumbs()});
+bind('#tl',v=>{sel.userData.tl=v;tile(sel)});
+bind('#shy',v=>{sel.userData.r=1-v;sel.material.roughness=1-v});bind('#met',v=>{sel.userData.m=v;sel.material.metalness=v});
+bind('#opa',v=>{sel.userData.o=v;sel.material.opacity=v;sel.material.transparent=v<1;sel.material.needsUpdate=true});
+$('#em').onchange=e=>{if(sel){sel.userData.em=e.target.checked;look(sel);hsave()}};
+$('#nm').oninput=e=>{if(sel)sel.userData.n=e.target.value};$('#nm').onchange=hsave;
+document.querySelectorAll('[data-sz]').forEach(i=>{i.oninput=()=>{if(!sel||!(+i.value>0))return;const k=+i.dataset.sz,v=+i.value;if($('#lk').checked)sel.scale.multiplyScalar(v/sel.scale.getComponent(k));else sel.scale.setComponent(k,v);sizes()};i.onchange=()=>{if(sel){look(sel);hsave()}}});
+document.querySelectorAll('[data-ps]').forEach(i=>{i.oninput=()=>{if(sel&&i.value!=='')sel.position.setComponent(+i.dataset.ps,+i.value)};i.onchange=()=>{if(sel)hsave()}});
+document.querySelectorAll('[data-rt]').forEach(i=>{i.oninput=()=>{if(!sel)return;const g=k=>T.MathUtils.degToRad(+document.querySelector('[data-rt="'+k+'"]').value||0);sel.quaternion.setFromEuler(new T.Euler(g(0),g(1),g(2),'YXZ'))};i.onchange=()=>{if(sel)hsave()}});
+$('#snp').onchange=e=>{const o=e.target.checked;tc.setTranslationSnap(o?.25:null);tc.setRotationSnap(o?T.MathUtils.degToRad(15):null);tc.setScaleSnap(o?.25:null)};
+const LIB=[];
+function setImg(src){Object.assign(sel.userData,{tex:'img',img:src,c1:'#ffffff',fit:true,ir:0,fl:false});if(!LIB.includes(src))LIB.push(src);upd();hsave()}
+function useImg(f){if(!f||!sel||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,768/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.88))};im.src=r.result};r.readAsDataURL(f)}
+function libR(){$('#lib').innerHTML=LIB.map((s,i)=>`<button data-li="${i}" style="background-image:url(${s})" class="${sel&&sel.userData.img===s?'on':''}"></button>`).join('')}
+$('#fi').onchange=e=>useImg(e.target.files[0]);
+view.addEventListener('dragover',e=>{e.preventDefault();$('#drop').style.display='flex'});
+view.addEventListener('dragleave',()=>$('#drop').style.display='none');
+view.addEventListener('drop',e=>{e.preventDefault();$('#drop').style.display='none';useImg(e.dataTransfer.files[0])});
+let dn=null;const cv=R.domElement;cv.addEventListener('dblclick',()=>{if(sel)focus()});
+cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,g:!!tc.axis}});
+cv.addEventListener('pointerup',e=>{if(!dn||dn.g||tc.axis||Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>4)return;const r=cv.getBoundingClientRect(),v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new T.Raycaster();rc.setFromCamera(v,cam);const h=rc.intersectObjects(parts)[0];pick(h?h.object:null)});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo()}else if(k==='f')focus();else if(sel&&(k.startsWith('arrow')||k==='pageup'||k==='pagedown')){e.preventDefault();const st=e.shiftKey?1:.25,v={arrowleft:[-1,0,0],arrowright:[1,0,0],arrowup:[0,0,-1],arrowdown:[0,0,1],pageup:[0,1,0],pagedown:[0,-1,0]}[k];sel.position.add(new T.Vector3(...v).multiplyScalar(st));hsave()}else if(sel&&(k==='delete'||k==='backspace'))del();else if(sel&&(e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();$('#dup').click()}
+ else if(k==='w'||k==='e'||k==='r'){const m={w:'translate',e:'rotate',r:'scale'}[k];tc.setMode(m);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===m))}});
+// Ask Claude
+const EX=['a small stone castle with two towers','a red sports car','a wooden pirate ship','a cozy cabin with a chimney','a street with three lamps and a bench'];
+$('#aix').innerHTML=EX.map(s=>`<button data-ex="${s}">${s}</button>`).join('');
+const HEX=/^#[0-9a-f]{6}$/i,rad=T.MathUtils.degToRad,num=v=>typeof v==='number'&&isFinite(v);
+const SYS='You design 3D models for Roblox out of simple blocks. Reply with ONLY a JSON object {"parts":[...]} and nothing else. Each part: {"t":"box"|"cyl"|"ball"|"wedge","n":"name","p":[x,y,z],"s":[x,y,z],"c1":"#rrggbb","tex":"solid|checker|stripes|dots|grid|bricks|wood|noise|carbon|hazard|tiles|zigzag|gradient|camo|plus|waves|planks","c2":"#rrggbb","r":roughness 0-1,"m":metalness 0-1,"o":opacity 0.1-1,"em":true if glowing,"rot":[degX,degY,degZ]}. Units are studs, y is up, the ground is y=0. A part resting on the ground has p.y equal to half its height. s is the full size. A cylinder runs along its y scale: s=[diameter,length,diameter]; to lay it on its side (for a wheel) use rot [0,0,90]. Spheres use equal s. Keep the model inside 30 studs, centred on x=0,z=0, with at most 70 parts. Use sensible proportions, tex for materials (bricks, wood, planks), glass as o:0.5, neon via em:true for lights. Pieces must touch or overlap, nothing floating. c2 is the second pattern colour.';
+let pm=false;
+function mkPr(edit,t){if(edit){const u=sel.userData;return SYS+'\nChange ONE existing part. Reply ONLY with {"parts":[the single updated part]}. Current part: '+JSON.stringify({t:u.t,n:u.n,tex:u.tex==='img'?'solid':u.tex,c1:u.c1,c2:u.c2,r:u.r,m:u.m,o:u.o,em:u.em,s:sel.scale.toArray().map(v=>+v.toFixed(2))})+'\nRequest: '+t}return SYS+'\nRequest: '+t}
+function copyPrompt(edit){const st=$('#ais'),t=$('#aip').value.trim();if(!t){st.textContent='Type what you want first.';return}if(edit&&!sel){st.textContent='Select a part first.';return}
+ pm=edit;const p=mkPr(edit,t),ta=$('#apt');ta.value=p;ta.hidden=false;ta.select();try{navigator.clipboard.writeText(p)}catch(e){try{document.execCommand('copy')}catch(x){}}st.textContent='Prompt copied. Paste it in a Claude chat, then paste Claude\'s reply in the box below.'}
+const getKey=()=>{const v=$('#akv').value.trim();if(v)return v;try{return localStorage.getItem('lilbk')||''}catch(e){return ''}};
+async function callClaude(sm,pr){if(sm){const r=await sm(pr,{modelTier:'default',cache:false});return r.text}
+ const key=getKey(),r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:8000,messages:[{role:'user',content:pr}]})}),j=await r.json();
+ if(!r.ok)throw{code:r.status===401?'bad_key':'',message:(j.error&&j.error.message)||('error '+r.status)};
+ try{localStorage.setItem('lilbk',key)}catch(e){}return j.content.map(c=>c.text||'').join('')}
+async function askAI(edit,pasted){const st=$('#ais'),txt=$('#aip').value.trim();if(!txt&&!pasted){st.textContent='Type what you want first.';return}
+ let sm=null;try{if(typeof claude!=='undefined')sm=await claude.use('sample')}catch(e){}
+ if(!pasted&&!sm&&!getKey()){$('#aik').hidden=false;st.textContent='Paste your Claude API key above (only once), then press the button again.';return}
+ st.textContent='Claude is working, this can take a little while…';$('#aib').disabled=$('#aie').disabled=true;
+ try{let pr=SYS+'\nRequest: '+txt;
+  if(edit){const u=sel.userData;pr=SYS+'\nChange ONE existing part. Reply ONLY with {"parts":[the single updated part]}. Current part: '+JSON.stringify({t:u.t,n:u.n,tex:u.tex==='img'?'solid':u.tex,c1:u.c1,c2:u.c2,r:u.r,m:u.m,o:u.o,em:u.em,s:sel.scale.toArray().map(v=>+v.toFixed(2))})+'\nRequest: '+txt}
+  const out=pasted||await callClaude(sm,pr),mt=out.match(/\{[\s\S]*\}/);if(!mt)throw{message:'no answer'};
+  const L=JSON.parse(mt[0]).parts;if(!Array.isArray(L)||!L.length)throw{message:'empty answer'};
+  if(edit){const o=L[0],u=sel.userData;if(typeof o.n==='string')u.n=o.n.slice(0,40);['c1','c2'].forEach(k=>{if(HEX.test(o[k]))u[k]=o[k]});if(PATS.some(p=>p[0]===o.tex))u.tex=o.tex;['r','m','o'].forEach(k=>{if(num(o[k]))u[k]=Math.min(1,Math.max(k==='o'?.1:0,o[k]))});if(typeof o.em==='boolean')u.em=o.em;if(Array.isArray(o.s)&&o.s.length===3&&o.s.every(v=>num(v)&&v>0))sel.scale.fromArray(o.s.map(v=>Math.min(60,v)));upd();hsave();st.textContent='Done. The selected part was changed.'}
+  else{if($('#air').checked)clear();const c=oc.target,ox=$('#air').checked?0:Math.round(c.x),oz=$('#air').checked?0:Math.round(c.z);let n=0;
+   L.slice(0,80).forEach(o=>{if(!GEO[o.t]||!Array.isArray(o.p)||!Array.isArray(o.s)||![...o.p,...o.s].every(num))return;const g=Array.isArray(o.rot)&&o.rot.every(num)?o.rot:[0,0,0],q=new T.Quaternion().setFromEuler(new T.Euler(rad(g[0]),rad(g[1]),rad(g[2]),'YXZ'));
+    mk({t:o.t,n:typeof o.n==='string'?o.n.slice(0,40):o.t,p:[o.p[0]+ox,o.p[1],o.p[2]+oz],s:o.s.map(v=>Math.min(60,Math.max(.1,v))),q:q.toArray(),c1:HEX.test(o.c1)?o.c1:'#9aa3b2',c2:HEX.test(o.c2)?o.c2:'#1d2433',tex:PATS.some(p=>p[0]===o.tex)?o.tex:'solid',r:num(o.r)?Math.min(1,Math.max(0,o.r)):.6,m:num(o.m)?Math.min(1,Math.max(0,o.m)):0,o:num(o.o)?Math.min(1,Math.max(.1,o.o)):1,em:o.em===true});n++});
+   pick(null);hsave();focus();st.textContent=n?'Done. Built '+n+' parts. Edit anything, or ask again.':'Claude gave no usable parts. Try describing it differently.'}
+ }catch(e){st.textContent=e&&e.code==='bad_key'?'That API key was not accepted. Check it and try again.':e&&e.code==='not_granted'?'Permission was declined.':e&&e.code==='rate_limited'?'Too many requests, wait a moment and try again.':'Claude could not do that ('+((e&&e.message)||'error')+'). Try again.'}
+ finally{$('#aib').disabled=false;$('#aie').disabled=!sel}}
+// Roblox export
+function lua(){const L=['local model = Instance.new("Model")','model.Name = "MyModel"','','local function P(shape, size, cf, color, mat, transp, name)','\tlocal p = shape == "Wedge" and Instance.new("WedgePart") or Instance.new("Part")','\tif shape ~= "Wedge" then p.Shape = Enum.PartType[shape] end','\tp.Size = size','\tp.CFrame = cf','\tp.Color = color','\tp.Material = Enum.Material[mat]','\tp.Transparency = transp','\tp.Name = name','\tp.Anchored = true','\tp.Parent = model','end',''],
+ qz=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2),f=n=>+n.toFixed(3);
+ parts.forEach(m=>{const u=m.userData,s=m.scale,q=m.quaternion.clone();let sh='Block',sz=[s.x,s.y,s.z];
+  if(u.t==='cyl'){sh='Cylinder';sz=[s.y,s.x,s.z];q.multiply(qz)}else if(u.t==='ball'){sh='Ball';const a=Math.max(s.x,s.y,s.z);sz=[a,a,a]}else if(u.t==='wedge')sh='Wedge';
+  const c=new T.Color(u.c1),p=m.position;let mat=(PATS.find(t=>t[0]===u.tex)||[])[2]||'SmoothPlastic';
+  if(u.em)mat='Neon';else if(u.o<.9)mat='Glass';else if(u.m>.6&&mat==='SmoothPlastic')mat='Metal';
+  L.push(`P("${sh}", Vector3.new(${sz.map(f)}), CFrame.new(${[p.x,p.y,p.z,q.x,q.y,q.z,q.w].map(f)}), Color3.fromRGB(${Math.round(c.r*255)}, ${Math.round(c.g*255)}, ${Math.round(c.b*255)}), "${mat}", ${f(1-u.o)}, ${JSON.stringify(u.n)})`+(u.tex==='img'?' -- upload your picture to Roblox and add a Decal/Texture to this part':''))});
+ L.push('','model.Parent = workspace');return L.join('\n')}
+try{const j=localStorage.getItem('lilb3');if(j&&JSON.parse(j).length){load(j);hist=[j]}else hist=['[]']}catch(e){hist=['[]']}
+</script></body></html>
