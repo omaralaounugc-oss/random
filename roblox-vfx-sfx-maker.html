@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VFX &amp; SFX Studio for Roblox</title>
+<style>
+:root{--bg:#f1eff7;--panel:#fff;--ink:#1c1930;--mute:#6a6585;--line:#dad6ea;--acc:#5b3df5;--accink:#fff;--stage:#0d0b1a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13111f;--panel:#1c1a31;--ink:#ece9fb;--mute:#9a95b8;--line:#322d52;--acc:#8b74ff;--accink:#120d33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13111f;--panel:#1c1a31;--ink:#ece9fb;--mute:#9a95b8;--line:#322d52;--acc:#8b74ff;--accink:#120d33;color-scheme:dark}
+html{height:100%}*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;margin:0;font-weight:700;flex:1}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:360px 1fr;min-height:0}
+aside{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+nav button{padding:6px 10px;font-size:13px}nav button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#ctl{overflow:auto;padding:12px;flex:1}
+.row{display:grid;grid-template-columns:112px 1fr 62px;gap:8px;align-items:center;margin-bottom:9px}
+.row label{color:var(--mute);font-size:13px}.row input[type=range]{width:100%;accent-color:var(--acc)}
+.row input[type=number],.row select,.row input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 5px}
+.row input[type=color]{width:100%;height:28px;border:1px solid var(--line);border-radius:6px;background:none;padding:0}
+.row.w2{grid-template-columns:112px 1fr}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button.on{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.hint{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{position:relative;text-align:left;padding:0;overflow:hidden;border-radius:12px;min-height:92px;color:#fff;border:1px solid var(--line)}
+.card span{display:block;padding:44px 10px 9px;background:linear-gradient(transparent,rgba(5,3,15,.88) 55%);font-size:12px;line-height:1.3}
+.card b{display:block;font-size:14px}
+.stage{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bar select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
+#views{flex:1;min-height:0;background:var(--stage)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#wave{height:70px;width:100%;background:var(--stage);border-radius:8px;margin:6px 0 12px;display:block}
+textarea{width:100%;height:280px;background:var(--stage);color:#d9d5f5;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 Consolas,monospace;resize:vertical}
+.tl{display:flex;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel)}.tl input[type=range]{flex:1;accent-color:var(--acc)}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:50% 50%}aside{order:2;border-right:0;border-top:1px solid var(--line)}.stage{order:1}}
+</style></head><body>
+<header><h1>VFX &amp; SFX Studio for Roblox</h1><button id="theme">Light/dark</button></header>
+<main>
+<aside><nav id="tabs"></nav><div id="ctl"></div></aside>
+<section class="stage">
+<div class="bar">
+<label>Layout <select id="layout"><option value="4">4 views</option><option value="1">1 view</option></select></label>
+<label>View <select id="view1"><option value="p">3D</option><option value="f">Front</option><option value="s">Side</option><option value="t">Top</option></select></label>
+<button id="burst" class="p">Replay</button><button id="pause">Pause</button>
+<span style="color:var(--mute);font-size:12.5px">Drag the 3D view to rotate.</span><span id="cnt" style="margin-left:auto;font-size:12.5px;color:var(--mute)"></span>
+</div>
+<div id="views"><canvas id="cv"></canvas></div>
+<div class="tl"><button id="ap">Play</button><input type="range" id="scr" min="0" max="1" step="0.001" value="0" aria-label="Animation timeline"><span id="tt" style="font-size:12.5px;color:var(--mute)"></span></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const T={fire:'rbxasset://textures/particles/fire_main.dds',smoke:'rbxasset://textures/particles/smoke_main.dds',spark:'rbxasset://textures/particles/sparkles_main.dds'};
+const LD={name:'Layer',rate:40,count:40,life:1.5,speed:6,spread:20,gravity:0,drag:0.3,spin:0,shape:'disc',radius:1,oy:0,size0:1,size1:0.2,a0:0.9,a1:0,c0:'#ffffff',c1:'#ffffff',c2:'#ffffff',glow:true,pshape:'soft',loop:true,out:false,tex:T.spark};
+const Lr=(name,o)=>({...LD,name,...o});
+const AD={wave:'sawtooth',f0:880,f1:110,dur:0.5,atk:0.01,rel:0.3,vol:0.7,noise:0,cut:12000,dist:0,vibR:0,vibD:0,echo:0};
+const SFX={
+ Crackle:{wave:'sawtooth',f0:90,f1:60,dur:1.6,atk:0.05,rel:0.6,noise:0.95,cut:2600,dist:0.7,vol:0.5,echo:0},
+ Boom:{wave:'sawtooth',f0:140,f1:28,dur:1.3,atk:0.004,rel:1,noise:0.85,cut:1700,dist:0.4,vol:0.9,echo:0.25},
+ Magic:{wave:'sine',f0:600,f1:1800,dur:1,atk:0.05,rel:0.7,noise:0.08,cut:12000,vibR:12,vibD:25,echo:0.4},
+ Portal:{wave:'triangle',f0:120,f1:480,dur:1.4,atk:0.3,rel:0.6,noise:0.15,cut:5000,vibR:7,vibD:40,echo:0.35},
+ Heal:{wave:'sine',f0:520,f1:1040,dur:0.8,atk:0.02,rel:0.6,cut:12000,vibR:5,vibD:8,echo:0.3},
+ Zap:{wave:'sawtooth',f0:3000,f1:90,dur:0.4,atk:0.001,rel:0.25,noise:0.5,cut:9000,dist:0.8,echo:0},
+ Wind:{wave:'sine',f0:200,f1:200,dur:2.2,atk:0.6,rel:1,noise:1,cut:900,vol:0.35,vibR:0.6,vibD:10,echo:0},
+ Bubble:{wave:'sine',f0:300,f1:900,dur:0.2,atk:0.003,rel:0.15,cut:9000,echo:0.1},
+ Laser:{wave:'sawtooth',f0:1400,f1:180,dur:0.3,atk:0.003,rel:0.2,cut:9000,echo:0},
+ Coin:{wave:'square',f0:988,f1:1318,dur:0.35,atk:0.002,rel:0.25,cut:9000,echo:0.15}};
+const PRE={
+'Realistic fire':{d:'Layered flames, hot core, embers, smoke and a warm light.',g:'#ffd24a,#ff5a14,#2a0a08',sfx:'Crackle',light:['#ff8a3a',2.2],L:[
+ Lr('Smoke',{rate:14,life:3.2,speed:2,spread:20,gravity:-2,drag:0.5,oy:3,radius:0.8,size0:2,size1:6,a0:0.4,a1:0,c0:'#6b6b6b',c1:'#4a4a4a',c2:'#2a2a2a',glow:false,tex:T.smoke}),
+ Lr('Glow',{rate:8,life:1.6,speed:0,radius:0.3,size0:9,size1:9,a0:0.22,a1:0,c0:'#ff7a1a',c1:'#ff5a14',c2:'#c02a05'}),
+ Lr('Flames',{rate:90,life:1,speed:3.5,spread:12,gravity:-4,drag:0.7,radius:0.7,size0:2.6,size1:0.3,a0:0.85,a1:0,c0:'#fff1a8',c1:'#ff7a1a',c2:'#a01a05',tex:T.fire}),
+ Lr('Hot core',{rate:50,life:0.55,speed:3,spread:8,gravity:-4,drag:0.5,radius:0.3,size0:1.6,size1:0.2,a0:0.95,a1:0,c0:'#ffffff',c1:'#ffe9a0',c2:'#ff9a3a',tex:T.fire}),
+ Lr('Embers',{rate:18,life:2.4,speed:6,spread:35,gravity:-2,drag:0.25,radius:0.5,size0:0.22,size1:0.05,a0:1,a1:0,c0:'#ffe08a',c1:'#ff7a1a',c2:'#ff3a00',pshape:'circle'})]},
+'Explosion':{d:'Flash, fireball, shockwave, sparks and rolling smoke.',g:'#fff3b0,#ff7a1a,#2a2a2a',sfx:'Boom',light:['#ffb35a',3],L:[
+ Lr('Smoke',{loop:false,count:34,life:3.4,speed:7,spread:180,drag:1.6,gravity:-1,shape:'sphere',radius:1.5,size0:3,size1:10,a0:0.55,a1:0,c0:'#555',c1:'#3a3a3a',c2:'#222',glow:false,tex:T.smoke}),
+ Lr('Fireball',{loop:false,count:46,life:1.1,speed:13,spread:180,drag:2.2,gravity:-3,shape:'sphere',radius:1,size0:4,size1:9,a0:0.9,a1:0,c0:'#fff3b0',c1:'#ff7a1a',c2:'#6a1a08',tex:T.fire}),
+ Lr('Flash',{loop:false,count:2,life:0.3,speed:0,size0:16,size1:3,a0:1,a1:0,c0:'#ffffff',c1:'#fff2c0',c2:'#ffb35a'}),
+ Lr('Shockwave',{loop:false,count:1,life:0.55,speed:0,size0:1,size1:30,a0:0.9,a1:0,c0:'#ffe0a0',c1:'#ffb35a',c2:'#ff7a1a',pshape:'ring'}),
+ Lr('Sparks',{loop:false,count:70,life:1.3,speed:30,spread:180,gravity:22,drag:0.4,size0:0.35,size1:0.1,a0:1,a1:0,c0:'#ffffff',c1:'#ffd060',c2:'#ff5a14',pshape:'spark'})]},
+'Magic aura':{d:'Swirling sparkles and a soft violet glow.',g:'#ffffff,#b06bff,#4a2bff',sfx:'Magic',light:['#9a6bff',1.6],L:[
+ Lr('Glow',{rate:10,life:1.6,speed:0,radius:0.5,size0:7,size1:7,a0:0.25,a1:0,c0:'#b06bff',c1:'#7a4bff',c2:'#4a2bff'}),
+ Lr('Sparkles',{rate:34,life:1.9,speed:4,spread:25,gravity:-1.5,drag:0.2,radius:2.2,size0:0.8,size1:0,a0:1,a1:0,c0:'#ffffff',c1:'#d9b8ff',c2:'#7a4bff',pshape:'star',spin:200,out:true}),
+ Lr('Motes',{rate:22,life:2.6,speed:2.5,spread:40,gravity:-1,radius:2.5,size0:0.5,size1:0.1,a0:0.9,a1:0,c0:'#9ffcff',c1:'#7ab8ff',c2:'#9a6bff'})]},
+'Energy portal':{d:'Pulsing ring, inward glow and electric sparks.',g:'#6dfcff,#2a8bff,#7a2bff',sfx:'Portal',light:['#3aa0ff',2],L:[
+ Lr('Glow',{rate:8,life:1.8,speed:0,radius:0.3,oy:5,size0:12,size1:12,a0:0.25,a1:0,c0:'#3aa0ff',c1:'#2a6bff',c2:'#7a2bff'}),
+ Lr('Ring',{rate:2.2,life:1.6,speed:0,oy:5,size0:6,size1:11,a0:0.95,a1:0,c0:'#9ffcff',c1:'#3aa0ff',c2:'#7a2bff',pshape:'ring',out:true}),
+ Lr('Sparks',{rate:40,life:0.9,speed:5,spread:180,gravity:0,drag:0.8,oy:5,shape:'disc',radius:3.6,size0:0.5,size1:0.05,a0:1,a1:0,c0:'#ffffff',c1:'#9ffcff',c2:'#3aa0ff',pshape:'spark'})]},
+'Healing':{d:'Rising green light with a pulse ring.',g:'#d8ffd0,#4dff8a,#0a9a4a',sfx:'Heal',light:['#4dff8a',1.6],L:[
+ Lr('Glow',{rate:8,life:1.5,speed:0,size0:6,size1:6,a0:0.22,a1:0,c0:'#4dff8a',c1:'#2acf6a',c2:'#0a9a4a'}),
+ Lr('Rise',{rate:30,life:1.8,speed:4,spread:12,gravity:-2,drag:0.3,radius:2,size0:0.9,size1:0.1,a0:1,a1:0,c0:'#ffffff',c1:'#9affb8',c2:'#2acf6a',pshape:'star',spin:120}),
+ Lr('Pulse',{rate:1.2,life:1.4,speed:0,size0:1,size1:12,a0:0.8,a1:0,c0:'#d8ffd0',c1:'#4dff8a',c2:'#2acf6a',pshape:'ring'})]},
+'Lightning sparks':{d:'Fast electric arcs with a flickering glow.',g:'#ffffff,#9ac8ff,#3a5bff',sfx:'Zap',light:['#7aa8ff',2.4],L:[
+ Lr('Flicker',{rate:14,life:0.25,speed:0,size0:8,size1:5,a0:0.5,a1:0,c0:'#ffffff',c1:'#9ac8ff',c2:'#3a5bff'}),
+ Lr('Arcs',{rate:55,life:0.45,speed:20,spread:180,gravity:10,drag:0.5,shape:'sphere',radius:0.5,size0:0.45,size1:0.1,a0:1,a1:0,c0:'#ffffff',c1:'#bcd8ff',c2:'#4a6bff',pshape:'spark'})]},
+'Snow':{d:'Soft falling flakes across a wide area.',g:'#ffffff,#d8ecff,#9ac8ff',sfx:'Wind',light:['#9ac8ff',0],L:[
+ Lr('Flakes',{rate:45,life:6.5,speed:0.5,spread:180,gravity:1.3,drag:0.5,shape:'box',radius:9,oy:11,size0:0.35,size1:0.3,a0:0.95,a1:0.8,c0:'#ffffff',c1:'#eaf5ff',c2:'#d0e6ff',glow:false})]},
+'Poison cloud':{d:'Toxic green fog with floating bubbles.',g:'#b8ff5a,#4dbf2a,#1a4a12',sfx:'Bubble',light:['#6aff3a',1.2],L:[
+ Lr('Fog',{rate:20,life:3.6,speed:1.8,spread:60,gravity:-0.5,drag:0.4,radius:2,oy:1,size0:3,size1:7,a0:0.5,a1:0,c0:'#b8ff5a',c1:'#4dbf2a',c2:'#1a4a12',glow:false,tex:T.smoke}),
+ Lr('Bubbles',{rate:10,life:2.4,speed:2.5,spread:40,gravity:-1.2,radius:2,size0:0.5,size1:0.9,a0:0.9,a1:0,c0:'#e8ffb8',c1:'#8aff4a',c2:'#4dbf2a',pshape:'ring'})]}};
+const E=(t,a,b)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
+const PZ={rx:0,lx:0,rz:.1,lz:.1,rl:0,ll:0,lean:0,y:0,yaw:0,kn:0};
+const ANI={
+'Idle':{d:2,ev:0,f:t=>({y:Math.sin(t*3.14)*.04,rz:.1+Math.sin(t*3.14)*.03,lz:.1+Math.sin(t*3.14)*.03})},
+'Cast spell':{d:1.8,ev:.55,f:t=>{const o=1-E(t,1.2,1.8),a=E(t,0,.5)*o;return{rx:1.6*a,lx:1.6*a,lean:.25*E(t,.5,.62)*o}}},
+'Charge up':{d:2.4,ev:.3,f:t=>{const a=E(t,0,.6);return{rx:3*a,lx:3*a,rz:.3,lz:.3,y:Math.sin(t*40)*.03*a,kn:.2*a,lean:-.1*a}}},
+'Punch':{d:1.1,ev:.4,f:t=>{const o=1-E(t,.6,1);return{rx:(-.7*E(t,0,.25)+2.27*E(t,.25,.4))*o,lean:.3*E(t,.25,.4)*o,yaw:-.4*E(t,.25,.4)*o}}},
+'Sword slash':{d:1.3,ev:.4,f:t=>{const o=1-E(t,.8,1.3);return{rx:(2.9*E(t,0,.3)-3.2*E(t,.3,.5))*o,yaw:(-.5*E(t,0,.3)+1*E(t,.3,.5))*o,lean:.3*E(t,.3,.5)*o}}},
+'Jump':{d:1.3,ev:.2,f:t=>{const s=Math.max(0,Math.min(1,(t-.2)/.8)),u=E(t,.2,.45)*(1-E(t,.85,1.1));return{y:12*s*(1-s),kn:.7*E(t,0,.2)*(1-E(t,.2,.3)),rx:2.6*u,lx:2.6*u,rz:.4,lz:.4}}},
+'Run':{d:.7,ev:0,f:t=>{const s=Math.sin(t*9);return{rx:.9*s,lx:-.9*s,rl:-.9*s,ll:.9*s,lean:.2,y:Math.abs(Math.cos(t*9))*.15}}},
+'Ground slam':{d:1.8,ev:.85,f:t=>{const up=E(t,0,.7),dn=E(t,.7,.85),o=1-E(t,1.1,1.8);return{rx:(3*up-2.7*dn)*o,lx:(3*up-2.7*dn)*o,lean:(.5*dn-.2*up*(1-dn))*o,kn:.5*dn*o}}},
+'Spin attack':{d:1.4,ev:.15,f:t=>{const a=1.5*E(t,0,.1)*(1-E(t,1.1,1.4));return{yaw:6.28*E(t,.1,1.1),rz:a,lz:a,lean:.1}}}};
+const ATT={'Ground':1,'Right hand':1,'Left hand':1,'Chest':1,'Head':1,'Above head':1};
+const PAT={'Realistic fire':['Right hand','Cast spell'],'Explosion':['Ground','Ground slam'],'Magic aura':['Chest','Charge up'],'Energy portal':['Ground','Cast spell'],'Healing':['Chest','Charge up'],'Lightning sparks':['Right hand','Punch'],'Snow':['Ground','Idle'],'Poison cloud':['Ground','Idle']};
+let S,A={...AD},sel=0,tab='Presets',Tw={size:1,time:1,spd:1,hue:0};
+function load(n){const p=PRE[n],pc=S?S.char:'none',at=PAT[n];
+ S={layers:JSON.parse(JSON.stringify(p.L)),outOn:true,outColor:'#ffffff',outThick:0.3,outGlow:10,bg:'#0d0b1a',grid:true,auto:true,lightOn:p.light[1]>0,lightColor:p.light[0],lightBr:p.light[1]||1.5,char:pc,anim:at[1],evT:ANI[at[1]].ev,attach:at[0],sync:true,loopAnim:true,animSpd:1,motion:'none',motSpd:1,motSize:3,showShape:false,exp:'Studio command bar'};
+ sel=0;A={...AD,...SFX[p.sfx]};parts=[];animT=0;ev0=false;animPlay=true;if(!(S.char!=='none'&&S.sync))replay();}
+const cur=()=>S.layers[sel];
+/* ---------- controls ---------- */
+function row(o,k,l,t,a,b){const r=document.createElement('div');r.className='row';const lab=document.createElement('label');lab.textContent=l;r.append(lab);let i;const set=v=>{o[k]=v;if(o===A)renderSfx();if(k==='anim'){o.evT=ANI[v].ev;animT=0;ev0=false;animPlay=true;build()}if(k==='char'){animT=0;ev0=false;animPlay=true;if(v==='none'||!S.sync)replay()}};
+ if(t==='chk'){r.className='row w2';i=document.createElement('input');i.type='checkbox';i.checked=o[k];i.onchange=()=>set(i.checked);r.append(i)}
+ else if(t==='col'){r.className='row w2';i=document.createElement('input');i.type='color';i.value=o[k];i.oninput=()=>set(i.value);r.append(i)}
+ else if(t==='sel'){r.className='row w2';i=document.createElement('select');a.forEach(x=>i.add(new Option(x,x)));i.value=o[k];i.onchange=()=>set(i.value);r.append(i)}
+ else if(t==='txt'){r.className='row w2';i=document.createElement('input');i.type='text';i.value=o[k];i.oninput=()=>set(i.value);r.append(i)}
+ else{const s=document.createElement('input');s.type='range';s.min=t;s.max=a;s.step=b;s.value=o[k];const n=document.createElement('input');n.type='number';n.min=t;n.max=a;n.step=b;n.value=o[k];s.oninput=()=>{n.value=s.value;set(+s.value)};n.oninput=()=>{s.value=n.value;set(+n.value)};r.append(s,n)}
+ return r}
+const SH=['point','sphere','box','disc'],PS=['soft','circle','square','star','ring','spark'];
+const TABS={Presets:0,
+ Emitter:[()=>cur(),['name','Layer name','txt'],['loop','Keep emitting','chk'],['rate','Rate / sec',0,300,1],['count','Burst amount',1,200,1],['life','Lifetime (s)',0.1,8,0.1],['speed','Speed',0,40,0.5],['spread','Spread angle',0,180,1],['gravity','Gravity (minus = rises)',-30,30,0.5],['drag','Drag',0,5,0.1],['spin','Spin speed',0,720,10],['shape','Emit from','sel',SH],['radius','Emit size',0,12,0.1],['oy','Height offset',-5,12,0.5]],
+ Look:[()=>cur(),['size0','Start size',0,16,0.1],['size1','End size',0,30,0.1],['a0','Start opacity',0,1,0.05],['a1','End opacity',0,1,0.05],['c0','Start color','col'],['c1','Middle color','col'],['c2','End color','col'],['glow','Glow (bright blend)','chk'],['pshape','Particle shape','sel',PS],['tex','Roblox texture ID','txt'],['out','Outline this layer','chk']],
+ Animate:[()=>S,['char','Character','sel',['none','R6','R15']],['anim','Animation','sel',Object.keys(ANI)],['attach','Attach effect to','sel',Object.keys(ATT)],['animSpd','Animation speed',0.2,2,0.1],['evT','Effect starts at (s)',0,3,0.05],['sync','Start effect at that time','chk'],['loopAnim','Loop animation','chk'],['motion','Effect motion','sel',['none','orbit','bounce','forward','spiral']],['motSpd','Motion speed',0.2,4,0.1],['motSize','Motion size',0.5,8,0.1]],
+ Outline:[()=>S,['outOn','Outlines on','chk'],['outColor','Outline color','col'],['outThick','Thickness',0,1.5,0.05],['outGlow','Outline glow',0,40,1]],
+ Scene:[()=>S,['lightOn','Light on','chk'],['lightColor','Light color','col'],['lightBr','Light strength',0,5,0.1],['auto','Auto replay bursts','chk'],['bg','Background','col'],['grid','Show grid','chk'],['showShape','Show emit shape','chk']],
+ Tweak:[()=>Tw,['size','Size ×',0.2,3,0.05],['time','Lifetime ×',0.3,3,0.05],['spd','Speed ×',0.2,3,0.05],['hue','Hue shift',-180,180,5]],
+ Sound:[()=>A,['wave','Wave','sel',['sine','square','sawtooth','triangle']],['f0','Start pitch (Hz)',40,4000,10],['f1','End pitch (Hz)',20,4000,10],['dur','Length (s)',0.05,3,0.05],['atk','Fade in (s)',0,1,0.005],['rel','Fade out (s)',0.01,2,0.01],['vol','Volume',0,1,0.05],['noise','Noise mix',0,1,0.05],['cut','Muffle (Hz)',200,16000,100],['dist','Crunch',0,1,0.05],['vibR','Wobble speed',0,30,0.5],['vibD','Wobble depth',0,200,5],['echo','Echo',0,0.8,0.05]],
+ Export:0};
+function layerBar(c){const d=document.createElement('div');d.className='chips';S.layers.forEach((L,i)=>{const b=document.createElement('button');b.textContent=L.name;if(i===sel)b.className='on';b.onclick=()=>{sel=i;build()};d.append(b)});
+ const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;d.append(b)};
+ add('+ Add',()=>{S.layers.push(Lr('Layer '+(S.layers.length+1),{}));sel=S.layers.length-1;build()});
+ add('Copy',()=>{S.layers.push({...cur(),name:cur().name+' copy'});sel=S.layers.length-1;build()});
+ add(cur().off?'Show':'Hide',()=>{cur().off=!cur().off;build()});
+ add('Delete',()=>{if(S.layers.length>1){S.layers.splice(sel,1);sel=0;build()}});c.append(d)}
+function chips(obj,fn){const d=document.createElement('div');d.className='chips';Object.keys(obj).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>fn(n);d.append(b)});return d}
+function build(){const c=$('#ctl');c.innerHTML='';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(tab==='Presets'){c.insertAdjacentHTML('beforeend','<p class="hint">Ready-made effects, tuned to look good. Click one to preview it with its sound, then change anything you like.</p>');
+  const w=document.createElement('div');w.className='cards';Object.keys(PRE).forEach(n=>{const p=PRE[n],b=document.createElement('button');b.className='card';b.style.background=`radial-gradient(circle at 50% 30%,${p.g.split(',').join(',')})`;b.innerHTML=`<span><b>${n}</b>${p.d}</span>`;b.onclick=()=>{load(n);playSfx()};w.append(b)});c.append(w);
+  c.insertAdjacentHTML('beforeend','<b>Sound effects</b>');c.append(chips(SFX,n=>{A={...AD,...SFX[n]};playSfx()}))}
+ else if(tab==='Export')exportUI(c);
+ else{const T0=TABS[tab];if(tab==='Animate'&&S.evT==null)S.evT=ANI[S.anim].ev;if(tab==='Emitter'||tab==='Look')layerBar(c);const o=T0[0]();T0.slice(1).forEach(a=>c.append(row(o,a[0],a[1],a[2],a[3],a[4])));
+  if(tab==='Animate')c.insertAdjacentHTML('beforeend','<p class="hint">Pick R6 or R15 to see a character. Your effect follows the body part you choose and starts at the time you set, like a real animation event.</p>');
+  if(tab==='Tweak'){const b=document.createElement('button');b.className='p';b.textContent='Apply to all layers';b.onclick=applyTw;c.append(b)}
+  if(tab==='Sound'){c.insertAdjacentHTML('beforeend','<canvas id="wave"></canvas><div class="chips"><button class="p" id="ps">Play sound</button><button id="dw">Download .wav</button></div><p class="hint">Roblox needs sounds uploaded first: download the .wav, upload it in Creator Hub, then paste its ID into the exported script.</p>');$('#ps').onclick=playSfx;$('#dw').onclick=downloadWav;renderSfx()}}}
+$('#tabs').innerHTML=Object.keys(TABS).map(t=>`<button data-t="${t}">${t}</button>`).join('');
+$('#tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;build()}};
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+/* ---------- simulation ---------- */
+const cv=$('#cv'),g=cv.getContext('2d');let W=0,H=0,parts=[],paused=false,cam={yaw:0.6,pitch:0.35},autoT=0;
+function resize(){const r=$('#views').getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe($('#views'));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function emit(L){const sp=L.spread*Math.PI/180,th=Math.acos(1-Math.random()*(1-Math.cos(sp))),ph=rnd(0,6.283),R=L.radius;let x=OR[0],y=L.oy+OR[1],z=OR[2];
+ if(L.shape==='sphere'){const u=rnd(0,6.283),v=Math.acos(rnd(-1,1)),r=R*Math.cbrt(Math.random());x+=r*Math.sin(v)*Math.cos(u);y+=r*Math.cos(v);z+=r*Math.sin(v)*Math.sin(u)}
+ else if(L.shape==='box'){x+=rnd(-R,R);y+=rnd(-R,R)*0.3;z+=rnd(-R,R)}
+ else if(L.shape==='disc'){const u=rnd(0,6.283),r=R*Math.sqrt(Math.random());x+=r*Math.cos(u);z+=r*Math.sin(u)}
+ const s=L.speed*rnd(0.8,1.1);parts.push({l:L,x,y,z,vx:s*Math.sin(th)*Math.cos(ph),vy:s*Math.cos(th),vz:s*Math.sin(th)*Math.sin(ph),age:0,life:L.life*rnd(0.8,1.1),rot:rnd(0,6.28),sr:rnd(-1,1)*L.spin*Math.PI/180})}
+function replay(){autoT=0;S.layers.forEach(L=>{if(!L.loop)for(let i=0;i<L.count;i++)emit(L)})}
+$('#burst').onclick=()=>{if(S.char!=='none'&&S.sync){animT=0;ev0=false;animPlay=true;return}S.layers.forEach(L=>{const n=L.loop?Math.ceil(L.rate*0.4):L.count;for(let i=0;i<n;i++)emit(L)});autoT=0};
+$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
+const acc=new Map();
+function step(dt){if(paused)return;S.layers.forEach(L=>{if(L.loop&&!L.off&&vfxOn()){let a=(acc.get(L)||0)+L.rate*dt;while(a>=1){emit(L);a--}acc.set(L,a)}});
+ if(S.auto&&S.char==='none'&&S.layers.some(L=>!L.loop)){autoT+=dt;if(autoT>3.8)replay()}
+ parts=parts.filter(p=>{p.age+=dt;if(p.age>=p.life)return false;const L=p.l,k=Math.exp(-L.drag*dt);p.vx*=k;p.vz*=k;p.vy=p.vy*k-L.gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.rot+=p.sr*dt;return true})}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function col(L,t){const a=hex(L.c0),b=hex(L.c1),c=hex(L.c2);return t<.5?mixc(a,b,t*2):mixc(b,c,t*2-1)}
+const SP={};function sprite(c){const q=c.map(v=>(v>>3)<<3),k=q.join();if(SP[k])return SP[k];const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32),r=`rgba(${q[0]},${q[1]},${q[2]},`;gr.addColorStop(0,r+'1)');gr.addColorStop(.35,r+'.5)');gr.addColorStop(1,r+'0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return SP[k]=s}
+let animT=0,animPlay=false,ev0=false,tm=0,OR=[0,0,0],POSE=null,KIN=null;
+const vfxOn=()=>S.char==='none'||!S.sync||ev0;
+function kin(p,rig){const r=rig==='R15',cl=Math.cos(p.lean),sl=Math.sin(p.lean),cw=Math.cos(p.yaw),sw=Math.sin(p.yaw),hy=r?2.1:2,ts=r?1.8:2,aw=r?.85:1,lw=r?.9:1,aX=r?1.45:1.5;
+ const fin=(x,y,z)=>[x*cw+z*sw,y+p.y,-x*sw+z*cw],U=(a)=>fin(a[0],a[1]*cl-a[2]*sl+hy,a[1]*sl+a[2]*cl),Lw=a=>fin(a[0],a[1]+hy,a[2]);
+ const dr=(ax,az,s)=>[s*Math.cos(ax)*Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],ad=(a,d,l)=>[a[0]+d[0]*l,a[1]+d[1]*l,a[2]+d[2]*l];
+ const segs=[{a:U([0,0,0]),b:U([0,ts,0]),w:2,c:'#0d69ac'},{a:U([0,ts,0]),b:U([0,ts+1,0]),w:1,c:'#f5cd30'}],J={};
+ [-1,1].forEach(s=>{const ax=s<0?p.rx:p.lx,az=s<0?p.rz:p.lz,d=dr(ax,az,s),sh=[s*aX,ts,0];let e;
+  if(r){const el=ad(sh,d,1.15);e=ad(el,dr(ax+.12+Math.max(0,Math.min(1,ax))*.5,az,s),1.35);segs.push({a:U(sh),b:U(el),w:aw,c:'#f5cd30'},{a:U(el),b:U(e),w:aw*.9,c:'#f5cd30'})}
+  else{e=ad(sh,d,2);segs.push({a:U(sh),b:U(e),w:aw,c:'#f5cd30'})}
+  J[s<0?'Right hand':'Left hand']=U(e);
+  const q=s<0?p.rl:p.ll,hp=[s*.5,0,0],dl=[0,-Math.cos(q),Math.sin(q)];
+  if(r){const kb=Math.max(0,-q)*.9+p.kn,kn=ad(hp,dl,1.05),f=ad(kn,[0,-Math.cos(q-kb),Math.sin(q-kb)],1.05);segs.push({a:Lw(hp),b:Lw(kn),w:lw,c:'#a4bd47'},{a:Lw(kn),b:Lw(f),w:lw*.9,c:'#a4bd47'})}
+  else segs.push({a:Lw(hp),b:Lw(ad(hp,dl,2)),w:lw,c:'#a4bd47'})});
+ J['Chest']=U([0,ts*.6,0]);J['Head']=U([0,ts+.5,0]);J['Above head']=U([0,ts+2.6,0]);J['Ground']=fin(0,-hy,0);return{segs,J}}
+function drawChar(pr,sc){if(!KIN)return;g.globalCompositeOperation='source-over';g.globalAlpha=.92;g.lineCap='butt';
+ KIN.segs.map(s=>({s,a:pr(...s.a),b:pr(...s.b)})).sort((m,n)=>(m.a[3]+m.b[3])-(n.a[3]+n.b[3])).forEach(({s,a,b})=>{g.strokeStyle=s.c;g.lineWidth=s.w*sc*(a[2]+b[2])/2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});g.globalAlpha=1}
+function drawShapes(pr){g.strokeStyle='rgba(120,255,200,.75)';g.lineWidth=1;g.setLineDash([4,3]);S.layers.forEach(L=>{if(L.off)return;const R=L.shape==='point'?.3:L.radius;
+ const ring=f=>{g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,p=f(Math.cos(a),Math.sin(a)),q=pr(OR[0]+p[0]*R,OR[1]+L.oy+p[1]*R,OR[2]+p[2]*R);g[i?'lineTo':'moveTo'](q[0],q[1])}g.stroke()};
+ if(L.shape==='box')ring((c,s)=>{const m=Math.max(Math.abs(c),Math.abs(s));return[c/m,0,s/m]});else{ring((c,s)=>[c,0,s]);if(L.shape!=='disc'){ring((c,s)=>[c,s,0]);ring((c,s)=>[0,c,s])}}});g.setLineDash([])}
+function mot(){const t=tm*S.motSpd,w=t*2,R=S.motSize;switch(S.motion){case'orbit':return[Math.cos(w)*R,0,Math.sin(w)*R];case'bounce':return[0,Math.abs(Math.sin(w*.8))*R,0];case'forward':return[0,0,(t*4)%(R*4)-R*2];case'spiral':return[Math.cos(w*1.5)*R,(t*2)%(R*2),Math.sin(w*1.5)*R]}return[0,0,0]}
+function updateAnim(dt){tm+=dt;const a=ANI[S.anim];
+ if(S.char!=='none'){if(animPlay&&!paused){animT+=dt*S.animSpd;if(!ev0&&animT>=S.evT){ev0=true;replay()}if(animT>=a.d){if(S.loopAnim){animT=0;ev0=false}else{animT=a.d;animPlay=false}}}
+  POSE={...PZ,...a.f(Math.min(animT,a.d))};KIN=kin(POSE,S.char)}else{POSE=KIN=null}
+ const m=mot(),b=KIN?KIN.J[S.attach]:[0,0,0];OR=[b[0]+m[0],b[1]+m[1],b[2]+m[2]];
+ $('#scr').value=S.char==='none'?0:animT/a.d;$('#tt').textContent=S.char==='none'?'No character: pick R6 or R15 in the Animate tab':animT.toFixed(2)+' / '+a.d.toFixed(2)+' s';$('#ap').textContent=animPlay?'Pause':'Play';
+ if((updateAnim.n=(updateAnim.n||0)+1)%10===0)$('#cnt').textContent=parts.length+' particles'}
+$('#ap').onclick=()=>{if(S.char==='none')return;if(!animPlay&&animT>=ANI[S.anim].d){animT=0;ev0=false}animPlay=!animPlay};
+$('#scr').oninput=e=>{if(S.char==='none')return;animPlay=false;animT=e.target.value*ANI[S.anim].d;ev0=animT>=S.evT};
+function shiftHue(h,d){const [R,G,B]=hex(h).map(v=>v/255),mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,dl=mx-mn;let H=0,sa=0;if(dl){sa=l>.5?dl/(2-mx-mn):dl/(mx+mn);H=mx===R?(G-B)/dl+(G<B?6:0):mx===G?(B-R)/dl+2:(R-G)/dl+4;H*=60}H=(H+d+360)%360;const f=n=>{const k=(n+H/30)%12,a=sa*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function applyTw(){S.layers.forEach(L=>{L.size0*=Tw.size;L.size1*=Tw.size;L.radius*=Tw.size;L.life*=Tw.time;L.speed*=Tw.spd;if(Tw.hue)['c0','c1','c2'].forEach(k=>L[k]=shiftHue(L[k],Tw.hue))});if(Tw.hue)S.outColor=shiftHue(S.outColor,Tw.hue);Tw={size:1,time:1,spd:1,hue:0};TABS.Tweak[0]=()=>Tw;build()}
+const CAMS={f:{yaw:0,pitch:0,n:'Front'},s:{yaw:Math.PI/2,pitch:0,n:'Side'},t:{yaw:0,pitch:Math.PI/2,n:'Top'},p:{n:'3D'}};
+function path(s,x,y,r,rot){g.beginPath();if(s==='square'){g.save();g.translate(x,y);g.rotate(rot);g.rect(-r,-r,2*r,2*r);g.restore()}else if(s==='star'){for(let i=0;i<10;i++){const rr=i%2?r*.45:r,a=rot+i*Math.PI/5;g[i?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}else g.arc(x,y,r,0,6.283)}
+function drawView(key,x0,y0,w,h){const c=CAMS[key],cy=key==='p'?cam.yaw:c.yaw,cp=key==='p'?cam.pitch:c.pitch;
+ g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();g.fillStyle=S.bg;g.fillRect(x0,y0,w,h);
+ const sc=h/22,cx=x0+w/2,cyy=y0+h*0.68,sy=Math.sin(cy),cyc=Math.cos(cy),sp=Math.sin(cp),cpc=Math.cos(cp);
+ const pr=(x,y,z)=>{const x1=x*cyc+z*sy,z1=-x*sy+z*cyc,y1=y*cpc-z1*sp,z2=y*sp+z1*cpc,f=key==='p'?1/(1-z2/60):1;return[cx+x1*sc*f,cyy-y1*sc*f,f,z2]};
+ if(S.grid){g.strokeStyle='rgba(160,150,220,.2)';g.lineWidth=1;g.beginPath();for(let i=-10;i<=10;i+=2){let a=pr(i,0,-10),b=pr(i,0,10);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);a=pr(-10,0,i);b=pr(10,0,i);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}
+ if(S.lightOn){const o=pr(0,0.5,0),lc=hex(S.lightColor),R=sc*7*S.lightBr/2+sc*3,gr=g.createRadialGradient(o[0],o[1],0,o[0],o[1],R);gr.addColorStop(0,`rgba(${lc},${Math.min(.5,.2*S.lightBr)})`);gr.addColorStop(1,`rgba(${lc},0)`);g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fillRect(x0,y0,w,h)}
+ drawChar(pr,sc);S.layers.forEach(L=>{if(L.off)return;const list=[];parts.forEach(p=>{if(p.l===L)list.push({p,q:pr(p.x,p.y,p.z)})});if(key==='p')list.sort((a,b)=>a.q[3]-b.q[3]);
+  const info=e=>{const t=e.p.age/e.p.life;return{r:(L.size0+(L.size1-L.size0)*t)*sc*e.q[2]*.5,a:L.a0+(L.a1-L.a0)*t,c:col(L,t)}};
+  if(S.outOn&&L.out&&L.pshape!=='soft'){g.globalCompositeOperation='source-over';g.shadowColor=S.outColor;g.shadowBlur=S.outGlow;g.fillStyle=g.strokeStyle=S.outColor;
+   list.forEach(e=>{const i=info(e);if(i.a<=.01)return;g.globalAlpha=Math.min(1,i.a+.2);const ot=S.outThick*sc*e.q[2]*.5;
+    if(L.pshape==='ring'){g.lineWidth=i.r*.3+ot;path('circle',e.q[0],e.q[1],i.r,0);g.stroke()}
+    else if(L.pshape==='spark'){g.lineWidth=i.r*.5+ot;g.lineCap='round';const t=pr(e.p.x-e.p.vx*.06,e.p.y-e.p.vy*.06,e.p.z-e.p.vz*.06);g.beginPath();g.moveTo(e.q[0],e.q[1]);g.lineTo(t[0],t[1]);g.stroke()}
+    else{path(L.pshape,e.q[0],e.q[1],i.r+ot,e.p.rot);g.fill()}});g.shadowBlur=0}
+  g.globalCompositeOperation=L.glow?'lighter':'source-over';
+  list.forEach(e=>{const i=info(e);if(i.a<=.01)return;const q=e.q,cc=i.c.map(v=>v|0);g.globalAlpha=Math.min(1,i.a);
+   if(L.pshape==='soft'){g.drawImage(sprite(cc),q[0]-i.r*1.3,q[1]-i.r*1.3,i.r*2.6,i.r*2.6)}
+   else{const rg=`rgb(${cc})`;g.fillStyle=g.strokeStyle=rg;
+    if(L.pshape==='ring'){g.lineWidth=Math.max(1.5,i.r*.3);path('circle',q[0],q[1],i.r,0);g.stroke()}
+    else if(L.pshape==='spark'){g.lineWidth=Math.max(1,i.r*.5);g.lineCap='round';const t=pr(e.p.x-e.p.vx*.06,e.p.y-e.p.vy*.06,e.p.z-e.p.vz*.06);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(t[0],t[1]);g.stroke()}
+    else{path(L.pshape,q[0],q[1],i.r,e.p.rot);g.fill()}}});g.globalAlpha=1});
+ if(S.showShape)drawShapes(pr);g.globalCompositeOperation='source-over';g.fillStyle='rgba(200,195,240,.8)';g.font='12px sans-serif';g.fillText(c.n,x0+8,y0+16);g.restore()}
+function frame(t){const dt=Math.min(.05,(t-(frame.l||t))/1000);frame.l=t;updateAnim(dt);step(dt);g.clearRect(0,0,W,H);
+ if($('#layout').value==='1')drawView($('#view1').value,0,0,W,H);
+ else{const w=W/2,h=H/2;[['p',0,0],['f',w,0],['t',0,h],['s',w,h]].forEach(([k,x,y])=>drawView(k,x,y,w,h));g.strokeStyle='rgba(160,150,220,.4)';g.beginPath();g.moveTo(w,0);g.lineTo(w,H);g.moveTo(0,h);g.lineTo(W,h);g.stroke()}
+ requestAnimationFrame(frame)}
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>drag=null;
+cv.onpointermove=e=>{if(!drag)return;cam.yaw+=(e.clientX-drag[0])*.01;cam.pitch=Math.max(-1.4,Math.min(1.4,cam.pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]};
+/* ---------- SFX synth ---------- */
+let AC;
+async function renderBuf(){const sr=44100,len=Math.ceil(sr*(A.dur+A.echo*1.2+0.05)),o=new OfflineAudioContext(1,len,sr);
+ const osc=o.createOscillator();osc.type=A.wave;osc.frequency.setValueAtTime(A.f0,0);osc.frequency.exponentialRampToValueAtTime(Math.max(20,A.f1),Math.max(.02,A.dur));
+ const og=o.createGain();og.gain.value=1-A.noise*.7;osc.connect(og);
+ if(A.vibR>0){const l=o.createOscillator(),lg=o.createGain();l.frequency.value=A.vibR;lg.gain.value=A.vibD;l.connect(lg);lg.connect(osc.frequency);l.start()}
+ const nb=o.createBuffer(1,len,sr),nd=nb.getChannelData(0);for(let i=0;i<len;i++)nd[i]=Math.random()*2-1;const ns=o.createBufferSource();ns.buffer=nb;const ng=o.createGain();ng.gain.value=A.noise;ns.connect(ng);
+ const mx=o.createGain(),lp=o.createBiquadFilter();lp.type='lowpass';lp.frequency.value=A.cut;og.connect(mx);ng.connect(mx);
+ let last=mx;if(A.dist>0){const ws=o.createWaveShaper(),k=A.dist*80,cu=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cu[i]=(1+k)*x/(1+k*Math.abs(x))}ws.curve=cu;mx.connect(ws);last=ws}
+ last.connect(lp);const env=o.createGain(),T0=A.dur;env.gain.setValueAtTime(0,0);env.gain.linearRampToValueAtTime(A.vol,Math.max(.001,A.atk));env.gain.setValueAtTime(A.vol,Math.max(A.atk,T0-A.rel));env.gain.linearRampToValueAtTime(0,T0);lp.connect(env);env.connect(o.destination);
+ if(A.echo>0){const d=o.createDelay(1);d.delayTime.value=.18;const fb=o.createGain();fb.gain.value=A.echo;env.connect(d);d.connect(fb);fb.connect(d);d.connect(o.destination)}
+ osc.start();ns.start();osc.stop(T0);ns.stop(T0);return o.startRendering()}
+async function renderSfx(){const c=$('#wave');if(!c)return;const b=await renderBuf(),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);x.strokeStyle='#8b74ff';const dt=b.getChannelData(0),st=Math.max(1,Math.floor(dt.length/w));x.beginPath();
+ for(let i=0;i<w;i++){let mn=1,mx=-1;for(let j=0;j<st;j+=8){const v=dt[i*st+j]||0;mn=Math.min(mn,v);mx=Math.max(mx,v)}x.moveTo(i,h/2+mn*h/2);x.lineTo(i,h/2+mx*h/2)}x.stroke()}
+async function playSfx(){AC=AC||new AudioContext();const b=await renderBuf(),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start();renderSfx()}
+function wavBlob(b){const d=b.getChannelData(0),n=d.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([v],{type:'audio/wav'})}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+async function downloadWav(){save(wavBlob(await renderBuf()),'my-sfx.wav')}
+/* ---------- Roblox export ---------- */
+const rc=h=>`Color3.fromRGB(${hex(h).join(', ')})`,f2=v=>+(+v).toFixed(2);
+function em(L,v,o){const sh={point:'Box',box:'Box',sphere:'Sphere',disc:'Disc'}[L.shape];
+ return `\tlocal ${v} = Instance.new("ParticleEmitter")
+\t${v}.Name = "${o.n}"
+\t${v}.Texture = "${L.tex}"
+\t${v}.Rate = ${L.loop?L.rate:0}
+\t${v}.Lifetime = NumberRange.new(${f2(L.life*.8)}, ${f2(L.life*1.1)})
+\t${v}.Speed = NumberRange.new(${f2(L.speed*.8)}, ${f2(L.speed*1.1)})
+\t${v}.SpreadAngle = Vector2.new(${L.spread}, ${L.spread})
+\t${v}.Acceleration = Vector3.new(0, ${-L.gravity}, 0)
+\t${v}.Drag = ${L.drag}
+\t${v}.Rotation = NumberRange.new(0, 360)
+\t${v}.RotSpeed = NumberRange.new(${-L.spin}, ${L.spin})
+\t${v}.Shape = Enum.ParticleEmitterShape.${sh}
+\t${v}.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, ${f2(L.size0*o.k)}), NumberSequenceKeypoint.new(1, ${f2(L.size1*o.k)})})
+\t${v}.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, ${f2(1-L.a0)}), NumberSequenceKeypoint.new(1, ${f2(1-L.a1)})})
+\t${v}.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, ${rc(o.c0)}), ColorSequenceKeypoint.new(0.5, ${rc(o.c1)}), ColorSequenceKeypoint.new(1, ${rc(o.c2)})})
+\t${v}.LightEmission = ${o.l}
+\t${v}.ZOffset = ${o.z}
+\t${v}.Parent = pt
+${L.loop?'':`\ttask.defer(function() ${v}:Emit(${L.count}) end)\n`}`}
+function luau(){return S.exp==='Player script'?luauPlayer():luauCmd()}
+function luauCmd(){let s=`-- Made with VFX & SFX Studio. Paste into the Studio Command Bar (View > Command Bar) and press Enter.
+local base = Vector3.new(0, 5, 0)
+local model = Instance.new("Model")
+model.Name = "MyVFX"
+local root = Instance.new("Part")
+root.Name = "Root"
+root.Anchored = true
+root.CanCollide = false
+root.Transparency = 1
+root.Size = Vector3.new(0.2, 0.2, 0.2)
+root.Position = base
+root.Parent = model
+model.PrimaryPart = root
+`;
+ if(S.lightOn)s+=`local light = Instance.new("PointLight")
+light.Color = ${rc(S.lightColor)}
+light.Brightness = ${S.lightBr}
+light.Range = ${Math.round(8+S.lightBr*6)}
+light.Parent = root
+`;
+ S.layers.forEach((L,i)=>{if(L.off)return;const sz=L.shape==='point'?0.2:Math.max(0.2,L.radius*2);
+  s+=`\n-- Layer ${i+1}: ${L.name}\ndo\n\tlocal pt = Instance.new("Part")\n\tpt.Name = "${L.name}"\n\tpt.Anchored = true\n\tpt.CanCollide = false\n\tpt.Transparency = 1\n\tpt.Size = Vector3.new(${sz}, ${sz}, ${sz})\n\tpt.Position = base + Vector3.new(0, ${L.oy}, 0)\n\tpt.Parent = model\n`;
+  if(S.outOn&&L.out)s+=em(L,'outline',{n:'Outline',k:1+S.outThick,c0:S.outColor,c1:S.outColor,c2:S.outColor,l:0,z:-1});
+  s+=em(L,'fx',{n:L.name,k:1,c0:L.c0,c1:L.c1,c2:L.c2,l:L.glow?1:0,z:0})+'end\n'});
+ s+=`\nmodel.Parent = workspace\n`;
+ if(S.layers.every(L=>!L.loop))s+=`game:GetService("Debris"):AddItem(model, 8) -- removes the one-shot effect when it finishes\n`;
+ s+=`\n-- Sound: upload my-sfx.wav in Creator Hub, then paste its ID below.
+local sound = Instance.new("Sound")
+sound.Name = "MySFX"
+sound.SoundId = "rbxassetid://0" -- replace 0 with your uploaded sound ID
+sound.Volume = ${A.vol}
+sound.Parent = root
+-- sound:Play()
+`+motionLua();return s}
+function motionLua(){if(S.motion==='none')return'';const R=S.motSize,o={orbit:`Vector3.new(math.cos(w) * ${R}, 0, math.sin(w) * ${R})`,bounce:`Vector3.new(0, math.abs(math.sin(w * 0.8)) * ${R}, 0)`,forward:`Vector3.new(0, 0, (t * 4) % ${R*4} - ${R*2})`,spiral:`Vector3.new(math.cos(w * 1.5) * ${R}, (t * 2) % ${R*2}, math.sin(w * 1.5) * ${R})`}[S.motion];
+ return `\n-- Effect motion: ${S.motion}\nlocal t0 = os.clock()\ngame:GetService("RunService").Heartbeat:Connect(function()\n\tif not model.Parent then return end\n\tlocal t = (os.clock() - t0) * ${S.motSpd}\n\tlocal w = t * 2\n\tmodel:PivotTo(CFrame.new(base + ${o}))\nend)\n`}
+const AM={'Right hand':['Right Arm','RightHand','0, -1, 0','0, 0, 0'],'Left hand':['Left Arm','LeftHand','0, -1, 0','0, 0, 0'],'Chest':['Torso','UpperTorso','0, 0, 0','0, 0, 0'],'Head':['Head','Head','0, 0, 0','0, 0, 0'],'Above head':['Head','Head','0, 2.5, 0','0, 2.5, 0'],'Ground':['HumanoidRootPart','HumanoidRootPart','','']};
+function luauPlayer(){const a=ANI[S.anim],dur=+Math.max(2,a.d-S.evT+1.5).toFixed(1),sh={point:'Box',box:'Box',sphere:'Sphere',disc:'Disc'},m=AM[S.attach];
+ const lay=S.layers.filter(L=>!L.off).map(L=>`\t{name = "${L.name}", tex = "${L.tex}", shape = "${sh[L.shape]}", sz = ${L.shape==='point'?0.2:Math.max(0.2,L.radius*2)}, oy = ${L.oy}, loop = ${L.loop}, rate = ${L.rate}, count = ${L.count}, life = ${L.life}, speed = ${L.speed}, spread = ${L.spread}, acc = ${-L.gravity}, drag = ${L.drag}, spin = ${L.spin}, s0 = ${L.size0}, s1 = ${L.size1}, a0 = ${L.a0}, a1 = ${L.a1}, c0 = ${rc(L.c0)}, c1 = ${rc(L.c1)}, c2 = ${rc(L.c2)}, glow = ${L.glow?1:0}, out = ${!!(S.outOn&&L.out)}},`).join('\n');
+ const off=S.attach==='Ground'?'isR6 and Vector3.new(0, -3, 0) or Vector3.new(0, -(hum.HipHeight + hrp.Size.Y / 2), 0)':`isR6 and Vector3.new(${m[2]}) or Vector3.new(${m[3]})`;
+ return `-- LocalScript: put it in StarterPlayer > StarterPlayerScripts.
+-- Press E to play the effect on your character. It works for R6 and R15 rigs.
+-- Only you see it. To show it to everyone, run the build() part from a Script through a RemoteEvent.
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local KEY = Enum.KeyCode.E
+local ANIM_ID = "" -- optional: paste your Animation ID here (animation: ${S.anim})
+local SOUND_ID = "rbxassetid://0" -- paste your uploaded sound ID
+local TRIGGER = ${S.evT} -- seconds after the animation starts
+local DURATION = ${dur} -- how long the effect stays
+local OUTLINE = ${rc(S.outColor)}
+local LAYERS = {
+${lay}
+}
+local busy = false
+
+local function build(char, hum, hrp)
+	local isR6 = hum.RigType == Enum.HumanoidRigType.R6
+	local bone = char:FindFirstChild(isR6 and "${m[0]}" or "${m[1]}") or hrp
+	local offset = ${off}
+	local made = {}
+	for i, L in ipairs(LAYERS) do
+		local pt = Instance.new("Part")
+		pt.Size = Vector3.new(L.sz, L.sz, L.sz)
+		pt.Transparency = 1
+		pt.CanCollide = false
+		pt.CanQuery = false
+		pt.Massless = true
+		pt.CFrame = bone.CFrame * CFrame.new(offset + Vector3.new(0, L.oy, 0))
+		pt.Parent = char
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = bone
+		weld.Part1 = pt
+		weld.Parent = pt
+		table.insert(made, pt)
+		for pass = 1, (L.out and 2 or 1) do
+			local o = pass == 1 and L.out
+			local k = o and ${+(1+S.outThick).toFixed(2)} or 1
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = L.tex
+			e.Rate = L.loop and L.rate or 0
+			e.Lifetime = NumberRange.new(L.life * 0.8, L.life * 1.1)
+			e.Speed = NumberRange.new(L.speed * 0.8, L.speed * 1.1)
+			e.SpreadAngle = Vector2.new(L.spread, L.spread)
+			e.Acceleration = Vector3.new(0, L.acc, 0)
+			e.Drag = L.drag
+			e.Rotation = NumberRange.new(0, 360)
+			e.RotSpeed = NumberRange.new(-L.spin, L.spin)
+			e.Shape = Enum.ParticleEmitterShape[L.shape]
+			e.Size = NumberSequence.new(L.s0 * k, L.s1 * k)
+			e.Transparency = NumberSequence.new(1 - L.a0, 1 - L.a1)
+			e.Color = o and ColorSequence.new(OUTLINE) or ColorSequence.new({ColorSequenceKeypoint.new(0, L.c0), ColorSequenceKeypoint.new(0.5, L.c1), ColorSequenceKeypoint.new(1, L.c2)})
+			e.LightEmission = o and 0 or L.glow
+			e.ZOffset = o and -1 or 0
+			e.Parent = pt
+			if not L.loop then task.defer(function() e:Emit(L.count) end) end
+		end
+${S.lightOn?`\t\tif i == 1 then
+\t\t\tlocal li = Instance.new("PointLight")
+\t\t\tli.Color = ${rc(S.lightColor)}
+\t\t\tli.Brightness = ${S.lightBr}
+\t\t\tli.Range = ${Math.round(8+S.lightBr*6)}
+\t\t\tli.Parent = pt
+\t\tend
+`:''}	end
+	task.delay(DURATION, function()
+		for _, p in ipairs(made) do p:Destroy() end
+	end)
+end
+
+UIS.InputBegan:Connect(function(input, gpe)
+	if gpe or input.KeyCode ~= KEY or busy then return end
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not (hum and hrp) then return end
+	busy = true
+	if ANIM_ID ~= "" then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = ANIM_ID
+		local animator = hum:FindFirstChildOfClass("Animator")
+		if animator then animator:LoadAnimation(anim):Play() end
+	end
+	local snd = Instance.new("Sound")
+	snd.SoundId = SOUND_ID
+	snd.Volume = ${A.vol}
+	snd.Parent = hrp
+	snd:Play()
+	game:GetService("Debris"):AddItem(snd, 6)
+	task.delay(TRIGGER, function() build(char, hum, hrp) end)
+	task.delay(TRIGGER + DURATION, function() busy = false end)
+end)
+`}
+function exportUI(c){c.insertAdjacentHTML('beforeend','<p class="hint">1. Copy the script. 2. In Studio open View &gt; Command Bar, paste, press Enter. Your effect appears in Workspace as “MyVFX”. Each layer becomes its own emitter, so you can still tweak it in the Properties window. Built-in textures are placeholders: paste your own soft glow texture ID in the Look tab for the best fire.</p><div class="chips"><button class="p" id="cp">Copy script</button><button id="dl">Download .lua</button><button id="dw2">Download sound .wav</button><button id="sj">Save settings</button><button id="lj">Load settings</button></div><textarea id="out" spellcheck="false"></textarea><input type="file" id="fi" accept=".json" hidden>');
+ const er=row(S,'exp','Export as','sel',['Studio command bar','Player script']);c.prepend(er);c.insertAdjacentHTML('afterbegin','<p class="hint">Studio command bar puts the effect in Workspace. Player script attaches it to the player’s character (R6 or R15) when they press E.</p>');er.querySelector('select').addEventListener('change',()=>{$('#out').value=luau()});
+ const o=$('#out');o.value=luau();$('#cp').onclick=async()=>{o.value=luau();o.select();try{await navigator.clipboard.writeText(o.value)}catch(e){document.execCommand('copy')}$('#cp').textContent='Copied';setTimeout(()=>$('#cp').textContent='Copy script',1500)};
+ $('#dl').onclick=()=>save(new Blob([luau()]),'MyVFX.lua');$('#dw2').onclick=downloadWav;$('#sj').onclick=()=>save(new Blob([JSON.stringify({S,A})]),'vfx-settings.json');
+ $('#lj').onclick=()=>$('#fi').click();$('#fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{const j=JSON.parse(t);S=j.S;A=j.A;sel=0;parts=[];build()}catch(x){$('#lj').textContent='Not a valid settings file'}})}}
+load('Realistic fire');build();requestAnimationFrame(frame);
+</script></body></html>
