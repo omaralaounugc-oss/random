@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roblox GUI Builder</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC&family=Bangers&family=Creepster&family=Denk+One&family=Fondamento&family=Fredoka:wght@600&family=Grenze+Gotisch&family=Indie+Flower&family=Josefin+Sans&family=Jura&family=Kalam&family=Luckiest+Guy&family=Merriweather&family=Michroma&family=Nunito&family=Oswald&family=Patrick+Hand&family=Permanent+Marker&family=Roboto&family=Roboto+Condensed&family=Roboto+Mono&family=Sarpanc&family=Special+Elite&family=Titillium+Web&family=Ubuntu&family=Montserrat:wght@400;500;700;900&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Source+Code+Pro&family=Bodoni+Moda&family=EB+Garamond&family=Comic+Neue&family=Orbitron&family=Press+Start+2P&family=Uncial+Antiqua&family=Playfair+Display&display=swap">
+<style>
+:root{--bg:#1b1d22;--p:#24272e;--p2:#2d3139;--bd:#3a3f49;--tx:#e8eaef;--mu:#9aa1ae;--ac:#00a2ff;--st:#0e1015;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eceef2;--p:#fff;--p2:#f1f3f7;--bd:#d3d8e0;--tx:#1d2330;--mu:#5d6676;--st:#cfd5df;color-scheme:light}}
+:root[data-theme=dark]{--bg:#1b1d22;--p:#24272e;--p2:#2d3139;--bd:#3a3f49;--tx:#e8eaef;--mu:#9aa1ae;--st:#0e1015}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:13px system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--p);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header b{margin-right:auto;font-size:14px}
+button{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--ac)}button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr 280px}
+.col{background:var(--p);overflow:auto;border-right:1px solid var(--bd);min-height:0}
+.col.r{border-right:0;border-left:1px solid var(--bd)}
+h4{margin:0;padding:8px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);background:var(--p2)}
+.tb{display:flex;flex-wrap:wrap;gap:5px;padding:8px}.tb button{font-size:12px;padding:4px 7px}
+.tb .cp{display:inline-flex;gap:3px}.tb .cp button:last-child{padding:4px 6px;color:var(--mu)}
+.ti{padding:3px 6px;cursor:pointer;white-space:nowrap;border-left:3px solid transparent}.ti:hover{background:var(--p2)}
+.ti.on{background:var(--p2);border-left-color:var(--ac);color:var(--ac)}.ti i{font-style:normal;color:var(--mu);font-size:11px;margin-right:4px}
+#cv{overflow:auto;padding:16px;background:var(--bg);min-height:0}
+#stage{position:relative;margin:auto;background:var(--st);background-image:linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%),linear-gradient(45deg,#0001 25%,transparent 25%,transparent 75%,#0001 75%);background-size:20px 20px;background-position:0 0,10px 10px;border:1px solid var(--bd);flex:none}
+.g{position:absolute;touch-action:none}.g.sel{outline:2px solid var(--ac);outline-offset:0}
+.g.hid{opacity:.3;outline:1px dashed var(--mu)}
+.t{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none;white-space:pre;overflow:hidden;padding:0 4px}
+.h{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;background:var(--ac);border:1px solid #fff;cursor:nwse-resize;z-index:9}
+.r1{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;padding:3px 10px}
+.r1 label{color:var(--mu);overflow:hidden;text-overflow:ellipsis}
+.q{display:flex;gap:3px}.q input{min-width:0}
+input,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:4px 6px;font:inherit}
+input[type=color]{padding:0;height:26px}input[type=checkbox]{width:auto}
+.act{display:flex;gap:4px;flex-wrap:wrap;padding:8px 10px}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#ov .bx{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:12px;width:min(760px,100%);display:flex;flex-direction:column;gap:8px}
+#ov textarea{height:55vh;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;font:12px ui-monospace,Menlo,monospace;padding:8px;resize:none}
+:root{--ac:#7c6cff}header{background:linear-gradient(90deg,var(--p),var(--p2))}header b{font-size:16px}
+button{border-radius:10px;transition:.12s}button:hover{transform:translateY(-1px);box-shadow:0 3px 10px #0004}
+button.pri{background:linear-gradient(135deg,#7c6cff,#00a2ff);border:0;font-weight:600}
+h4.s{border-top:1px solid var(--bd);font-size:12px;letter-spacing:0;text-transform:none;color:var(--tx)}
+.tb button{border-radius:999px}.tb button.rd{background:linear-gradient(135deg,#7c6cff22,#00a2ff22);border-color:#7c6cff66}
+.ti{border-radius:0 8px 8px 0}.px{pointer-events:none}.th{position:absolute;right:-6px;top:-26px;background:var(--ac);color:#fff;border-radius:8px;padding:2px 7px;font:700 12px system-ui;cursor:ns-resize;z-index:9;touch-action:none}.xy{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 10px}.xy label{display:flex;flex-direction:column;gap:2px;color:var(--mu);font-size:11px}details>summary{padding:8px 10px;cursor:pointer;color:var(--mu)}input[type=range]{padding:0;accent-color:var(--ac)}.tb select{width:auto}#stage{border-radius:14px;box-shadow:0 10px 40px #0006}
+.em{display:flex;flex-wrap:wrap;gap:3px;padding:4px 10px 12px}.em button{padding:2px 5px;font-size:16px;background:none;border-color:transparent}.em button:hover{background:var(--p2)}
+@media(max-width:820px){body{height:auto}main{grid-template-columns:1fr}.col{max-height:260px;border:0;border-bottom:1px solid var(--bd)}#cv{min-height:420px}}
+</style></head><body>
+<header><b>🧱 Roblox GUI Builder <small style="font-weight:500;color:var(--mu)">✨ drag • nest • export</small></b>
+<button id="bd">🖥️ Desktop</button><button id="bp">📱 Phone</button><button id="un">↩️ Undo</button><button id="pv">🎬 Preview</button><button id="clr">🗑️ Clear</button><button id="th">◐</button><button class="pri" id="ex">🚀 Export Luau</button></header>
+<main>
+<div class="col"><h4 class="s">📷 Photo → GUI</h4><div class="tb"><button data-ph="img">🖼️ Photo as image</button><button data-ph="px">🧩 Photo → pixel GUI</button><select id="pxn" title="Pixels wide" style="width:auto"><option>16</option><option selected>24</option><option>32</option><option>48</option></select></div><input type="file" id="pf" accept="image/*" hidden><h4 class="s">🔷 Shapes</h4><div class="tb" id="sh"></div><h4>Toolbox — click adds into selected</h4><div id="tb"></div><h4>Explorer</h4><div id="tr"></div></div>
+<div id="cv"><div id="stage"></div></div>
+<div class="col r"><h4>Properties</h4><div id="pr"></div></div>
+</main>
+<div id="ov"><div class="bx"><b>Luau script — paste into a LocalScript in StarterGui</b><textarea id="ta" readonly></textarea><div class="act"><button class="pri" id="cp">Copy</button><button id="cl">Close</button></div></div></div>
+<script>
+const FONTS=['Legacy','Arial','ArialBold','SourceSans','SourceSansBold','SourceSansSemibold','SourceSansLight','SourceSansItalic','Gotham','GothamMedium','GothamBold','GothamBlack','Roboto','RobotoCondensed','RobotoMono','Nunito','Ubuntu','Oswald','JosefinSans','TitilliumWeb','Merriweather','Bodoni','Garamond','Antique','Code','Cartoon','FredokaOne','Bangers','LuckiestGuy','PermanentMarker','IndieFlower','PatrickHand','Kalam','AmaticSC','DenkOne','Arcade','SciFi','Michroma','Jura','Sarpanc','Highway','Fantasy','Fondamento','GrenzeGotisch','Creepster','SpecialElite'];
+const CSSF={SourceSans:'system-ui',SourceSansBold:'system-ui;font-weight:700',Gotham:'Montserrat,Arial',GothamMedium:'Montserrat,Arial;font-weight:500',GothamBold:'Montserrat,Arial;font-weight:700',Arcade:'monospace',Code:'monospace',Fondamento:'cursive',Cartoon:'"Comic Sans MS",cursive',Highway:'Impact,sans-serif'};
+const AL=['Left','Center','Right'];
+const ENUMS={Font:FONTS,TextXAlignment:AL,HorizontalAlignment:AL,FillDirection:['Vertical','Horizontal']};
+const TY={Name:'s',Position:'u',Size:'u',AnchorPoint:'v',BackgroundColor3:'c',BackgroundTransparency:'n',Visible:'b',Rotation:'n',Text:'s',TextColor3:'c',TextSize:'n',Font:'e',TextXAlignment:'e',PlaceholderText:'s',Image:'s',ImageColor3:'c',CornerRadius:'n',Color:'c',Color2:'c',Thickness:'n',Transparency:'n',FillDirection:'e',Padding:'n',HorizontalAlignment:'e',CellSize:'v',CellPadding:'v',PaddingTop:'n',PaddingBottom:'n',PaddingLeft:'n',PaddingRight:'n'};
+const BASE=['Name','Position','Size','AnchorPoint','BackgroundColor3','BackgroundTransparency','Visible','Rotation'];
+const TXT=['Text','TextColor3','TextSize','Font','TextXAlignment'];
+const PR={ScreenGui:['Name'],Frame:BASE,ScrollingFrame:BASE,TextLabel:[...BASE,...TXT],TextButton:[...BASE,...TXT],TextBox:[...BASE,...TXT,'PlaceholderText'],ImageLabel:[...BASE,'Image','ImageColor3'],ImageButton:[...BASE,'Image','ImageColor3'],UICorner:['Name','CornerRadius'],UIStroke:['Name','Color','Thickness','Transparency'],UIListLayout:['Name','FillDirection','Padding','HorizontalAlignment'],UIGridLayout:['Name','CellSize','CellPadding'],UIPadding:['Name','PaddingTop','PaddingBottom','PaddingLeft','PaddingRight'],UIGradient:['Name','Color','Color2','Rotation']};
+const D={Name:'',Position:[0,20,0,20],Size:[0,160,0,100],AnchorPoint:[0,0],BackgroundColor3:'#2b2d33',BackgroundTransparency:0,Visible:true,Rotation:0,Text:'Text',TextColor3:'#ffffff',TextSize:18,Font:'GothamMedium',TextXAlignment:'Center',PlaceholderText:'',Image:'',ImageColor3:'#ffffff'};
+const OV={TextLabel:{BackgroundTransparency:1,Size:[0,160,0,30]},TextButton:{BackgroundColor3:'#3b82f6',Size:[0,140,0,40],Text:'Button'},TextBox:{BackgroundColor3:'#1e2025',Size:[0,180,0,34],Text:'',PlaceholderText:'Type here...'},ImageLabel:{Size:[0,100,0,100]},ImageButton:{Size:[0,100,0,100]},UICorner:{CornerRadius:8},UIStroke:{Color:'#ffffff',Thickness:2,Transparency:0},UIListLayout:{FillDirection:'Vertical',Padding:6,HorizontalAlignment:'Left'},UIGridLayout:{CellSize:[80,80],CellPadding:[6,6]},UIPadding:{PaddingTop:8,PaddingBottom:8,PaddingLeft:8,PaddingRight:8},UIGradient:{Color:'#ff4d6d',Color2:'#3b82f6',Rotation:0}};
+const GROUPS={'':['Frame','ScrollingFrame','TextLabel','TextButton','TextBox','ImageLabel','ImageButton'],' ':['UICorner','UIStroke','UIListLayout','UIGridLayout','UIPadding','UIGradient']};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isUI=c=>c.startsWith('UI'),isG=c=>!isUI(c)&&c!=='ScreenGui',isLay=c=>c==='UIListLayout'||c==='UIGridLayout';
+let uid=1,root,sel,hist=[],comps=[],stageW=900,stageH=520;
+function mk(cls){const o={...D,...(OV[cls]||{}),Name:cls},p={};PR[cls].forEach(k=>p[k]=JSON.parse(JSON.stringify(o[k])));return{id:++uid,cls,props:p,children:[]}}
+root={id:1,cls:'ScreenGui',props:{Name:'MyGui'},children:[]};sel=root;
+try{comps=JSON.parse(localStorage.getItem('rbxc')||'[]')}catch(e){}
+const find=(id,n=root)=>{if(n.id==id)return n;for(const c of n.children){const r=find(id,c);if(r)return r}};
+const par=(id,n=root)=>{for(const c of n.children){if(c.id==id)return n;const r=par(id,c);if(r)return r}};
+const reid=n=>{n.id=++uid;n.children.forEach(reid);return n};
+const clone=n=>reid(JSON.parse(JSON.stringify(n)));
+function push(){hist.push(JSON.stringify(root));if(hist.length>30)hist.shift();try{localStorage.setItem('rbxc',JSON.stringify(comps))}catch(e){}}
+function undo(){if(hist.length<2)return;hist.pop();root=JSON.parse(hist[hist.length-1]);sel=find(sel.id)||root;all()}
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const u=(a,i)=>`calc(${a[i]*100}% + ${a[i+1]}px)`;
+function draw(n,pn){
+ const e=document.createElement('div'),p=n.props;e.className='g';e.dataset.id=n.id;if(n.px)e.classList.add('px');
+ const kids=n.children,mod=c=>kids.find(k=>k.cls===c);
+ if(n===root){e.id='';e.style.cssText=`position:relative;width:${stageW}px;height:${stageH}px;`;e.className='g';e.style.touchAction='auto'}
+ else if(isG(n.cls)){
+  const managed=pn&&pn.children.some(k=>isLay(k.cls));
+  let s=`left:${u(p.Position,0)};top:${u(p.Position,2)};width:${u(p.Size,0)};height:${u(p.Size,2)};transform:translate(${-p.AnchorPoint[0]*100}%,${-p.AnchorPoint[1]*100}%) rotate(${p.Rotation}deg);background:${rgba(p.BackgroundColor3,1-p.BackgroundTransparency)};`;
+  if(managed)s+=`position:relative;left:auto;top:auto;flex:none;transform:rotate(${p.Rotation}deg);`;
+  if(n.cls==='ScrollingFrame')s+='overflow:auto;';
+  e.style.cssText+=s;if(!p.Visible)e.classList.add('hid');
+  e.style.setProperty('--m',managed?1:0);
+  if('Text'in p){const t=document.createElement('span');t.className='t';const ph=!p.Text&&p.PlaceholderText;t.textContent=ph?p.PlaceholderText:p.Text;
+   t.style.cssText=`justify-content:${{Left:'flex-start',Center:'center',Right:'flex-end'}[p.TextXAlignment]};color:${p.TextColor3};font-size:${p.TextSize}px;font-family:${FF(p.Font)};opacity:${ph?.5:1}`;e.appendChild(t)}
+  if('Image'in p){if(imgSrc(p.Image))e.style.background=`${rgba(p.BackgroundColor3,1-p.BackgroundTransparency)} url("${imgSrc(p.Image)}") center/contain no-repeat`;else if(!p.Image)e.style.backgroundImage='repeating-linear-gradient(45deg,#8883 0 8px,#0000 8px 16px)'}
+ }
+ const c=mod('UICorner');if(c)e.style.borderRadius=c.props.CornerRadius+'px';
+ kids.filter(k=>k.cls==='UIStroke').forEach(st=>{const q=st.props,col=rgba(q.Color,1-q.Transparency);if(q.ApplyStrokeMode==='Contextual'){const s=e.querySelector(':scope>.t');if(s){s.style.webkitTextStroke=q.Thickness*2+'px '+col;s.style.paintOrder='stroke fill'}}else e.style.boxShadow=`0 0 0 ${q.Thickness}px ${col}`});
+ const pd=mod('UIPadding');if(pd)e.style.padding=`${pd.props.PaddingTop}px ${pd.props.PaddingRight}px ${pd.props.PaddingBottom}px ${pd.props.PaddingLeft}px`;
+ const gr=mod('UIGradient');if(gr)e.style.backgroundImage=`linear-gradient(${gr.props.Rotation+90}deg,${gr.props.Color},${gr.props.Color2})`;
+ const li=mod('UIListLayout');if(li){const L=li.props,h=L.FillDirection==='Horizontal';e.style.display='flex';e.style.flexDirection=h?'row':'column';e.style.gap=L.Padding+'px';e.style[h?'justifyContent':'alignItems']={Left:'flex-start',Center:'center',Right:'flex-end'}[L.HorizontalAlignment]}
+ const gd=mod('UIGridLayout');if(gd){const L=gd.props;e.style.display='grid';e.style.gridTemplateColumns=`repeat(auto-fill,${L.CellSize[0]}px)`;e.style.gridAutoRows=L.CellSize[1]+'px';e.style.gap=L.CellPadding[1]+'px '+L.CellPadding[0]+'px'}
+ kids.forEach(k=>{if(isG(k.cls))e.appendChild(draw(k,n))});
+ if(n===sel){e.classList.add('sel');if(n!==root){const h=document.createElement('div');h.className='h';e.appendChild(h);if('Text'in p){const t=document.createElement('div');t.className='th';t.textContent='Aa ↕';t.title='Drag up/down to change text size';e.appendChild(t)}}}
+ return e}
+function drawStage(){const s=$('#stage');s.innerHTML='';s.style.width=stageW+'px';s.style.height=stageH+'px';const r=draw(root,null);r.style.width='100%';r.style.height='100%';s.appendChild(r)}
+function tree(){let h='';const w=(n,d)=>{h+=`<div class="ti${n===sel?' on':''}" data-id="${n.id}" style="padding-left:${d*14+6}px"><i>${isUI(n.cls)?'◇':n.cls==='ScreenGui'?'▣':'▭'}</i>${esc(n.props.Name)} <span style="color:var(--mu);font-size:11px">${n.cls}</span></div>`;n.children.forEach(c=>w(c,d+1))};w(root,0);$('#tr').innerHTML=h}
+function toolbox(){let h='';for(const g in GROUPS){h+='<div class="tb">'+GROUPS[g].map(c=>`<button data-add="${c}">+ ${c}</button>`).join('')+'</div>'}
+ h+='<h4>My components</h4><div class="tb">'+(comps.length?comps.map((c,i)=>`<span class="cp"><button data-comp="${i}">+ ${esc(c.name)}</button><button data-del="${i}" title="Remove">✕</button></span>`).join(''):'<span style="color:var(--mu)">Select something → “Save as component”</span>')+'</div>';$('#tb').innerHTML=h}
+function props(){const n=sel,p=n.props;let h='<div class="act"><b style="width:100%">'+n.cls+'</b>';
+ if(n!==root)h+='<button data-a="dup">Duplicate</button><button data-a="up">▲</button><button data-a="dn">▼</button><button data-a="del">Delete</button>';
+ h+='<button data-a="save">Save as component</button></div>';
+ PR[n.cls].forEach(k=>{const t=TY[k],v=p[k];let f='';
+  if(t==='s')f=`<input data-p="${k}" value="${esc(v)}">`;
+  else if(t==='n')f=`<input type="number" step="${/Transp/.test(k)?.05:1}" data-p="${k}" value="${v}">`;
+  else if(t==='b')f=`<input type="checkbox" data-p="${k}" ${v?'checked':''}>`;
+  else if(t==='c')f=`<input type="color" data-p="${k}" value="${v}">`;
+  else if(t==='e')f=`<select data-p="${k}">${ENUMS[k].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;
+  else if(t==='u')f='<div class="q">'+v.map((x,i)=>`<input type="number" step="${i%2?1:.05}" data-p="${k}" data-i="${i}" value="${x}" title="${['Scale X','Offset X','Scale Y','Offset Y'][i]}">`).join('')+'</div>';
+  else f='<div class="q">'+v.map((x,i)=>`<input type="number" step="${k==='AnchorPoint'?.5:1}" data-p="${k}" data-i="${i}" value="${x}" title="${'XY'[i]}">`).join('')+'</div>';
+  h+=`<div class="r1"><label title="${k}">${k}</label>${f}</div>`});
+ $('#pr').innerHTML=h}
+function all(){drawStage();tree();props();toolbox()}
+function add(node){let t=sel;if(isUI(t.cls)||!(t===root||isG(t.cls)))t=par(t.id)||root;t.children.push(node);sel=node;push();all()}
+const select=n=>{sel=n;all()};
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add)add(mk(d.add));else if(d.comp!==undefined)add(clone(comps[d.comp].node));else if(d.del!==undefined){comps.splice(d.del,1);push();toolbox()}};
+$('#tr').onclick=e=>{const t=e.target.closest('.ti');if(t)select(find(t.dataset.id))};
+$('#pr').oninput=e=>{const t=e.target,k=t.dataset.p;if(!k)return;const ty=TY[k];
+ if(ty==='u'||ty==='v')sel.props[k][t.dataset.i]=+t.value||0;else if(ty==='n')sel.props[k]=+t.value||0;else if(ty==='b')sel.props[k]=t.checked;else sel.props[k]=t.value;
+ drawStage();tree()};
+$('#pr').onchange=e=>{if(e.target.dataset.p){push();if(e.target.tagName==='SELECT')all()}};
+$('#pr').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const pa=par(sel.id);
+ if(a==='save'){const nm=prompt?null:null;comps.push({name:sel.props.Name,node:JSON.parse(JSON.stringify(sel))});push();toolbox();return}
+ if(a==='del'){pa.children.splice(pa.children.indexOf(sel),1);sel=pa}
+ else if(a==='dup'){const c=clone(sel);if(c.props.Position){c.props.Position[1]+=12;c.props.Position[3]+=12}pa.children.splice(pa.children.indexOf(sel)+1,0,c);sel=c}
+ else{const i=pa.children.indexOf(sel),j=a==='up'?i-1:i+1;if(j<0||j>=pa.children.length)return;[pa.children[i],pa.children[j]]=[pa.children[j],pa.children[i]]}
+ push();all()};
+// drag + resize on canvas
+let drag=null;
+$('#stage').addEventListener('pointerdown',e=>{const g=e.target.closest('.g');if(!g)return;const n=find(g.dataset.id);if(!n)return;
+ const rs=e.target.classList.contains('h');if(!rs&&n!==sel){sel=n;all()}
+ if(n===root||!isG(n.cls))return;const pn=par(n.id);if(pn.children.some(k=>isLay(k.cls))&&!rs){return}
+ drag={n,rs,x:e.clientX,y:e.clientY,P:[...n.props.Position],S:[...n.props.Size]};e.preventDefault()});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=Math.round(e.clientX-drag.x),dy=Math.round(e.clientY-drag.y),p=drag.n.props;
+ if(drag.rs){p.Size[1]=Math.max(4,drag.S[1]+dx);p.Size[3]=Math.max(4,drag.S[3]+dy)}else{p.Position[1]=drag.P[1]+dx;p.Position[3]=drag.P[3]+dy}
+ drawStage();props()});
+addEventListener('pointerup',()=>{if(drag){drag=null;push()}});
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}
+ else if(sel!==root&&e.key==='Delete'){$('#pr [data-a=del]').click()}
+ else if((e.ctrlKey||e.metaKey)&&e.key==='d'){e.preventDefault();$('#pr [data-a=dup]').click()}
+ else if(sel!==root&&sel.props.Position&&e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?10:1;const p=sel.props.Position;
+  if(e.key==='ArrowLeft')p[1]-=s;if(e.key==='ArrowRight')p[1]+=s;if(e.key==='ArrowUp')p[3]-=s;if(e.key==='ArrowDown')p[3]+=s;push();all()}});
+$('#bd').onclick=()=>{stageW=900;stageH=520;drawStage()};
+$('#bp').onclick=()=>{stageW=360;stageH=640;drawStage()};
+$('#un').onclick=undo;
+$('#th').onclick=()=>{const r=document.documentElement,l=matchMedia('(prefers-color-scheme: light)').matches;const cur=r.dataset.theme||(l?'light':'dark');r.dataset.theme=cur==='dark'?'light':'dark';if(r.dataset.theme==='light'){['--bg:#eceef2','--p:#fff','--p2:#f1f3f7','--bd:#d3d8e0','--tx:#1d2330','--mu:#5d6676','--st:#cfd5df'].forEach(s=>{const[k,v]=s.split(':');r.style.setProperty(k,v)});r.style.colorScheme='light'}else{['--bg','--p','--p2','--bd','--tx','--mu','--st'].forEach(k=>r.style.removeProperty(k));r.style.colorScheme='dark'}};
+// Luau export
+function val(n,k){const v=n.props[k],t=TY[k];
+ if(n.cls==='UIGradient'&&k==='Color')return`ColorSequence.new(Color3.fromHex("${v}"),Color3.fromHex("${n.props.Color2}"))`;
+ if(['CornerRadius','Padding','PaddingTop','PaddingBottom','PaddingLeft','PaddingRight'].includes(k))return`UDim.new(0,${v})`;
+ if(k==='CellSize'||k==='CellPadding')return`UDim2.fromOffset(${v[0]},${v[1]})`;
+ if(t==='u')return`UDim2.new(${v.join(', ')})`;if(t==='v')return`Vector2.new(${v[0]}, ${v[1]})`;
+ if(t==='c')return`Color3.fromHex("${v}")`;if(t==='e')return`Enum.${k}.${v}`;if(t==='s')return JSON.stringify(v);return v}
+function lua(){let o=[],c=0;
+ o.push('local gui = Instance.new("ScreenGui")','gui.Name = '+JSON.stringify(root.props.Name),'gui.ResetOnSpawn = false','');
+ const gen=(n,pv)=>{const v='v'+(++c);o.push(`local ${v} = Instance.new("${n.cls}")`);
+  if(isG(n.cls))o.push(`${v}.BorderSizePixel = 0`);
+  PR[n.cls].forEach(k=>{if(k==='Color2'||(k==='Image'&&!n.props[k])||(k==='PlaceholderText'&&!n.props[k]))return;o.push(`${v}.${k} = ${val(n,k)}`)});
+  o.push(`${v}.Parent = ${pv}`,'');n.children.forEach(ch=>gen(ch,v))};
+ root.children.forEach(ch=>gen(ch,'gui'));
+ o.push('gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")');return o.join('\n')}
+$('#ex').onclick=()=>{$('#ta').value=lua();$('#ov').style.display='flex'};
+$('#cl').onclick=()=>$('#ov').style.display='none';
+$('#cp').onclick=()=>{const t=$('#ta');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('#cp').textContent='Copied ✓';setTimeout(()=>$('#cp').textContent='Copy',1200)};
+const IC={ScreenGui:'🖥️',Frame:'🟦',ScrollingFrame:'📜',TextLabel:'🔤',TextButton:'🔘',TextBox:'⌨️',ImageLabel:'🖼️',ImageButton:'🖱️',UICorner:'⭕',UIStroke:'🖊️',UIListLayout:'📚',UIGridLayout:'🔲',UIPadding:'📐',UIGradient:'🌈'};
+const P=(c,o={},k=[])=>{const n=mk(c);Object.assign(n.props,o);n.children=k;return n};
+const cor=r=>P('UICorner',{CornerRadius:r}),str=(c,t)=>P('UIStroke',{Color:c,Thickness:t}),grad=(a,b,r=90)=>P('UIGradient',{Color:a,Color2:b,Rotation:r});
+const Z=[0,0,0,0],lbl=(t,o)=>P('TextLabel',{Text:t,BackgroundTransparency:1,...o});
+const tg=on=>P('Frame',{Name:'Toggle',Position:[1,-12,.5,0],AnchorPoint:[1,.5],Size:[0,50,0,26],BackgroundColor3:on?'#22c55e':'#4b5563'},[cor(13),P('Frame',{Name:'Knob',AnchorPoint:[0,.5],Position:on?[1,-24,.5,0]:[0,2,.5,0],Size:[0,22,0,22],BackgroundColor3:'#ffffff'},[cor(11)])]);
+const rl=t=>lbl(t,{Name:'Label',Position:[0,14,0,0],Size:[.6,0,1,0],TextXAlignment:'Left',TextSize:16});
+const row=(t,on)=>P('Frame',{Name:t,Size:[1,0,0,46],BackgroundColor3:'#2f3542'},[cor(10),rl(t),tg(on)]);
+const sld=(t,v)=>P('Frame',{Name:t,Size:[1,0,0,46],BackgroundColor3:'#2f3542'},[cor(10),rl(t),P('Frame',{Name:'Track',AnchorPoint:[1,.5],Position:[1,-14,.5,0],Size:[0,130,0,8],BackgroundColor3:'#4b5563'},[cor(4),P('Frame',{Name:'Fill',Position:Z,Size:[v,0,1,0],BackgroundColor3:'#7c6cff'},[cor(4)])])]);
+const btn=(t,c,o={})=>P('TextButton',{Name:t,Text:t,Size:[0,160,0,46],BackgroundColor3:c,TextSize:20,Font:'GothamBold',...o},[cor(12)]);
+const bar=(n,t,c1,c2,v)=>P('Frame',{Name:n,Size:[0,240,0,24],BackgroundColor3:'#1f2937'},[cor(12),str('#374151',2),P('Frame',{Name:'Fill',Position:Z,Size:[v,0,1,0],BackgroundColor3:c1},[cor(12),grad(c1,c2,0)]),lbl(t,{Name:'Text',Position:Z,Size:[1,0,1,0],TextSize:14,Font:'GothamBold'})]);
+const PRE=[
+['🔵','Button',()=>{const b=btn('Play','#3b82f6');b.children.push(grad('#60a5fa','#2563eb'));return b}],
+['🟢','Play',()=>{const b=btn('▶ PLAY','#22c55e',{Size:[0,200,0,56],TextSize:24});b.children.push(grad('#4ade80','#16a34a'),str('#bbf7d0',2));return b}],
+['❌','Close',()=>P('TextButton',{Name:'Close',Text:'✕',Size:[0,34,0,34],BackgroundColor3:'#ef4444',TextSize:18,Font:'GothamBold'},[cor(17)])],
+['🎚️','Toggle',()=>{const t=tg(1);t.props.Position=[0,20,0,20];t.props.AnchorPoint=[0,0];return t}],
+['📊','Progress',()=>bar('Progress','65%','#7c6cff','#00a2ff',.65)],
+['❤️','Health',()=>bar('Health','❤️ 100','#ef4444','#f97316',1)],
+['⚡','Stamina',()=>bar('Stamina','⚡ 80','#facc15','#fb923c',.8)],
+['🪙','Coins',()=>P('Frame',{Name:'Coins',Size:[0,150,0,40],BackgroundColor3:'#111827'},[cor(20),str('#facc15',2),lbl('🪙 1,250',{Name:'Amount',Position:Z,Size:[1,0,1,0],TextColor3:'#facc15',TextSize:20,Font:'GothamBold'})])],
+['🏷️','Badge',()=>P('TextLabel',{Name:'Badge',Text:'⭐ NEW',Size:[0,80,0,26],BackgroundColor3:'#f43f5e',TextSize:14,Font:'GothamBold'},[cor(13)])],
+['🔔','Notice',()=>P('Frame',{Name:'Notification',Size:[0,300,0,64],BackgroundColor3:'#1f232b'},[cor(14),str('#7c6cff',2),lbl('🔔',{Name:'Icon',Position:[0,8,0,0],Size:[0,44,1,0],TextSize:28}),lbl('Quest complete! +50 🪙',{Name:'Msg',Position:[0,56,0,0],Size:[1,-64,1,0],TextXAlignment:'Left',TextSize:16})])],
+['💬','Dialog',()=>P('Frame',{Name:'Dialog',AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,340,0,180],BackgroundColor3:'#1f232b'},[cor(16),str('#3b4252',2),lbl('💬 Are you sure?',{Name:'Title',Position:[0,16,0,12],Size:[1,-32,0,34],TextXAlignment:'Left',TextSize:22,Font:'GothamBold'}),lbl('This cannot be undone.',{Name:'Body',Position:[0,16,0,52],Size:[1,-32,0,40],TextXAlignment:'Left',TextSize:16,TextColor3:'#9aa1ae'}),btn('✔ Yes','#22c55e',{Position:[0,16,1,-62],Size:[.5,-24,0,44]}),btn('✖ No','#ef4444',{Position:[.5,8,1,-62],Size:[.5,-24,0,44]})])],
+['🛒','Shop card',()=>P('Frame',{Name:'ShopCard',Size:[0,180,0,230],BackgroundColor3:'#1f232b'},[cor(16),str('#3b4252',2),P('TextLabel',{Name:'Icon',Text:'⚔️',Position:[.5,0,0,16],AnchorPoint:[.5,0],Size:[0,100,0,100],BackgroundColor3:'#2f3542',TextSize:56},[cor(16)]),lbl('Epic Sword',{Name:'Name',Position:[0,0,0,124],Size:[1,0,0,28],TextSize:18,Font:'GothamBold'}),btn('🪙 500','#facc15',{Position:[.5,0,1,-14],AnchorPoint:[.5,1],Size:[1,-32,0,40],TextColor3:'#1f2937'})].filter(Boolean))],
+['🎒','Inventory',()=>P('Frame',{Name:'Inventory',Size:[0,330,0,230],BackgroundColor3:'#1f232b'},[cor(16),str('#3b4252',2),P('UIPadding',{}),P('UIGridLayout',{CellSize:[96,96],CellPadding:[8,8]}),...['⚔️','🛡️','🧪','🍖','💎','🗝️'].map(e=>P('TextLabel',{Name:'Slot',Text:e,BackgroundColor3:'#2f3542',TextSize:36},[cor(12)]))])],
+['🎮','Main menu',()=>P('Frame',{Name:'MainMenu',AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,320,0,340],BackgroundColor3:'#1f232b'},[cor(20),str('#7c6cff',3),grad('#2a2f45','#171a22'),lbl('🎮 MY GAME',{Name:'Title',Position:[0,0,0,16],Size:[1,0,0,60],TextSize:34,Font:'GothamBold'}),P('Frame',{Name:'Buttons',AnchorPoint:[.5,0],Position:[.5,0,0,96],Size:[0,220,0,220],BackgroundTransparency:1},[P('UIListLayout',{Padding:12,HorizontalAlignment:'Center'}),btn('▶ Play','#22c55e',{Size:[1,0,0,50]}),btn('🛒 Shop','#3b82f6',{Size:[1,0,0,50]}),btn('⚙️ Settings','#6b7280',{Size:[1,0,0,50]})])])],
+['⚙️','Settings menu',()=>P('Frame',{Name:'SettingsMenu',AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,380,0,440],BackgroundColor3:'#1f232b'},[cor(18),str('#3b4252',2),lbl('⚙️ Settings',{Name:'Title',Position:[0,20,0,10],Size:[1,-80,0,40],TextXAlignment:'Left',TextSize:24,Font:'GothamBold'}),P('TextButton',{Name:'Close',Text:'✕',AnchorPoint:[1,0],Position:[1,-14,0,14],Size:[0,34,0,34],BackgroundColor3:'#ef4444',TextSize:18,Font:'GothamBold'},[cor(17)]),P('Frame',{Name:'Content',Position:[0,16,0,64],Size:[1,-32,1,-140],BackgroundTransparency:1},[P('UIListLayout',{Padding:8}),row('🔊 Sound',1),row('🎵 Music',1),sld('🔆 Brightness',.7),row('📳 Vibration',0),row('🌙 Dark mode',1)]),btn('💾 Save','#22c55e',{AnchorPoint:[.5,1],Position:[.5,0,1,-16],Size:[1,-32,0,46]})])]
+];
+function toolbox(){const b=c=>`<button data-add="${c}">${IC[c]} ${c}</button>`;
+ $('#tb').innerHTML='<h4 class="s">🧱 Basics</h4><div class="tb">'+GROUPS[''].map(b).join('')+'</div><h4 class="s">✨ Effects & Layout</h4><div class="tb">'+GROUPS[' '].map(b).join('')+'</div><h4 class="s">🎁 Ready-made</h4><div class="tb">'+PRE.map((p,i)=>`<button class="rd" data-pre="${i}">${p[0]} ${p[1]}</button>`).join('')+'</div><h4 class="s">📦 My components</h4><div class="tb">'+(comps.length?comps.map((c,i)=>`<span class="cp"><button data-comp="${i}">📦 ${esc(c.name)}</button><button data-del="${i}" title="Remove">✕</button></span>`).join(''):'<span style="color:var(--mu)">Select anything → 💾 Save as component</span>')+'</div>'}
+function tree(){let h='';const w=(n,d)=>{h+=`<div class="ti${n===sel?' on':''}" data-id="${n.id}" style="padding-left:${d*14+6}px"><i>${IC[n.cls]}</i>${esc(n.props.Name)} <span style="color:var(--mu);font-size:11px">${n.cls}</span></div>`;n.children.forEach(c=>w(c,d+1))};w(root,0);$('#tr').innerHTML=h}
+const _pp=props;props=function(){_pp();const b=$('#pr b');if(b)b.textContent=IC[sel.cls]+' '+sel.cls;if('Text'in sel.props)$('#pr').insertAdjacentHTML('beforeend','<h4 class="s">😀 Tap to add emoji to Text</h4><div class="em">'+'😀 😎 🔥 ⭐ ❤️ 💎 🪙 ⚔️ 🛡️ 🎮 🏆 🎁 ⚙️ 🔊 🔔 ✅ ❌ ▶ ✨ 🚀 👑 🍎 🧪 💰'.split(' ').map(e=>`<button data-emo="${e}">${e}</button>`).join('')+'</div>')};
+$('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b)add(PRE[b.dataset.pre][2]())});
+$('#pr').addEventListener('click',e=>{const m=e.target.dataset.emo;if(m){sel.props.Text+=m;push();all()}});
+let ask=0;$('#clr').onclick=function(){if(!ask){ask=1;this.textContent='⚠️ Click again';setTimeout(()=>{ask=0;this.textContent='🗑️ Clear'},2500);return}ask=0;this.textContent='🗑️ Clear';root.children=[];sel=root;push();all()};
+const IM={};let pmode='img';
+const imgSrc=v=>v.startsWith('local:')?(IM[v]||''):/^https?:/.test(v)?v:'';
+const EAS={Linear:'linear',Sine:'ease-in-out',Quad:'ease-out',Back:'cubic-bezier(.34,1.56,.64,1)',Bounce:'cubic-bezier(.3,1.9,.5,.9)',Elastic:'cubic-bezier(.68,-.55,.27,1.55)'};
+const AN={'✨ Fade in':{mode:'In',dur:.6,delay:0,ease:'Sine',dx:0,dy:0,rot:0,grow:100,fade:1},'⬆️ Slide up':{mode:'In',dur:.6,delay:0,ease:'Back',dx:0,dy:50,rot:0,grow:100,fade:1},'💥 Pop':{mode:'In',dur:.5,delay:0,ease:'Back',dx:0,dy:0,rot:0,grow:40,fade:1},'🫀 Pulse':{mode:'Loop',dur:.7,delay:0,ease:'Sine',dx:0,dy:0,rot:0,grow:112,fade:0},'🎈 Float':{mode:'Loop',dur:1.4,delay:0,ease:'Sine',dx:0,dy:-10,rot:0,grow:100,fade:0},'🔔 Shake':{mode:'Loop',dur:.09,delay:0,ease:'Sine',dx:0,dy:0,rot:6,grow:100,fade:0},'🌀 Spin':{mode:'Spin',dur:2,delay:0,ease:'Linear',dx:0,dy:0,rot:360,grow:100,fade:0}};
+function tree(){let h='';const w=(n,d)=>{h+=`<div class="ti${n===sel?' on':''}" data-id="${n.id}" style="padding-left:${d*14+6}px"><i>${IC[n.cls]}</i>${esc(n.props.Name)} <span style="color:var(--mu);font-size:11px">${n.cls}</span></div>`;n.children.forEach(c=>{if(!c.px)w(c,d+1)})};w(root,0);$('#tr').innerHTML=h}
+function playAnim(n){const a=n.anim,el=$(`#stage [data-id="${n.id}"]`);if(!a||!el)return;const o={duration:a.dur*1000,delay:a.delay*1000,easing:EAS[a.ease]||'linear'};
+ const rest={translate:'0px 0px',rotate:'0deg',scale:1,opacity:1},off={translate:`${a.dx}px ${a.dy}px`,rotate:a.rot+'deg',scale:a.grow/100,opacity:1-a.fade};
+ if(a.mode==='In')el.animate([off,rest],{...o,fill:'backwards'});else if(a.mode==='Loop')el.animate([rest,off],{...o,iterations:Infinity,direction:'alternate'});else el.animate([{rotate:'0deg'},{rotate:a.rot+'deg'}],{...o,easing:'linear',iterations:Infinity})}
+const _p3=props;props=function(){_p3();const n=sel,p=n.props,el=$('#pr'),o=el.innerHTML,i=o.indexOf('<div class="r1">');if(i<0)return;
+ let rest=o.slice(i),emo='';const j=rest.indexOf('<h4 class="s">😀');if(j>=0){emo=rest.slice(j);rest=rest.slice(0,j)}
+ const rg=(k,l,a,b,s)=>`<div class="r1"><label>${l}</label><input type="range" data-p="${k}" min="${a}" max="${b}" step="${s}" value="${p[k]}"></div>`;let q='';
+ if(isG(n.cls)){const cr=n.children.find(c=>c.cls==='UICorner'),a=n.anim;q+='<h4 class="s">🎯 Quick edit</h4>';
+  if('Text'in p)q+=`<div class="r1"><label>✏️ Text</label><input data-p="Text" value="${esc(p.Text)}"></div>`+rg('TextSize','🔠 Text size',6,200,1)+`<div class="r1"><label>🎨 Text color</label><input type="color" data-p="TextColor3" value="${p.TextColor3}"></div>`;
+  q+=`<div class="r1"><label>🟦 Color</label><input type="color" data-p="BackgroundColor3" value="${p.BackgroundColor3}"></div>`+rg('BackgroundTransparency','👻 See-through',0,1,.05)+`<div class="r1"><label>⭕ Round</label><input type="range" data-corner min="0" max="60" value="${cr?cr.props.CornerRadius:0}"></div>`+rg('Rotation','🔄 Rotate',-180,180,1);
+  q+='<div class="xy">'+['X|Position|1','Y|Position|3','Width|Size|1','Height|Size|3'].map(s=>{const[l,k,x]=s.split('|');return`<label>${l}<input type="number" data-p="${k}" data-i="${x}" value="${p[k][x]}"></label>`}).join('')+'</div>'+emo;
+  q+='<h4 class="s">🎬 Animation</h4><div class="em">'+['🚫 None',...Object.keys(AN)].map(k=>`<button data-anp="${k}" style="font-size:12px;${a&&a.name===k?'border-color:var(--ac)':''}">${k}</button>`).join('')+'</div>';
+  if(a){const f=(k,l,s)=>`<label>${l}<input type="number" step="${s}" data-an="${k}" value="${a[k]}"></label>`,sl=(k,L)=>`<label>${k==='mode'?'🎞 Mode':'〰 Easing'}<select data-an="${k}">${L.map(m=>`<option${m===a[k]?' selected':''}>${m}</option>`).join('')}</select></label>`;
+   q+='<div class="xy">'+f('dur','⏱ Seconds',.1)+f('delay','⏳ Delay',.1)+f('dx','↔ Move X',1)+f('dy','↕ Move Y',1)+f('rot','🔄 Rotate°',5)+f('grow','🔍 Grow %',5)+f('fade','👻 Fade 0-1',.1)+sl('mode',['In','Loop','Spin'])+sl('ease',Object.keys(EAS))+'</div><div class="act"><button class="pri" data-anplay>▶ Play</button><button data-anstop>⏹ Stop</button></div>'}}
+ el.innerHTML=o.slice(0,i)+q+`<details${isG(n.cls)?'':' open'}><summary>⚙️ All properties (advanced)</summary>${rest}</details>`};
+$('#pr').addEventListener('input',e=>{const t=e.target,k=t.dataset.an;if(k&&sel.anim){sel.anim[k]=t.tagName==='SELECT'?t.value:(+t.value||0);sel.anim.name='custom'}
+ if(t.dataset.corner!==undefined){let c=sel.children.find(x=>x.cls==='UICorner');if(!c){c=mk('UICorner');sel.children.push(c);tree()}c.props.CornerRadius=+t.value;drawStage()}
+ const d=t.dataset.p;if(d)document.querySelectorAll(`#pr [data-p="${d}"]`).forEach(x=>{if(x!==t&&x.dataset.i===t.dataset.i){if(x.type==='checkbox')x.checked=t.checked;else x.value=t.value}})});
+$('#pr').addEventListener('change',e=>{if(e.target.dataset.an||e.target.dataset.corner!==undefined)push()});
+$('#pr').addEventListener('click',e=>{const d=e.target.dataset;if(d.anp!==undefined){if(d.anp.startsWith('🚫'))delete sel.anim;else sel.anim={name:d.anp,...AN[d.anp]};push();all();if(sel.anim)playAnim(sel)}else if(d.anplay!==undefined)playAnim(sel);else if(d.anstop!==undefined)drawStage()});
+$('#pv').onclick=()=>{drawStage();(function w(n){if(n.anim)playAnim(n);n.children.forEach(w)})(root)};
+let td=null;
+$('#stage').addEventListener('pointerdown',e=>{if(!e.target.classList.contains('th'))return;drag=null;td={n:sel,y:e.clientY,s:sel.props.TextSize};e.preventDefault()});
+addEventListener('pointermove',e=>{if(!td)return;td.n.props.TextSize=Math.max(6,Math.min(200,Math.round(td.s+(td.y-e.clientY)*.5)));drawStage();document.querySelectorAll('#pr [data-p="TextSize"]').forEach(x=>x.value=td.n.props.TextSize)});
+addEventListener('pointerup',()=>{if(td){td=null;push()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){pmode=b.dataset.ph;$('#pf').value='';$('#pf').click()}});
+$('#pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>photo(im);im.src=r.result};r.readAsDataURL(f)};
+function photo(im){const c=document.createElement('canvas'),x=c.getContext('2d');
+ if(pmode==='img'){const s=Math.min(1,640/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);x.drawImage(im,0,0,c.width,c.height);const k='local:photo'+(++uid);IM[k]=c.toDataURL('image/webp',.85);const w=Math.min(300,c.width);add(P('ImageLabel',{Name:'Photo',Image:k,BackgroundTransparency:1,Size:[0,w,0,Math.round(w*c.height/c.width)]}));return}
+ const cols=+$('#pxn').value,rows=Math.max(1,Math.round(cols*im.height/im.width)),cell=Math.max(2,Math.floor(288/cols));c.width=cols;c.height=rows;x.drawImage(im,0,0,cols,rows);const d=x.getImageData(0,0,cols,rows).data,px=[];
+ for(let i=0;i<cols*rows;i++){const h='#'+[0,1,2].map(j=>d[i*4+j].toString(16).padStart(2,'0')).join('');px.push({id:++uid,cls:'Frame',px:true,props:{Name:'p',Position:[0,0,0,0],Size:[0,cell,0,cell],AnchorPoint:[0,0],BackgroundColor3:h,BackgroundTransparency:d[i*4+3]<128?1:0,Visible:true,Rotation:0},children:[]})}
+ add(P('Frame',{Name:'PixelPhoto',BackgroundTransparency:1,Size:[0,cols*cell,0,rows*cell]},[P('UIGridLayout',{CellSize:[cell,cell],CellPadding:[0,0]}),...px]))}
+function lua(){const o=[],tw=[];let c=0,any=false;const r=x=>+(+x).toFixed(3);(function w(n){if(n.anim)any=true;n.children.forEach(w)})(root);
+ const U=(a,dx,dy,g)=>`UDim2.new(${r(a[0]*g)}, ${r(a[1]*g+dx)}, ${r(a[2]*g)}, ${r(a[3]*g+dy)})`;
+ o.push('local gui = Instance.new("ScreenGui")','gui.Name = '+JSON.stringify(root.props.Name),'gui.ResetOnSpawn = false');if(any)o.push('local TS = game:GetService("TweenService")');o.push('');
+ const gen=(n,pv,ix,lay)=>{const v='v'+(++c),p=n.props,a=n.anim,leaf=!n.children.length&&!a;if(leaf)o.push('do');
+  o.push(`local ${v} = Instance.new("${n.cls}")`);if(isG(n.cls))o.push(`${v}.BorderSizePixel = 0`);if(lay)o.push(`${v}.LayoutOrder = ${ix}`);if(isLay(n.cls))o.push(`${v}.SortOrder = Enum.SortOrder.LayoutOrder`);
+  PR[n.cls].forEach(k=>{if(k==='Color2'||(k==='PlaceholderText'&&!p[k]))return;if(k==='Image'){if(!p.Image)return;o.push(p.Image.startsWith('local:')?`${v}.Image = "rbxassetid://0" -- 📷 upload your photo to Roblox and paste its ID here`:`${v}.Image = ${JSON.stringify(p.Image)}`);return}o.push(`${v}.${k} = ${val(n,k)}`)});
+  if(a){const S=[],G=[],bt=p.BackgroundTransparency,P0=p.Position,S0=p.Size,g=a.grow/100,ft=a.fade>0;
+   if(a.mode==='In'){if(a.dx||a.dy){S.push(`Position = ${U(P0,a.dx,a.dy,1)}`);G.push(`Position = ${U(P0,0,0,1)}`)}if(g!==1){S.push(`Size = ${U(S0,0,0,g)}`);G.push(`Size = ${U(S0,0,0,1)}`)}if(a.rot){S.push(`Rotation = ${p.Rotation+a.rot}`);G.push(`Rotation = ${p.Rotation}`)}
+    if(ft){S.push(`BackgroundTransparency = ${Math.max(bt,a.fade)}`);G.push(`BackgroundTransparency = ${bt}`);if('Text'in p){S.push(`TextTransparency = ${a.fade}`);G.push('TextTransparency = 0')}if('Image'in p){S.push(`ImageTransparency = ${a.fade}`);G.push('ImageTransparency = 0')}}}
+   else if(a.mode==='Spin')G.push(`Rotation = ${p.Rotation+a.rot}`);
+   else{if(a.dx||a.dy)G.push(`Position = ${U(P0,a.dx,a.dy,1)}`);if(g!==1)G.push(`Size = ${U(S0,0,0,g)}`);if(a.rot)G.push(`Rotation = ${p.Rotation+a.rot}`);if(ft)G.push(`BackgroundTransparency = ${r(bt+(1-bt)*a.fade)}`)}
+   S.forEach(s=>o.push(`${v}.${s}`));if(G.length)tw.push(`TS:Create(${v}, TweenInfo.new(${a.dur}, Enum.EasingStyle.${a.mode==='Spin'?'Linear':a.ease}, Enum.EasingDirection.Out, ${a.mode==='In'?0:-1}, ${a.mode==='Loop'}, ${a.delay}), {${G.join(', ')}}):Play()`)}
+  o.push(`${v}.Parent = ${pv}`);
+  const pxs=n.children.filter(x=>x.px);if(pxs.length)o.push('do','local i = 0',`for hex in string.gmatch("${pxs.map(x=>x.props.BackgroundTransparency>.5?'-':x.props.BackgroundColor3.slice(1)).join(' ')}", "%S+") do`,'i += 1','local f = Instance.new("Frame")','f.BorderSizePixel = 0','f.LayoutOrder = i','if hex == "-" then f.BackgroundTransparency = 1 else f.BackgroundColor3 = Color3.fromHex(hex) end',`f.Parent = ${v}`,'end','end');
+  const hl=n.children.some(x=>isLay(x.cls));n.children.filter(x=>!x.px).forEach((ch,i)=>gen(ch,v,i,hl));if(leaf)o.push('end');o.push('')};
+ const rl=root.children.some(x=>isLay(x.cls));root.children.forEach((ch,i)=>gen(ch,'gui',i,rl));
+ o.push('gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")');return o.concat(tw).join('\n')}
+const FM={};`Legacy|Arial|sans-serif|400
+Arial|Arial|sans-serif|400
+ArialBold|Arial|sans-serif|700
+SourceSans|Source Sans 3|sans-serif|400
+SourceSansBold|Source Sans 3|sans-serif|700
+SourceSansSemibold|Source Sans 3|sans-serif|600
+SourceSansLight|Source Sans 3|sans-serif|300
+SourceSansItalic|Source Sans 3|sans-serif|400|italic
+Gotham|Montserrat|sans-serif|400
+GothamMedium|Montserrat|sans-serif|500
+GothamBold|Montserrat|sans-serif|700
+GothamBlack|Montserrat|sans-serif|900
+Roboto|Roboto|sans-serif|400
+RobotoCondensed|Roboto Condensed|sans-serif|400
+RobotoMono|Roboto Mono|monospace|400
+Nunito|Nunito|sans-serif|400
+Ubuntu|Ubuntu|sans-serif|400
+Oswald|Oswald|sans-serif|400
+JosefinSans|Josefin Sans|sans-serif|400
+TitilliumWeb|Titillium Web|sans-serif|400
+Merriweather|Merriweather|serif|400
+Bodoni|Bodoni Moda|serif|400
+Garamond|EB Garamond|serif|400
+Antique|Playfair Display|serif|400
+Code|Source Code Pro|monospace|400
+Cartoon|Comic Neue|cursive|400
+FredokaOne|Fredoka|sans-serif|600
+Bangers|Bangers|cursive|400
+LuckiestGuy|Luckiest Guy|cursive|400
+PermanentMarker|Permanent Marker|cursive|400
+IndieFlower|Indie Flower|cursive|400
+PatrickHand|Patrick Hand|cursive|400
+Kalam|Kalam|cursive|400
+AmaticSC|Amatic SC|cursive|400
+DenkOne|Denk One|sans-serif|400
+Arcade|Press Start 2P|monospace|400
+SciFi|Orbitron|sans-serif|400
+Michroma|Michroma|sans-serif|400
+Jura|Jura|sans-serif|400
+Sarpanc|Sarpanc|sans-serif|400
+Highway|Oswald|sans-serif|500
+Fantasy|Uncial Antiqua|serif|400
+Fondamento|Fondamento|cursive|400
+GrenzeGotisch|Grenze Gotisch|serif|400
+Creepster|Creepster|cursive|400
+SpecialElite|Special Elite|cursive|400`.split('\n').forEach(l=>{const a=l.split('|');FM[a[0]]=a.slice(1)});
+const FF=f=>{const m=FM[f]||FM.GothamMedium;return`'${m[0]}',${m[1]};font-weight:${m[2]};font-style:${m[3]||'normal'}`};
+document.head.insertAdjacentHTML('beforeend','<style>#fo{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px}#fo .bx{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:12px;width:min(860px,100%);max-height:85vh;display:flex;flex-direction:column;gap:8px}#fg{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:3px}.fc{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border-radius:12px}.fc small{font:400 11px system-ui;color:var(--mu)}.fc span{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}.fc.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.tip{text-align:center;color:var(--mu);font-size:12px;margin-bottom:10px}</style>');
+document.body.insertAdjacentHTML('beforeend','<div id="fo"><div class="bx"><div class="act" style="padding:0"><input id="fq" placeholder="🔎 Search fonts… (your own text is shown in each one)"><button id="fx">✕</button></div><div id="fg"></div></div></div>');
+$('#cv').insertAdjacentHTML('afterbegin','<div class="tip">💡 Click = select • drag = move • corner square = resize • <b>Aa ↕</b> tag = text size • double-click = edit text</div>');
+function fontList(){const q=$('#fq').value.toLowerCase(),t=sel.props.Text||'Aa Play 123';$('#fg').innerHTML=FONTS.filter(f=>f.toLowerCase().includes(q)).map(f=>`<button class="fc${f===sel.props.Font?' on':''}" data-pick="${f}" style="${FF(f)}"><small>${f}</small><span>${esc(t)}</span></button>`).join('')}
+const _p4=props;props=function(){_p4();const r=$('#pr [data-p="TextColor3"]');if(!r||!sel.props.Font)return;r.closest('.r1').insertAdjacentHTML('afterend',`<div class="r1"><label>🔤 Font</label><button data-font style="${FF(sel.props.Font)};text-align:left;font-size:15px">${sel.props.Font} ▾</button></div><div class="r1"><label>↔ Align</label><div class="q"><button data-al="Left">⬅ Left</button><button data-al="Center">↔ Mid</button><button data-al="Right">Right ➡</button></div></div>`)};
+document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-font],[data-pick],[data-al]');
+ if(t.id==='fo'||t.id==='fx')$('#fo').style.display='none';if(!b)return;
+ if(b.dataset.font!==undefined){$('#fo').style.display='flex';$('#fq').value='';fontList();$('#fq').focus()}
+ else if(b.dataset.pick){sel.props.Font=b.dataset.pick;push();$('#fo').style.display='none';all()}
+ else if(b.dataset.al){sel.props.TextXAlignment=b.dataset.al;push();all()}});
+$('#fq').oninput=fontList;
+$('#stage').addEventListener('dblclick',e=>{if(e.target.closest('.g')&&'Text'in sel.props){const i=$('#pr [data-p="Text"]');if(i){i.focus();i.select()}}});
+PR.UIStroke.push('ApplyStrokeMode');TY.ApplyStrokeMode='e';ENUMS.ApplyStrokeMode=['Border','Contextual'];OV.UIStroke.ApplyStrokeMode='Border';
+const _v=val;val=function(n,k){if(k==='ApplyStrokeMode'&&!n.props[k])n.props[k]='Border';return _v(n,k)};
+const tl=(t,o,k)=>P('TextLabel',{Text:t,BackgroundTransparency:1,...o},k),ol=(c,t)=>P('UIStroke',{Color:c,Thickness:t,ApplyStrokeMode:'Contextual'}),fr=(n,o,k)=>P('Frame',{Name:n,...o},k);
+const pin=()=>fr('MapPin',{Size:[0,40,0,52],BackgroundTransparency:1},[fr('Tip',{AnchorPoint:[.5,.5],Position:[.5,0,0,34],Size:[0,18,0,18],Rotation:45,BackgroundColor3:'#ef4444'}),fr('Head',{Position:Z,Size:[0,40,0,40],BackgroundColor3:'#ef4444'},[cor(999),fr('Dot',{AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,14,0,14],BackgroundColor3:'#ffffff'},[cor(999)])])]);
+const xb=()=>P('TextButton',{Name:'Close',Text:'✕',AnchorPoint:[1,0],Position:[1,-12,0,12],Size:[0,34,0,34],BackgroundColor3:'#ef4444',TextSize:18,Font:'GothamBold'},[cor(17)]);
+const SH=[['▭','Rectangle',()=>fr('Rectangle',{Size:[0,160,0,100],BackgroundColor3:'#3b82f6'})],['▢','Rounded',()=>fr('Rounded',{Size:[0,160,0,100],BackgroundColor3:'#3b82f6'},[cor(20)])],['⚪','Circle',()=>fr('Circle',{Size:[0,100,0,100],BackgroundColor3:'#f59e0b'},[cor(999)])],['💊','Pill',()=>fr('Pill',{Size:[0,180,0,40],BackgroundColor3:'#8b5cf6'},[cor(999)])],['◆','Diamond',()=>fr('Diamond',{Size:[0,80,0,80],Rotation:45,BackgroundColor3:'#ec4899'})],['⭕','Ring',()=>fr('Ring',{Size:[0,100,0,100],BackgroundTransparency:1},[cor(999),str('#ffffff',5)])],['➖','Line',()=>fr('Line',{Size:[0,200,0,4],BackgroundColor3:'#ffffff'},[cor(2)])],['❘','Vertical line',()=>fr('VLine',{Size:[0,4,0,200],BackgroundColor3:'#ffffff'},[cor(2)])],['➕','Plus',()=>fr('Plus',{Size:[0,60,0,60],BackgroundTransparency:1},['H|1,0,0,16','V|0,16,1,0'].map(s=>{const[n,z]=s.split('|'),a=z.split(',').map(Number);return fr(n,{AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:a,BackgroundColor3:'#22c55e'},[cor(4)])}))],['📍','Map pin',pin],['🔲','Panel',()=>fr('Panel',{Size:[0,300,0,200],BackgroundColor3:'#1f232b'},[cor(16),str('#3b4252',2)])]];
+$('#sh').innerHTML=SH.map((s,i)=>`<button data-shape="${i}">${s[0]} ${s[1]}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shape]');if(b)add(SH[b.dataset.shape][2]())});
+PRE.push(['🧰','Chest GUI',()=>fr('ChestGui',{AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,420,0,380],BackgroundColor3:'#2b1d12'},[cor(18),str('#a16207',4),grad('#3a2616','#1f140b'),tl('🧰 Treasure Chest',{Name:'Title',Position:[0,0,0,12],Size:[1,0,0,44],TextSize:30,Font:'Bangers',TextColor3:'#fde68a'},[ol('#7c2d12',3)]),xb(),fr('Slots',{Position:[0,20,0,70],Size:[1,-40,0,180],BackgroundTransparency:1},[P('UIGridLayout',{CellSize:[80,80],CellPadding:[10,10]}),...[['💎','x3'],['🪙','x120'],['🗡️','x1'],['🧪','x2'],['👑','x1'],['🔑','x1'],['🍖','x5'],['📜','x1']].map(s=>fr('Slot',{Size:[0,80,0,80],BackgroundColor3:'#3d2a18'},[cor(12),str('#7c5a2e',2),tl(s[0],{Name:'Icon',Position:Z,Size:[1,0,1,0],TextSize:40}),tl(s[1],{Name:'Count',AnchorPoint:[1,1],Position:[1,-6,1,-4],Size:[0,50,0,18],TextSize:14,Font:'GothamBold',TextXAlignment:'Right'})]))]),btn('🤲 Take All','#22c55e',{AnchorPoint:[0,1],Position:[0,20,1,-20],Size:[.5,-30,0,50]}),btn('🔓 Open More','#f59e0b',{AnchorPoint:[1,1],Position:[1,-20,1,-20],Size:[.5,-30,0,50]})])],
+['🗺️','Map GUI',()=>fr('MapGui',{AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,540,0,420],BackgroundColor3:'#1f232b'},[cor(18),str('#3b4252',3),tl('🗺️ World Map',{Name:'Title',Position:[0,20,0,10],Size:[1,-80,0,40],TextXAlignment:'Left',TextSize:26,Font:'GothamBold'},[ol('#000000',2)]),xb(),fr('MapArea',{Position:[0,16,0,60],Size:[1,-32,1,-136],BackgroundColor3:'#7fb069'},[cor(14),str('#3f6212',3),fr('Lake',{Position:[.58,0,.5,0],Size:[0,160,0,100],BackgroundColor3:'#38bdf8'},[cor(999)]),tl('⛰️',{Name:'Mountain',Position:[.08,0,.12,0],Size:[0,60,0,60],TextSize:46}),tl('🌲',{Name:'Forest',Position:[.28,0,.6,0],Size:[0,50,0,50],TextSize:38}),tl('🏰',{Name:'Castle',Position:[.7,0,.1,0],Size:[0,60,0,60],TextSize:46}),tl('🏝️',{Name:'Island',Position:[.66,0,.58,0],Size:[0,50,0,50],TextSize:34}),(()=>{const p=pin();p.props.Position=[.42,0,.2,0];return p})(),fr('You',{Position:[.36,0,.52,0],Size:[0,18,0,18],BackgroundColor3:'#3b82f6'},[cor(999),str('#ffffff',3)]),tl('🧭',{Name:'Compass',AnchorPoint:[1,0],Position:[1,-10,0,10],Size:[0,44,0,44],TextSize:32})]),btn('＋','#3b82f6',{Name:'ZoomIn',AnchorPoint:[0,1],Position:[0,16,1,-16],Size:[0,50,0,46],TextSize:26}),btn('－','#3b82f6',{Name:'ZoomOut',AnchorPoint:[0,1],Position:[0,74,1,-16],Size:[0,50,0,46],TextSize:26}),tl('📍 Quest   🏰 Castle   ⛰️ Mountain   🔵 You',{Name:'Legend',AnchorPoint:[1,1],Position:[1,-16,1,-24],Size:[1,-150,0,30],TextXAlignment:'Right',TextSize:16,TextColor3:'#9aa1ae'})])],
+['🧭','Minimap',()=>fr('Minimap',{Size:[0,170,0,170],BackgroundColor3:'#7fb069'},[cor(999),str('#ffffff',4),tl('N',{Name:'North',AnchorPoint:[.5,0],Position:[.5,0,0,8],Size:[0,24,0,22],TextSize:18,Font:'GothamBold'},[ol('#000000',2)]),fr('You',{AnchorPoint:[.5,.5],Position:[.5,0,.5,0],Size:[0,16,0,16],BackgroundColor3:'#3b82f6'},[cor(999),str('#ffffff',3)]),fr('Marker',{Position:[.7,0,.25,0],Size:[0,12,0,12],BackgroundColor3:'#ef4444'},[cor(999)])])],
+['⬛','Hotbar',()=>fr('Hotbar',{AnchorPoint:[.5,1],Position:[.5,0,1,-20],Size:[0,498,0,56],BackgroundTransparency:1},[P('UIListLayout',{FillDirection:'Horizontal',Padding:6}),...['⚔️','🏹','🧪','🍖','🛡️','💣','🔦','🪓','🧱'].map((e,i)=>fr('Slot'+(i+1),{Size:[0,50,0,50],BackgroundColor3:'#1f232b'},[cor(10),str(i?'#4b5563':'#facc15',2),tl(e,{Name:'Icon',Position:Z,Size:[1,0,1,0],TextSize:26}),tl(String(i+1),{Name:'Key',Position:[0,4,0,2],Size:[0,16,0,14],TextSize:11,TextXAlignment:'Left',TextColor3:'#9aa1ae'})]))])]);
+const _p5=props;props=function(){_p5();const r=$('#pr [data-al]');if(!r)return;const s=sel.children.find(c=>c.cls==='UIStroke'&&c.props.ApplyStrokeMode==='Contextual');r.closest('.r1').insertAdjacentHTML('afterend',`<div class="r1"><label>🖍️ Outline</label><div class="q"><input type="color" data-tout="c" value="${s?s.props.Color:'#000000'}" style="flex:1"><input type="range" data-tout="t" min="0" max="12" step=".5" value="${s?s.props.Thickness:0}" style="flex:3"></div></div>`)};
+$('#pr').addEventListener('input',e=>{const t=e.target,d=t.dataset.tout;if(!d)return;let s=sel.children.find(c=>c.cls==='UIStroke'&&c.props.ApplyStrokeMode==='Contextual');if(!s){s=mk('UIStroke');s.props.ApplyStrokeMode='Contextual';s.props.Color='#000000';s.props.Thickness=0;s.props.Name='TextOutline';sel.children.push(s);tree()}
+ if(d==='c'){s.props.Color=t.value;if(!s.props.Thickness){s.props.Thickness=3;const r=$('#pr [data-tout="t"]');if(r)r.value=3}}else s.props.Thickness=+t.value;drawStage()});
+$('#pr').addEventListener('change',e=>{if(e.target.dataset.tout)push()});
+document.head.insertAdjacentHTML('beforeend','<style>.col.lay>*{display:none}.col.lay>.tabs,.col.lay>#tr,.col.lay>#tr_h{display:block}.col:not(.lay)>#tr,.col:not(.lay)>#tr_h{display:none}.tabs{display:flex!important;position:sticky;top:0;z-index:5;background:var(--p);padding:6px;gap:6px}.tabs button{flex:1;font-weight:600;padding:8px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.col:not(.r) h4.s{cursor:pointer;user-select:none}.col:not(.r) h4.s::before{content:"▸ "}.col:not(.r) h4.s.o::before{content:"▾ "}body:not(.more) .col.r{display:none}body:not(.more) main{grid-template-columns:240px 1fr}@media(max-width:820px){body:not(.more) main{grid-template-columns:1fr}}#bar{position:sticky;bottom:0;margin-top:12px;background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 6px 24px #0005;z-index:20}#bar input[type=text]{flex:1;min-width:150px}#bar button,#bar select{font-size:13px;width:auto}#bar label{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mu)}#bar input[type=color]{width:34px;height:26px;padding:0}.bn{font-weight:700;margin-right:4px}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1.7;color:var(--mu);pointer-events:none;padding:30px}</style>');
+$('#cv').insertAdjacentHTML('beforeend','<div id="bar"></div>');
+const LC=$('.col');LC.insertAdjacentHTML('afterbegin','<div class="tabs"><button data-tab="add" class="on">➕ Add</button><button data-tab="lay">📑 Layers</button></div>');const th=$('#tr').previousElementSibling;th.id='tr_h';th.textContent='📑 Layers (click to select)';
+let openSec='🎁 Ready-made';
+function acc(){document.querySelectorAll('.col:not(.r) h4.s').forEach(h=>{const o=h.textContent===openSec,n=h.nextElementSibling;h.classList.toggle('o',o);if(n&&n.classList.contains('tb'))n.style.display=o?'flex':'none'})}
+document.addEventListener('click',e=>{const h=e.target.closest('.col:not(.r) h4.s');if(h){openSec=h.textContent===openSec?'':h.textContent;acc()}const t=e.target.closest('[data-tab]');if(t){LC.classList.toggle('lay',t.dataset.tab==='lay');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===t))}});
+function add(node){let t=sel;if(isUI(t.cls)||!(t===root||isG(t.cls)))t=par(t.id)||root;const p=node.props;
+ if(isG(node.cls)&&p.AnchorPoint&&!p.AnchorPoint[0]&&!p.AnchorPoint[1]&&!p.Size[0]&&!p.Size[2]){const pw=t===root?stageW:(t.props.Size[0]?0:t.props.Size[1]),ph=t===root?stageH:(t.props.Size[2]?0:t.props.Size[3]);
+  if(pw&&ph&&!t.children.some(k=>isLay(k.cls))){const o=(t.children.filter(k=>isG(k.cls)).length%6)*22-44;p.Position=[0,Math.max(0,Math.round((pw-p.Size[1])/2)+o),0,Math.max(0,Math.round((ph-p.Size[3])/2)+o)]}}
+ t.children.push(node);sel=node;push();all()}
+function barUI(){const b=$('#bar');if(!b)return;const n=sel,p=n.props;
+ if(n===root||!isG(n.cls)){b.innerHTML=`<span class="bn">${IC[n.cls]} ${esc(p.Name)}</span><span style="color:var(--mu)">👆 Click something on the canvas to edit it</span><button id="bm">⚙️ More options</button>`;return}
+ const t='Text'in p,cr=n.children.find(c=>c.cls==='UICorner'),os=n.children.find(c=>c.cls==='UIStroke'&&c.props.ApplyStrokeMode==='Contextual'),a=n.anim;
+ b.innerHTML=`<span class="bn">${IC[n.cls]} ${esc(p.Name)}</span>`+(t?`<input type="text" id="bt" placeholder="✏️ Type your text" value="${esc(p.Text)}"><button data-font>🔤 Font</button><button data-sz="-2">A−</button><button data-sz="2">A+</button>`:'')+`<label>Fill<input type="color" id="bf" value="${p.BackgroundColor3}"></label>`+(t?`<label>Text<input type="color" id="bc" value="${p.TextColor3}"></label><label>Outline<input type="color" id="bo" value="${os?os.props.Color:'#000000'}"></label>`:'')+`<label>Round<input type="range" id="br" min="0" max="60" value="${cr?cr.props.CornerRadius:0}" style="width:70px"></label><select id="ba" title="Animation">${['🚫 No animation',...Object.keys(AN)].map(k=>`<option${(a?a.name:'🚫 No animation')===k?' selected':''}>${k}</option>`).join('')}</select><button id="bz" title="Center in parent">⬚ Center</button><button id="bd2" title="Copy">⧉</button><button id="bu" title="Bring forward">⬆</button><button id="bw" title="Send back">⬇</button><button id="bh" title="Hide / show">${p.Visible?'🙈':'👁'}</button><button id="bx" title="Delete">🗑</button><button id="bm">⚙️ More</button>`}
+$('#bar').addEventListener('input',e=>{const i=e.target.id,v=e.target.value,p=sel.props;
+ if(i==='bt')p.Text=v;else if(i==='bc')p.TextColor3=v;
+ else if(i==='bf'){p.BackgroundColor3=v;if(p.BackgroundTransparency>=1)p.BackgroundTransparency=0}
+ else if(i==='bo'){let s=sel.children.find(c=>c.cls==='UIStroke'&&c.props.ApplyStrokeMode==='Contextual');if(!s){s=mk('UIStroke');Object.assign(s.props,{ApplyStrokeMode:'Contextual',Thickness:3,Name:'TextOutline'});sel.children.push(s);tree()}s.props.Color=v}
+ else if(i==='br'){let c=sel.children.find(x=>x.cls==='UICorner');if(!c){c=mk('UICorner');sel.children.push(c);tree()}c.props.CornerRadius=+v}else return;drawStage()});
+$('#bar').addEventListener('change',e=>{const i=e.target.id;if(i==='ba'){const v=e.target.value;if(v.startsWith('🚫'))delete sel.anim;else sel.anim={name:v,...AN[v]};push();all();if(sel.anim)playAnim(sel)}else if(i)push()});
+$('#bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.id,d=b.dataset,A=k=>$(`#pr [data-a="${k}"]`);
+ if(i==='bm')document.body.classList.toggle('more');
+ else if(i==='bz'){sel.props.AnchorPoint=[.5,.5];sel.props.Position=[.5,0,.5,0];push();all()}
+ else if(i==='bd2')A('dup').click();else if(i==='bx')A('del').click();else if(i==='bu')A('dn').click();else if(i==='bw')A('up').click();
+ else if(i==='bh'){sel.props.Visible=!sel.props.Visible;push();all()}
+ else if(d.sz){sel.props.TextSize=Math.max(6,Math.min(200,sel.props.TextSize+ +d.sz));push();drawStage()}});
+const _all=all;all=function(){_all();barUI();acc();if(!root.children.length)$('#stage').insertAdjacentHTML('beforeend','<div class="empty">👈 Start here!<br>Open <b>🎁 Ready-made</b> on the left<br>and click anything to add it</div>')};
+push();all();
+</script></body></html>
