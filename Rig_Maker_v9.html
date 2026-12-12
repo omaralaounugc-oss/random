@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rig Maker v7 – GLB rigging and animation</title>
+<meta name="claude:search" content="A browser tool where you upload a .glb 3D model, place skeleton markers on it (front, side and 3D views with visible bones), cut or draw your own bones, auto-skin it and preview walk, run, sit and wave animations before downloading a rigged .glb.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--fg:#14161a;--mut:#667085;--bd:#d9dde3;--ac:#0fb5c4;--vp:#e6e9ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121416;--panel:#1d1f22;--fg:#eceff3;--mut:#9aa3af;--bd:#33373c;--vp:#191b1e}}
+:root[data-theme="dark"]{--bg:#121416;--panel:#1d1f22;--fg:#eceff3;--mut:#9aa3af;--bd:#33373c;--vp:#191b1e}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--panel);flex-wrap:wrap}
+header b{font-size:16px}
+nav{display:flex;gap:6px}
+nav span{padding:4px 12px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);font-size:12px}
+nav span.on{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
+main{flex:1;display:flex;min-height:0}
+#vp{flex:1;position:relative;background:var(--vp);min-width:0;overflow:hidden}
+#c{width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;pointer-events:none}
+#cap{position:absolute;inset:0;pointer-events:none}
+#ov.draw #cap{pointer-events:auto;cursor:crosshair}
+#ov.draw .mk,#ov.v3d .mk{pointer-events:none}
+.mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:2px solid;border-radius:50%;background:rgba(0,0,0,.55);font:700 11px/20px system-ui;text-align:center;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}
+.mk.d::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:currentColor}
+.mk.lock{opacity:.6;border-style:dashed;cursor:not-allowed}
+.mk.gh{width:20px;height:20px;border-radius:5px;font:700 12px/16px system-ui;background:rgba(0,0,0,.75)}
+#ov.v3d .mk{width:16px;height:16px;font-size:9px;line-height:12px}
+#vtabs{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--panel);z-index:2}
+#vtabs button{border:0;border-radius:0;background:none;color:var(--fg);padding:7px 16px;cursor:pointer;font:inherit}
+#vtabs button.on{background:var(--ac);color:#04282c}
+#drop{position:absolute;inset:16px;border:2px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);background:var(--vp);font-size:16px}
+#drop.hot{border-color:var(--ac)}
+aside{width:340px;background:var(--panel);border-left:1px solid var(--bd);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:16px}
+p{margin:0;color:var(--mut)}
+button,.btn{font:inherit;border:1px solid var(--bd);background:none;color:var(--fg);padding:8px 14px;border-radius:6px;cursor:pointer;display:inline-block}
+button.pri,.btn.pri{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
+button.on{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.sec{border-top:1px solid var(--bd);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.leg{display:grid;grid-template-columns:90px 1fr;gap:6px 8px;align-items:center}
+.dot{display:inline-block;width:16px;height:16px;border:2px solid;border-radius:50%;margin-right:5px;vertical-align:middle}
+.anims{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.anims button.on{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
+.cl{display:flex;flex-direction:column;gap:6px;border:1px solid var(--bd);border-radius:6px;padding:8px;font-size:12px}
+#ov.pick .mk{cursor:crosshair;box-shadow:0 0 0 3px rgba(250,204,21,.55)}
+.cl button{padding:2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:99px;font-size:12px}
+.chip.cut{opacity:.55;border-style:dashed}
+select{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px;width:100%}
+input[type=range]{flex:1;min-width:90px}
+.dd{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px}
+.dd i{font-style:normal;opacity:.6;font-size:11px;transition:transform .15s}
+.dd.open{border-color:var(--ac)}.dd.open i{transform:rotate(180deg)}
+.ddh{flex:1;min-width:0}
+.ddm{position:fixed;z-index:50;background:var(--panel);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4);overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ddm .ddg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 8px 3px}
+.ddm .ddi{border:0;text-align:left;padding:7px 10px;border-radius:6px;width:100%}
+.ddm .ddi:hover{background:rgba(127,127,127,.18)}
+.ddm .ddi.sel{background:var(--ac);color:#04282c;font-weight:600}
+.ddm .ddi.dim{opacity:.55}
+#ln{filter:drop-shadow(0 0 1.5px rgba(0,0,0,.85))}
+#ln line{stroke-width:3;opacity:.9}
+#ln line.gl{stroke-width:2;stroke-dasharray:7 5;opacity:.95}
+#ln polygon{stroke-width:1.2;stroke-linejoin:round}
+[hidden]{display:none!important}
+#msg{position:absolute;left:12px;bottom:12px;max-width:70%;background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--fg);z-index:3}
+#msg:empty{display:none}
+#warn .ok{color:#16a34a;font-size:12px}
+#warn .bad{background:rgba(250,204,21,.14);border:1px solid #facc15;border-radius:6px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.foot{position:sticky;bottom:-16px;margin:0 -16px -16px;padding:12px 16px;background:var(--panel);border-top:1px solid var(--bd);z-index:2}
+@media (max-width:760px){main{flex-direction:column}aside{width:100%;border-left:0;border-top:1px solid var(--bd);max-height:48vh}#vp{min-height:300px}}
+#vp{touch-action:none}
+#c,#cap{touch-action:none}
+#vp.v2d #c{cursor:grab}
+#vp.v2d.spacepan #c,#vp.v2d.spacepan .mk{cursor:grab}
+#vp.panning #c,#vp.panning .mk,#vp.panning #cap{cursor:grabbing!important}
+#histctl{position:absolute;top:12px;left:12px;display:flex;gap:6px;z-index:2}
+#histctl button,#zoomctl button{background:var(--panel);padding:6px 11px}
+#histctl button{border-radius:6px}
+#zoomctl{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;border:1px solid var(--bd);border-radius:6px;background:var(--panel);z-index:2;overflow:hidden}
+#zoomctl button{border:0;border-radius:0;min-width:34px}
+#zoomctl #zlab{min-width:50px;text-align:center;font-size:12px;color:var(--mut);cursor:default;user-select:none}
+.kbd{font:11px ui-monospace,monospace;border:1px solid var(--bd);border-radius:4px;padding:0 4px;background:var(--bg)}
+@media (max-width:760px){#histctl{top:56px}}
+#pop{position:absolute;z-index:6;width:236px;background:var(--panel);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
+#pop .ph{display:flex;justify-content:space-between;align-items:center}
+#pop .px{border:0;padding:0 6px;font-size:14px;color:var(--mut)}
+#pop .pl{font-size:12px;color:var(--mut)}
+#pop .pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pop .pg button,#pop .pa button{padding:6px 8px;font-size:13px;text-align:left}
+#pop .pa{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:8px}
+#pop .pm{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+
+body,header,aside,button,input,select,.ddm,#aip{transition:background-color .4s,color .4s,border-color .4s}
+.rnd{width:38px;height:38px;border-radius:50%;padding:0;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:transform .4s,background-color .4s}
+.rnd:hover{transform:rotate(25deg) scale(1.08)}
+#aibar{margin-left:auto;display:flex;gap:8px}
+.ai{border-radius:99px;padding:7px 14px;font-weight:600}.ai.on{background:var(--ac);border-color:var(--ac);color:#04282c}
+#edbody{display:flex;flex-direction:column;gap:8px}#edbody input[type=text],#aname{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:7px}
+.sl{display:grid;grid-template-columns:58px 1fr 44px;gap:6px;align-items:center;font-size:12px}.sl b{font-weight:500;color:var(--mut);text-align:right}
+#tl{position:relative;height:14px;margin-top:-4px}#tl i{position:absolute;top:2px;width:9px;height:9px;background:var(--ac);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.aip{position:fixed;top:64px;right:16px;width:370px;max-width:calc(100vw - 32px);height:min(620px,calc(100vh - 90px));z-index:40;background:var(--panel);color:var(--fg);border:1px solid var(--bd);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .25s,transform .25s}
+.aip.open{opacity:1;transform:none;pointer-events:auto}
+.aip .ah{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd);font-weight:700}
+.aip .ah button{border:0;padding:2px 8px}
+.aip .ak{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bd);flex-wrap:wrap}.aip .ak input{flex:1;min-width:120px;font:inherit;font-size:12px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:5px 7px}
+.aip .ahp{display:flex;gap:6px;padding:7px 10px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.aip .ahp button{font-size:12px;padding:4px 10px;border-radius:99px}.aip .ahp .hb.on{background:var(--ac);border-color:var(--ac);color:#04282c}
+.aip .hbox{padding:10px 12px;border-bottom:1px solid var(--bd);font-size:12.5px;line-height:1.5;background:var(--bg);max-height:0;overflow:hidden;padding-top:0;padding-bottom:0;border-bottom-width:0;transition:max-height .3s,padding .3s}
+.aip .hbox.show{max-height:260px;padding-top:10px;padding-bottom:10px;border-bottom-width:1px;overflow:auto}
+.aip .hbox ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}.aip .hbox a{color:var(--ac);font-weight:600}
+.aip .ak .ddh{flex:1;min-width:130px}.aip .ak .dd{padding:5px 8px;font-size:12px}
+.aip .am{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.aip .m{padding:8px 11px;border-radius:12px;max-width:92%;white-space:pre-wrap;word-break:break-word;line-height:1.45}
+.aip .u{align-self:flex-end;background:var(--ac);color:#04282c}.aip .a{align-self:flex-start;background:var(--bg);border:1px solid var(--bd)}
+.aip pre{margin:6px 0;padding:6px;background:rgba(127,127,127,.15);border-radius:6px;overflow:auto;font-size:11px;max-height:120px}
+.aip .af{display:flex;gap:6px;padding:10px;border-top:1px solid var(--bd)}.aip .af textarea{flex:1;font:inherit;font-size:13px;resize:none;height:42px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.aip .sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 8px}.aip .sug button{font-size:11px;padding:4px 9px;border-radius:99px}
+
+#fno.on,#fyes.on{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
+.aip .ipv{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-top:1px solid var(--bd)}.aip .ipv[hidden]{display:none}.aip .ipv img{height:52px;border-radius:6px}.aip .ipv button{border:0}
+.aip .af .at{padding:6px 10px}
+*{scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.4) transparent}
+*::-webkit-scrollbar{width:7px;height:7px}*::-webkit-scrollbar-button{display:none;width:0;height:0}*::-webkit-scrollbar-thumb{background:rgba(127,127,127,.4);border-radius:9px}*::-webkit-scrollbar-track{background:transparent}
+.ddm{scrollbar-width:none}.ddm::-webkit-scrollbar{display:none}
+.ddm .ddi{position:relative;padding-right:28px}
+.st{position:absolute;top:2px;right:8px;color:#f5b301;font-size:11px;font-style:normal;line-height:1}
+.dd .st{right:30px;top:3px}
+.aip .leg{font-size:11px;color:var(--mut);align-self:center;margin-left:auto}
+/* ---- free face & detail rigs ---- */
+.mk.pin{width:18px;height:18px;line-height:14px;background:rgba(0,0,0,.45)}
+.mk.pin .pn{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;white-space:nowrap;font:600 11px/1.3 system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:1px 7px;border-radius:99px;pointer-events:none}
+#ov.v3d .mk.pin{width:12px;height:12px}
+#vp.placing #c,#vp.placing .mk{cursor:crosshair!important}
+.pcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:12px}
+.pcard input[type=text],#pop input[type=text],#pop select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+.pcard .row input[type=text]{flex:1;width:auto}
+.seg{display:flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:5px 4px;font-size:12px;flex:1;text-align:center}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button.on{background:var(--ac);color:#04282c;font-weight:600}
+#pop .chips{gap:5px}#pop .chip{padding:3px 9px}
+.pwarn{color:#d97706;font-size:12px}
+.aip .ae{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut);flex-basis:100%}
+.aip .m .ok{color:#16a34a;font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><button id="dn" class="rnd" title="Day / Night">🌙</button><b>🦴 Rig Maker</b><nav id="nav"><span data-n="1">1 · Upload</span><span data-n="2">2 · Mark skeleton</span><span data-n="3">3 · Animate</span></nav><div id="aibar"><button id="bgem" class="ai">✦ Gemini</button><button id="bcla" class="ai">✺ Claude</button></div></header>
+<main>
+<section id="vp">
+  <canvas id="c"></canvas><div id="ov"><svg id="ln" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg><div id="cap"></div></div>
+  <div id="vtabs" hidden><button data-v="front" class="on">Front View</button><button data-v="side">Side View</button><button data-v="3d">3D View</button></div>
+  <div id="histctl" hidden><button id="undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷ Redo</button></div>
+  <div id="zoomctl" hidden><button id="zout" title="Zoom out ( − )">−</button><button id="zlab" title="Current zoom" tabindex="-1">100%</button><button id="zin" title="Zoom in ( + )">+</button><button id="zfit" title="Fit view ( 0 )">Fit</button></div>
+  <div id="pop" hidden></div>
+  <div id="drop"><div>Drop a <b>.glb</b> model here<br><br><label class="btn pri">Choose file<input id="f" type="file" accept=".glb,.gltf" hidden></label></div></div>
+  <div id="msg"></div>
+</section>
+<aside>
+  <div class="p" data-p="1">
+    <h2>Upload a model</h2><p>Use a humanoid .glb standing in a T‑pose (arms out) facing the camera for the best result.</p>
+  </div>
+  <div class="p" data-p="2" hidden style="display:flex;flex-direction:column;gap:12px">
+    <h2>Mark skeleton</h2>
+    <p>Drag the markers onto the body. The <b>coloured bones</b> are exactly what will be built. Check <b>Front</b>, <b>Side</b> and <b>3D</b> before you press Build.</p>
+    <p>The skeleton is <b>fitted to your model automatically</b>. Fix anything that's off. <span class="kbd">Ctrl+Z</span> undoes.<br><b>Zoom:</b> mouse wheel, pinch, or <span class="kbd">+</span> <span class="kbd">−</span> <span class="kbd">0</span>. <b>Move view:</b> drag empty space, or hold <span class="kbd">Space</span>, or right/middle mouse.<br><b>Click any marker</b> for a menu: make it a shoulder, elbow, wrist, hip, knee, ankle or head (mirrored too), add a rig from it, or delete it.</p>
+    <div id="warn"></div>
+    <div class="sec"><b>View</b>
+      <div class="row sp"><label for="sym">Symmetry (mirror left/right)</label><input id="sym" type="checkbox" checked></div>
+      <div class="row sp"><label for="bones">Show bones</label><input id="bones" type="checkbox" checked></div>
+      <div class="row sp"><label for="apel">Auto pelvis (follows hips)</label><input id="apel" type="checkbox" checked></div>
+      <div class="row sp"><label for="opa">See‑through model</label><input id="opa" type="range" min=".15" max="1" step=".05" value="1"></div>
+    </div>
+    <div class="sec"><b>Joints</b><div class="leg" id="leg"></div></div>
+    <div class="sec"><b>Skeleton tools</b>
+      <div class="row"><button id="auto" title="Read the body shape and place every joint">Auto‑fit to body</button><button id="snap" title="Nudge elbows, wrists, knees and ankles into the middle of the limb">Center in body</button><button id="reset">↺ Fresh skeleton</button></div>
+      <p>Cut the parts you don't need. Click again to bring them back.</p>
+      <div class="chips" id="cuts"></div>
+    </div>
+    <div class="sec"><b>Skinning guides</b>
+      <p>These stop big heads and floor slabs from tearing when the body moves. Drag the <b style="color:#22d3ee">cyan</b> and <b style="color:#9ca3af">grey</b> handles on the model.</p>
+      <div class="row sp"><label for="hz">Head moves as one piece</label><input id="hz" type="checkbox" checked></div>
+      <div class="row sp"><label for="gz">Ground base stays still</label><input id="gz" type="checkbox"></div>
+      <div class="row"><button id="autoz">Auto‑detect both</button></div>
+    </div>
+    <div class="sec"><b>Extra rigs</b>
+      <p>Tail, ears, hair, cape… Draw a whole new chain by clicking on the model, or add one from a joint.</p>
+      <div class="row"><button id="draw" class="pri">✏ Draw new chain</button><label style="display:flex;gap:6px;align-items:center"><input id="mirdraw" type="checkbox"> mirror</label></div>
+      <div id="cto"></div>
+      <div class="row"><button id="addrig">＋ Add rig</button><button id="clrig">🗑 Remove all</button></div>
+      <div id="cl" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div class="sec"><b>🙂 Face &amp; detail rigs</b>
+      <p><b>Click the model</b> where you want a rig (an eye, the smile, an ear…), type a <b>name</b> and pick a <b>side</b>. These are free points: not joined to any chain, they just follow the head (or the body). Click a point any time to rename it, change its side or delete it. Drag it to move it.</p>
+      <div class="chips" id="pinq"></div>
+      <div class="row"><button id="pfix" title="Puts floating points back on the model and repairs anything broken">🩹 Auto‑fix</button><button id="pclr">🗑 Remove all</button></div>
+      <div id="pins" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+    <div class="foot row sp"><button id="prev">Change model</button><button id="next" class="pri">Build rig →</button></div>
+  </div>
+  <div class="p" data-p="3" hidden style="display:flex;flex-direction:column;gap:12px">
+    <h2>Animations</h2>
+    <div class="anims" id="anims"></div>
+    <div class="sec" id="ed"><b>🎬 Make your own animation</b>
+      <div class="row"><button id="anew" class="pri">＋ New animation</button><button id="adel" title="Delete this animation">🗑</button></div>
+      <div id="edbody" hidden>
+        <input id="aname" placeholder="Animation name">
+        <div class="row sp"><label>Length</label><span><b id="durv">2</b> s</span></div><input id="adur" type="range" min=".5" max="10" step=".1" value="2">
+        <div class="row sp"><label>Time</label><span><b id="tv">0.00</b> s</span></div><input id="scrub" type="range" min="0" max="2" step=".01" value="0">
+        <div id="tl"></div>
+        <div class="row sp"><label>Bone</label><span id="bsel" class="ddh"></span></div>
+        <div class="sl"><span>Bend ↔</span><input id="sx" type="range" min="-3.14" max="3.14" step=".01"><b id="vx"></b></div>
+        <div class="sl"><span>Twist</span><input id="sy" type="range" min="-3.14" max="3.14" step=".01"><b id="vy"></b></div>
+        <div class="sl"><span>Side</span><input id="sz" type="range" min="-3.14" max="3.14" step=".01"><b id="vz"></b></div>
+        <div class="sl" id="rowp"><span>Height</span><input id="sp" type="range" min="-.6" max=".6" step=".01"><b id="vp2"></b></div>
+        <div class="sl pinrow" style="display:none"><span>Move ↔</span><input id="qx" type="range" min="-.15" max=".15" step=".002"><b id="wqx"></b></div>
+        <div class="sl pinrow" style="display:none"><span>Move ↕</span><input id="qy" type="range" min="-.15" max=".15" step=".002"><b id="wqy"></b></div>
+        <div class="sl pinrow" style="display:none"><span>In / out</span><input id="qz" type="range" min="-.15" max=".15" step=".002"><b id="wqz"></b></div>
+        <div class="row"><button id="kprev">◀ Key</button><button id="knext">Key ▶</button><button id="kdel">Delete key</button></div>
+        <div class="row"><button id="kmir" title="Copy this bone to the opposite side, mirrored">Mirror L↔R</button><button id="kclr">Reset bone</button><button id="kloop" title="Last frame = first frame, so it repeats smoothly">Make loop</button></div>
+        <p>Pick a bone, move the sliders at any time on the timeline: a key is made for you. Press Play to watch.</p>
+      </div>
+    </div>
+    <div class="row sp"><label for="spd">Speed</label><input id="spd" type="range" min="0.2" max="2.5" step="0.1" value="1"></div>
+    <div class="row sp"><label for="skel">Show skeleton</label><input id="skel" type="checkbox"></div>
+    <div class="row sp"><label for="wts">Show bone weights</label><input id="wts" type="checkbox"></div>
+    <div class="row sp"><label for="sway">Sway extra rigs</label><input id="sway" type="checkbox" checked onchange="dirty=true"></div>
+    <p>Bone weights paint each part of the model with the colour of the bone that moves it. If a part has the wrong colour, go back and fix the skeleton or the guides.</p>
+    <div class="sec"><b>Download</b><button id="dl1" class="pri">⬇ This animation (.glb)</button><button id="dlall">⬇ All animations (.glb)</button><button id="dl0">⬇ Rig only, no animation</button><p>Downloads work when this page is saved on your computer.</p></div>
+    <div class="row"><button id="pp">Pause</button><button id="back">← Edit markers</button></div>
+  </div>
+</aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+<script>
+const $=s=>document.querySelector(s), V=THREE.Vector3, NS='http://www.w3.org/2000/svg';
+const vp=$('#vp'),ov=$('#ov'),svg=$('#ln'),msg=t=>$('#msg').textContent=t||'';
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x556677,1.1));
+const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(2,4,3);scene.add(dl);
+const grid=new THREE.GridHelper(4,16,0x889999,0x889999);grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
+const persp=new THREE.PerspectiveCamera(45,1,.05,100);persp.position.set(2.2,1.4,3.4);
+const orbit=new THREE.OrbitControls(persp,$('#c'));orbit.target.set(0,1,0);
+const ortho=new THREE.OrthographicCamera(-1,1,1,-1,-10,10);
+let cam=persp,step=1,view='front',wrapper=null,rigRoot=null,helper=null,boxMinZ=0,hw=.9;
+let bones={},J={},base=1,sg=1,drop=0,cur='idle',playing=true,speed=1,T=0,skMeshes=[],boneList=[],invBind=[],dirty=true,rigPar={};
+let verts=[],rowW=[];const RB=.015;
+const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/((b-a)||1e-6)));return t*t*(3-2*t)};
+
+/* ---------- joint definitions ---------- */
+const GROUPS=[['head','Head','#22d3ee',0],['sh','Shoulders','#c084fc',1],['el','Elbows','#facc15',1],['wr','Wrists','#4ade80',1],['pelvis','Pelvis','#ffffff',0],['hip','Hips','#f87171',1],['kn','Knees','#fb923c',1],['an','Ankles','#60a5fa',1]];
+const pos={},els={},vpos={shMid:new V(),chest:new V()},guides={};
+const gp=k=>pos[k]||vpos[k];
+const cut={armL:0,armR:0,legL:0,legR:0};
+const zone={on:true,neckY:1.5,hw:.3},floor={on:false,y:0};
+const partOf=k=>{let m=/^(sh|el|wr)([LR])$/.exec(k);if(m)return 'arm'+m[2];m=/^(hip|kn|an)([LR])$/.exec(k);return m?'leg'+m[2]:null};
+const isCut=k=>{const p=partOf(k);return !!(p&&cut[p])};
+const customs=[],sc={},lines=[],cto=$('#cto');let cid=0;
+const mir=k=>{const m=/^x(\d+)_(\d+)$/.exec(k);if(m){const c=customs.find(c=>c.id==m[1]),o=c&&c.mate&&customs.find(x=>x.id==c.mate),i=c?c.keys.indexOf(k):-1;return o&&i>=0&&o.keys[i]||null}return /[LR]$/.test(k)?k.slice(0,-1)+(k.endsWith('L')?'R':'L'):null};
+GROUPS.forEach(([k,name,col,pair])=>{
+  const ks=pair?[k+'L',k+'R']:[k];
+  ks.forEach(key=>{
+    pos[key]=new V();
+    const d=document.createElement('div');d.className='mk'+(pair?'':' d');d.style.borderColor=col;d.style.color=col;d.textContent=pair?key.slice(-1):'';d.title=name;d.dataset.k=key;ov.appendChild(d);els[key]=d;
+  });
+  const lg=document.createElement('span');lg.textContent=name;
+  const dots=document.createElement('span');dots.innerHTML=ks.map(x=>'<i class="dot" style="border-color:'+col+'"></i>').join('');
+  $('#leg').append(lg,dots);
+});
+els.pelvis.title='Pelvis (auto: follows the hips)';
+function mkGuide(k,txt,col,title){const d=document.createElement('div');d.className='mk gh';d.style.borderColor=d.style.color=col;d.textContent=txt;d.title=title;d.dataset.k=k;ov.appendChild(d);guides[k]=d;els[k]=d}
+mkGuide('zN','↕','#22d3ee','Drag up/down: where the head starts');
+mkGuide('zW','↔','#22d3ee','Drag left/right: width of the head zone');
+mkGuide('fl','▁','#9ca3af','Drag up/down: top of the ground base that stays still');
+const zr=document.createElementNS(NS,'rect'),zl=document.createElementNS(NS,'line'),fl=document.createElementNS(NS,'line');
+zr.setAttribute('fill','rgba(34,211,238,.13)');zr.setAttribute('stroke','#22d3ee');zr.setAttribute('stroke-dasharray','6 4');
+zl.setAttribute('stroke','#22d3ee');fl.setAttribute('stroke','#9ca3af');zl.classList.add('gl');fl.classList.add('gl');
+svg.append(zr,zl,fl);
+
+function updateVirtual(){
+  const s=['shL','shR'].filter(k=>!isCut(k));
+  if(s.length){vpos.shMid.set(0,0,0);s.forEach(k=>vpos.shMid.add(pos[k]));vpos.shMid.multiplyScalar(1/s.length);if(s.length==1)vpos.shMid.x=0}
+  else vpos.shMid.copy(pos.head).lerp(pos.pelvis,.25);
+  vpos.chest.copy(pos.pelvis).lerp(vpos.shMid,.4);
+}
+function fixPelvis(){
+  if(!$('#apel').checked)return;
+  const hs=['hipL','hipR'].filter(k=>!isCut(k));if(!hs.length)return;
+  const m=new V();hs.forEach(k=>m.add(pos[k]));m.multiplyScalar(1/hs.length);
+  const sh=['shL','shR'].filter(k=>!isCut(k)),top=sh.length?sh.reduce((a,k)=>a+pos[k].y,0)/sh.length:pos.head.y*.85;
+  m.y+=Math.max(0,top-m.y)*.06;
+  pos.pelvis.set(hs.length==2?m.x:0,m.y,m.z);
+}
+function genericPlace(){
+  const P=(k,x,y)=>pos[k].set(x,y,0),t=hw>.55;
+  P('head',0,1.68);P('pelvis',0,1.02);
+  const S=[['sh',.24,1.55],['el',t?.24+(hw-.24)*.45:.34,t?1.55:1.2],['wr',t?hw*.92:.4,t?1.55:.95],['hip',.13,1.0],['kn',.15,.55],['an',.15,.1]];
+  S.forEach(a=>{const x=a[1],y=a[2];P(a[0]+'L',-x,y);P(a[0]+'R',x,y)});
+  fixPelvis();
+}
+
+/* Reads the body shape from the mesh points and returns joint positions (or null if it can't). */
+function analyzeBody(P){
+  if(!P||P.length<200)return null;
+  let top=-1e9,bot=1e9;for(const p of P){if(p.y>top)top=p.y;if(p.y<bot)bot=p.y}
+  const Hm=top-bot;if(!(Hm>.3))return null;
+  const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+  const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[b.length>>1]};
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const mid=P.filter(p=>p.y>bot+.25*Hm&&p.y<bot+.6*Hm);
+  const cx=mid.length?med(mid.map(p=>p.x)):0;
+  /* occupancy grid: rows of 2 cm, columns of 2 cm around the body centre */
+  const RW=.02,NR=Math.ceil(Hm/RW)+3,C0=150,NC=301,g=new Uint8Array(NR*NC),hwRow=new Float32Array(NR),mnX=new Float32Array(NR).fill(1e9),mxX=new Float32Array(NR).fill(-1e9);
+  for(const p of P){const r=Math.floor((p.y-bot)/RW);if(r<0||r>=NR)continue;
+    const d=Math.abs(p.x-cx);if(d>hwRow[r])hwRow[r]=d;if(p.x<mnX[r])mnX[r]=p.x;if(p.x>mxX[r])mxX[r]=p.x;
+    const c=Math.round((p.x-cx)/RW)+C0;if(c<1||c>=NC-1)continue;g[r*NC+c-1]=g[r*NC+c]=g[r*NC+c+1]=1}
+  const gap=r=>{if(r<0||g[r*NC+C0])return false;let L=0,R=0;for(let c=C0-30;c<C0;c++)if(g[r*NC+c]){L=1;break}for(let c=C0+1;c<=C0+30;c++)if(g[r*NC+c]){R=1;break}return !!(L&&R)};
+  /* ground slab (a wide base under the feet) */
+  let groundY=bot;{let r=0;while(r<12&&mxX[r]-mnX[r]>=.75)r++;if(r>0)groundY=bot+r*RW}
+  /* crotch = highest row where a gap splits the two legs */
+  let crotch=null;
+  for(let r=Math.floor(.62*Hm/RW);r>=Math.floor(.12*Hm/RW);r--){if(gap(r)&&gap(r-1)&&gap(r-2)){crotch=bot+(r+1)*RW+.03;break}}
+  const crotchFound=crotch!==null;if(!crotchFound)crotch=bot+.47*Hm;
+  const hipY=crotch+.09,ankleY=groundY+.08,kneeY=(hipY+ankleY)/2;
+  const side=(s,y0,y1,dmax)=>{const ds=[];let sz=0;for(const p of P){const d=(p.x-cx)*s;if(d>.01&&d<dmax&&p.y>=y0&&p.y<=y1){ds.push(d);sz+=p.z}}
+    if(ds.length<4)return null;ds.sort((a,b)=>a-b);const n=ds.length;return {d:ds.reduce((a,b)=>a+b,0)/n,z:sz/n,lo:ds[Math.floor(n*.03)],hi:ds[Math.min(n-1,Math.floor(n*.97))]}};
+  const zAt=(y0,y1)=>{const a=P.filter(p=>p.y>=y0&&p.y<=y1&&Math.abs(p.x-cx)<.5);return a.length?mean(a.map(p=>p.z)):0};
+  const j={},zBody=zAt(crotch-.1,crotch+.1);
+  [-1,1].forEach(s=>{const K=s<0?'L':'R';
+    const k=side(s,kneeY-.05,kneeY+.05,.7),hb=side(s,crotch-.12,crotch-.02,.6);
+    const legW=k?Math.min(.24,Math.max(.08,k.hi-k.lo)):.14;
+    const h=hb?{d:hb.lo+legW/2+.01,z:hb.z}:{d:.13,z:zBody};
+    const kk=k||{d:h.d,z:h.z};
+    const a=side(s,ankleY+.03,ankleY+.15,.7)||{d:kk.d,z:kk.z};
+    j['hip'+K]=[cx+s*h.d,hipY,h.z];j['kn'+K]=[cx+s*kk.d,kneeY,kk.z];j['an'+K]=[cx+s*a.d,ankleY,a.z]});
+  /* neck: the narrowest row just under the widest part of the head */
+  let neckY=null;
+  {const rTop=Math.floor(Hm/RW)-1,rEnd=Math.max(0,Math.floor((top-.7-bot)/RW));let wmax=0,i=rTop;
+   for(;i>=rEnd;i--){const w=hwRow[i];if(w>wmax)wmax=w;if(wmax>.06&&w<wmax*.62&&top-(bot+i*RW)>.12)break}
+   if(i>=rEnd){let mn=hwRow[i],mi=i;for(let q=i-1;q>=rEnd;q--){if(hwRow[q]<mn){mn=hwRow[q];mi=q}else if(hwRow[q]>mn*1.6+.03)break}
+     neckY=bot+mi*RW+RW/2;if(top-neckY<.14||top-neckY>.7)neckY=null}}
+  const neckFound=neckY!==null;if(!neckFound)neckY=top-.3;
+  const headV=P.filter(p=>p.y>neckY),headY=(top+neckY)/2;
+  j.head=[cx,headY,headV.length?mean(headV.map(p=>p.z)):zBody];
+  j.pelvis=[cx,hipY,zBody];
+  /* arms */
+  const ext={'-1':0,'1':0};
+  for(const p of P){if(p.y<=crotch+.15)continue;const d=p.x-cx,s=d<0?-1:1;if(Math.abs(d)>ext[s])ext[s]=Math.abs(d)}
+  let tposeSides=0;
+  const colRun=(s,xd,y0)=>{ // continuous vertical thickness of the model at this distance from the centre, around height y0
+    const b=new Uint8Array(NR);for(const p of P){const d=(p.x-cx)*s;if(Math.abs(d-xd)<.02){const r=Math.floor((p.y-bot)/RW);if(r>=0&&r<NR){b[r]=1;if(r>0)b[r-1]=1;if(r+1<NR)b[r+1]=1}}}
+    let r=Math.floor((y0-bot)/RW);if(!b[r]){let f=-1;for(let q=1;q<=2;q++){if(b[r+q]){f=r+q;break}if(r-q>=0&&b[r-q]){f=r-q;break}}if(f<0)return 0;r=f}
+    let a=r,c=r;while(a>0&&b[a-1])a--;while(c<NR-1&&b[c+1])c++;return (c-a+1)*RW};
+  [-1,1].forEach(s=>{const K=s<0?'L':'R',E=ext[s];
+    if(E>.55){
+      tposeSides++;
+      const tip=P.filter(p=>(p.x-cx)*s>E*.88&&p.y>crotch);
+      const y0=med(tip.map(p=>p.y)),z0=med(tip.map(p=>p.z));
+      const ths=[];for(let xd=E*.55;xd<=E*.8;xd+=.03){const t=colRun(s,xd,y0);if(t>0)ths.push(t)}
+      const th0=Math.max(.06,med(ths)||.12);
+      let sd=null;for(let xd=E*.8;xd>=.05;xd-=.02){if(colRun(s,xd,y0)>Math.max(2.4*th0,th0+.2)){sd=xd-.03;break}}
+      sd=clamp(sd===null?.22:sd,.1,.36);
+      const wd=Math.min(E-.03,Math.max(sd+.2,E-.12)),ed=sd+(wd-sd)*.5;
+      const cen=xd=>{let sy=0,sz=0,c=0;for(const p of P){if(Math.abs((p.x-cx)*s-xd)<.04&&Math.abs(p.y-y0)<.3){sy+=p.y;sz+=p.z;c++}}return c>2?[sy/c,sz/c]:[y0,z0]};
+      const e=cen(ed),w=cen(wd);
+      j['sh'+K]=[cx+s*sd,e[0],e[1]];j['el'+K]=[cx+s*ed,e[0],e[1]];j['wr'+K]=[cx+s*wd,w[0],w[1]];
+    }else{
+      const shY=neckY-.07,band=P.filter(p=>Math.abs(p.y-shY)<.05);
+      const half=band.length?Math.max(...band.map(p=>Math.abs(p.x-cx))):.3,sd=clamp(half-.06,.1,.3),zb=zAt(shY-.1,shY+.1);
+      j['sh'+K]=[cx+s*sd,shY,zb];j['el'+K]=[cx+s*(sd+.05),shY-.17*Hm,zb];j['wr'+K]=[cx+s*(sd+.09),shY-.31*Hm,zb];
+    }});
+  const shY=(j.shL[1]+j.shR[1])/2;
+  if(!(shY>hipY+.25&&headY>shY-.02&&hipY>kneeY&&kneeY>ankleY))return null;
+  return {j,meta:{tpose:tposeSides==2,crotchFound,neckFound}};
+}
+
+let lastFit=null;
+function autoPlace(){
+  let r=null;try{r=wrapper&&verts.length?analyzeBody(verts):null}catch(e){console.error(e)}
+  if(!r){genericPlace();lastFit=null;return null}
+  for(const k in r.j)if(pos[k])pos[k].set(r.j[k][0],r.j[k][1],r.j[k][2]);
+  fixPelvis();lastFit=r;return r;
+}
+function autoFitAll(){
+  const r=autoPlace();
+  if(wrapper){autoZones();
+    if(r&&floor.on)['L','R'].forEach(s=>{const a=pos['an'+s],h=pos['hip'+s],k=pos['kn'+s];if(a.y<floor.y+.05){a.y=floor.y+.06;k.y=(h.y+a.y)/2}})}
+  return r;
+}
+const fitMsg=r=>r?('Skeleton fitted to the body'+(r.meta.tpose?' (T‑pose arms found)':' (arms down)')+'. Check Front and Side, drag what is off. Ctrl+Z undoes.'):'Could not read the body shape, so a standard skeleton was placed. Drag the joints onto the body.';
+
+/* ---------- model measurements (head zone, ground base) ---------- */
+function measureModel(){
+  verts=[];rowW=[];const mn=[],mx=[];
+  wrapper.updateMatrixWorld(true);
+  wrapper.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,n=p.count,st=Math.max(1,Math.floor(n/30000));
+    for(let i=0;i<n;i+=st)verts.push(new V().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))});
+  verts.forEach(p=>{const r=Math.floor(p.y/RB);if(r<0||r>400)return;if(mn[r]===undefined||p.x<mn[r])mn[r]=p.x;if(mx[r]===undefined||p.x>mx[r])mx[r]=p.x});
+  for(let r=0;r<mn.length;r++)rowW[r]=mn[r]===undefined?0:mx[r]-mn[r];
+}
+function detectNeck(){
+  updateVirtual();
+  const hi=Math.floor(pos.head.y/RB),lo=Math.floor((vpos.shMid.y-.06)/RB);let mxw=0;
+  for(let i=hi;i>=lo&&i>=0;i--){const w=rowW[i]||0;if(w>mxw)mxw=w;if(mxw>.12&&w<mxw*.4)return (i+1)*RB+.01}
+  return null;
+}
+function detectFloor(){
+  const sp=Math.abs(pos.anL.x-pos.anR.x),thr=Math.max(.75,sp*2.5+.3);let top=-1;
+  for(let i=0;i<14;i++){const w=rowW[i]||0;if(w>=thr)top=i;else if(top>=0||i>2)break}
+  if(top>=0){floor.on=true;floor.y=(top+1)*RB+.005}else{floor.on=false;floor.y=0}
+}
+function autoZones(){
+  updateVirtual();
+  const shY=vpos.shMid.y,hy=pos.head.y;
+  let ny=detectNeck();if(ny===null||!isFinite(ny))ny=shY+(hy-shY)*.3;
+  zone.neckY=Math.min(ny,hy-.02);
+  const xs=verts.filter(p=>p.y>=zone.neckY+.02).map(p=>Math.abs(p.x-pos.head.x)).sort((a,b)=>a-b);
+  zone.hw=xs.length?Math.max(.08,xs[Math.floor(xs.length*.9)]+.03):.25;
+  zone.on=true;detectFloor();syncGuideUI();
+}
+function syncGuideUI(){$('#hz').checked=zone.on;$('#gz').checked=floor.on}
+$('#hz').onchange=e=>{zone.on=e.target.checked;commit()};
+$('#gz').onchange=e=>{floor.on=e.target.checked;if(floor.on&&floor.y<.01){detectFloor();if(!floor.on||floor.y<.01){floor.on=true;floor.y=.06}syncGuideUI()}commit()};
+$('#autoz').onclick=()=>{autoZones();commit();msg('Guides placed from the model shape. Drag the handles to fine‑tune.')};
+
+/* ---------- cutting parts ---------- */
+const PARTS=[['armL','Left arm'],['armR','Right arm'],['legL','Left leg'],['legR','Right leg']];
+function renderCuts(){const box=$('#cuts');box.innerHTML='';PARTS.forEach(([k,t])=>{const b=document.createElement('button');b.className='chip'+(cut[k]?' cut':'');b.textContent=(cut[k]?'↩ ':'✂ ')+t;b.title=cut[k]?'Click to bring it back':'Click to cut it from the skeleton';b.onclick=()=>toggleCut(k);box.appendChild(b)})}
+function toggleCut(part){
+  cut[part]=cut[part]?0:1;
+  customs.forEach(c=>{if(isCut(c.parent))c.parent=part.startsWith('arm')?'chest':'pelvis'});
+  if(drawMode)finishDraw();
+  renderCuts();fixPelvis();refresh();commit();
+}
+
+/* ---------- extra rigs ---------- */
+/* ---------- own dropdown (replaces the browser's select) ---------- */
+let ddOpen=null;
+function closeDD(){if(ddOpen){ddOpen.menu.remove();ddOpen.btn.classList.remove('open');ddOpen=null}}
+function makeDD(items,value,onPick){
+  const btn=document.createElement('button');btn.type='button';btn.className='dd';
+  const cur=items.find(i=>i.v===value);
+  btn.innerHTML='<span>'+(cur?cur.t:'Choose…')+'</span><i>▼</i>'+(cur&&cur.star?'<em class="st" title="Paid model">★</em>':'');
+  btn.onclick=e=>{
+    e.stopPropagation();
+    if(ddOpen&&ddOpen.btn===btn){closeDD();return}
+    closeDD();
+    const m=document.createElement('div');m.className='ddm';
+    items.forEach(it=>{
+      if(it.g){const h=document.createElement('div');h.className='ddg';h.textContent=it.g;m.appendChild(h);return}
+      const b=document.createElement('button');b.type='button';b.className='ddi'+(it.v===value?' sel':'')+(it.dim?' dim':'');
+      b.textContent=it.t;if(it.star){const st=document.createElement('span');st.className='st';st.textContent='★';st.title='Paid model';b.appendChild(st)}b.onclick=ev=>{ev.stopPropagation();closeDD();onPick(it.v)};m.appendChild(b)});
+    document.body.appendChild(m);btn.classList.add('open');ddOpen={btn,menu:m};
+    const r=btn.getBoundingClientRect(),vh=window.innerHeight;m.style.width=Math.max(r.width,250)+'px';
+    const want=m.scrollHeight+4,below=vh-r.bottom-10,above=r.top-10;
+    const up=below<Math.min(want,240)&&above>below,room=Math.max(120,up?above:below),h=Math.min(want,room,460);
+    m.style.maxHeight=h+'px';
+    m.style.left=Math.max(8,Math.min(window.innerWidth-m.offsetWidth-8,r.left))+'px';
+    m.style.top=(up?r.top-h-4:r.bottom+4)+'px';
+    const sel=m.querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest'});
+  };
+  return btn;
+}
+document.addEventListener('pointerdown',e=>{if(ddOpen&&!ddOpen.menu.contains(e.target)&&!ddOpen.btn.contains(e.target))closeDD()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeDD()});
+window.addEventListener('scroll',e=>{if(ddOpen&&!ddOpen.menu.contains(e.target))closeDD()},true);window.addEventListener('resize',closeDD);
+const JNAME={sh:'shoulder',el:'elbow',wr:'wrist',hip:'hip',kn:'knee',an:'ankle'};
+function chainUnder(ch,c){let g=0;while(ch&&g++<60){if(ch===c)return true;ch=chainOf(ch.parent)||null}return false}
+function jointItems(both,c){
+  const it=[{g:'Body'},{v:'head',t:'Head'},{v:'chest',t:'Chest (spine)'},{v:'pelvis',t:'Pelvis'}];
+  const arms=[],legs=[];
+  const add=(ks,out)=>ks.forEach(k=>{
+    if(both)out.push({v:k+'*',t:'Both '+JNAME[k]+'s'});
+    ['L','R'].forEach(sd=>out.push({v:k+sd,t:(sd=='L'?'Left ':'Right ')+JNAME[k]+(isCut(k+sd)?'  ·  arm/leg is cut':''),dim:isCut(k+sd)}))});
+  add(['sh','el','wr'],arms);add(['hip','kn','an'],legs);
+  it.push({g:'Arms'},...arms);
+  it.push({g:'Legs'},...legs);
+  const mine=[];
+  customs.forEach(ch=>{if(ch.pin||ch===c||(c&&chainUnder(ch,c)))return;ch.keys.forEach((k,i)=>mine.push({v:k,t:'Rig '+ch.id+' · point '+(i+1)}))});
+  if(mine.length)it.push({g:'Rigs you drew'},...mine);
+  return it;
+}
+/* choosing a joint of a cut part brings that part back, so you can always connect to it */
+function armBad(sd){const sh=pos['sh'+sd],el=pos['el'+sd],wr=pos['wr'+sd],hipY=Math.min(pos.hipL.y,pos.hipR.y);
+  return sh.y<hipY+.2||el.y>sh.y+.08||wr.y>sh.y+.15||el.distanceTo(sh)<.03||wr.distanceTo(el)<.03}
+function refitArm(sd){let r=null;try{r=wrapper&&verts.length?analyzeBody(verts):null}catch(e){}
+  if(!r)return false;['sh','el','wr'].forEach(j=>{const a=r.j[j+sd];if(a)pos[j+sd].set(a[0],a[1],a[2])});return true}
+function ensureUncut(v){
+  const ks=v.endsWith('*')?[v.slice(0,-1)+'L',v.slice(0,-1)+'R']:[v];const back=[];
+  ks.forEach(k=>{const pt=partOf(k);if(pt&&cut[pt]){cut[pt]=0;back.push(pt)}});
+  back.forEach(pt=>{if(pt.startsWith('arm')&&armBad(pt.slice(-1)))refitArm(pt.slice(-1))});
+  if(back.length){renderCuts();fixPelvis();msg('Brought back: '+back.map(x=>x.replace('arm','arm ').replace('leg','leg ').replace(/ L$/,' (left)').replace(/ R$/,' (right)')).join(', ')+'. Drag its joints if they are off.')}
+  return back.length>0;
+}
+var ctoVal='head';
+function renderCto(){const h=$('#cto');h.innerHTML='';const its=jointItems(true);if(!its.some(i=>i.v===ctoVal))ctoVal='head';h.appendChild(makeDD(its,ctoVal,v=>{ctoVal=v;renderCto()}))}
+renderCto();
+function mkMarker(key,label,title){const d=document.createElement('div');d.className='mk';d.style.borderColor=d.style.color='#a3e635';d.textContent=label;d.title=title;d.dataset.k=key;ov.appendChild(d);els[key]=d;pos[key]=new V()}
+const dirOf=p=>p=='head'?[0,1,0]:p=='pelvis'?[0,-.5,-.85]:p=='chest'?[0,-.2,-.9]:p.endsWith('L')?[-1,0,0]:p.endsWith('R')?[1,0,0]:[0,-1,0];
+const PAL=['#a3e635','#f472b6','#38bdf8','#fbbf24','#34d399','#c084fc','#fb7185'];
+let picking=null,drawMode=false,drawing=null;
+function addPointAt(c,p){const i=c.keys.length;let n=i,k;do{k='x'+c.id+'_'+n++}while(els[k]);c.keys.push(k);mkMarker(k,i+1,'Rig '+c.id+' – point '+(i+1));els[k].style.borderColor=els[k].style.color=c.col;pos[k].copy(p);return k}
+function addPoint(c){
+  const i=c.keys.length,p=new V();
+  if(i==0){const d=dirOf(c.parent),q=gp(c.parent);p.set(q.x+d[0]*.2,q.y+d[1]*.2,q.z+d[2]*.2)}
+  else{const a=pos[c.keys[i-1]],b=i>1?pos[c.keys[i-2]]:gp(c.parent);p.copy(a).add(a.clone().sub(b).setLength(.16))}
+  addPointAt(c,p);
+}
+function newChain(parent){const c={id:++cid,parent,keys:[],mate:null,col:PAL[cid%PAL.length]};for(let i=0;i<3;i++)addPoint(c);customs.push(c);return c}
+function addRig(){const v=ctoVal;
+  if(v.endsWith('*')){const a=newChain(v.slice(0,-1)+'L'),b=newChain(v.slice(0,-1)+'R');a.mate=b.id;b.mate=a.id}else newChain(v);
+  refresh();
+}
+const JL=[];GROUPS.forEach(([k,name,col,pair])=>{if(pair){JL.push([k+'L',name+' (left)']);JL.push([k+'R',name+' (right)'])}else JL.push([k,name])});JL.push(['chest','Chest (spine)']);
+function refresh(){
+  closeDD();renderCto();
+  customs.forEach(c=>c.keys.forEach((k,i)=>{if(!els[k])return;if(c.pin){els[k].className='mk pin d';els[k].innerHTML=pinLabelHTML(c);els[k].title=(c.name||'Rig')+' – click to edit, drag to move'}else{els[k].className='mk';els[k].textContent=i+1;els[k].title='Rig '+c.id+' – point '+(i+1)}}));
+  lines.splice(0).forEach(l=>l.el.remove());
+  const add=(a,b,col,type)=>{const el=document.createElementNS(NS,type=='link'?'line':'polygon');
+    if(type=='link'){el.setAttribute('stroke',col);el.setAttribute('stroke-dasharray','6 4')}else{el.setAttribute('fill',col);el.setAttribute('fill-opacity','.6');el.setAttribute('stroke',col)}
+    svg.appendChild(el);lines.push({el,a,b,type})};
+  const SP='#e2e8f0',AR='#a78bfa',LG='#fb923c';
+  add('pelvis','chest',SP);add('chest','shMid',SP);add('shMid','head',SP);
+  ['L','R'].forEach(s=>{
+    if(!cut['arm'+s]){add('shMid','sh'+s,AR);add('sh'+s,'el'+s,AR);add('el'+s,'wr'+s,AR)}
+    if(!cut['leg'+s]){add('pelvis','hip'+s,LG);add('hip'+s,'kn'+s,LG);add('kn'+s,'an'+s,LG)}
+  });
+  customs.forEach(c=>{if(!c.keys.length)return;if(c.pin){ringAdd(c);return}add(c.parent,c.keys[0],c.col,'link');c.keys.forEach((k,i)=>{if(i)add(c.keys[i-1],k,c.col)})});
+  {const lg={};customs.forEach(c=>{if(c.pin&&c.ln&&c.keys[0]){const k=c.lnL+c.ln;(lg[k]=lg[k]||{L:c.lnL,R:c.lnR,col:c.col,list:[]}).list.push(c)}});
+   for(const k in lg){const q=lg[k],Lc=customs.find(x=>x.id==q.L),Rc=customs.find(x=>x.id==q.R);if(!Lc||!Rc||!Lc.keys[0]||!Rc.keys[0])continue;
+     const ks=[Lc.keys[0]].concat(q.list.sort((a,b)=>a.id-b.id).map(x=>x.keys[0]),[Rc.keys[0]]);for(let i=1;i<ks.length;i++)add(ks[i-1],ks[i],q.col,'link')}}
+  const cl=$('#cl');cl.innerHTML='';
+  customs.forEach(c=>{if(c.pin)return;
+    const row=document.createElement('div');row.className='cl';row.style.borderColor=c.col;
+    row.innerHTML='<div class="row sp"><b style="color:'+c.col+'">● Rig '+c.id+'</b><span>'+c.keys.length+' points'+(c.mate?' · mirrored with Rig '+c.mate:'')+'</span></div><div class="row"><span>Connected to</span><span class="ddh"></span></div><div class="row"><button class="pk">Pick on model</button><button class="ad">＋ point</button><button class="rm">－ point</button><button class="dl">✕ Delete</button></div>';
+    const q=s=>row.querySelector(s);
+    q('.ddh').appendChild(makeDD(jointItems(false,c),c.parent,v=>{const t=((jointItems(false,c).find(i=>i.v===v)||{}).t||v).split('  ·')[0],was=ensureUncut(v);c.parent=v;refresh();commit();if(!was)msg('Rig '+c.id+' is now connected to '+t+'.')}));
+    q('.pk').onclick=()=>{picking=c;ov.classList.add('pick');msg('Click the body marker that Rig '+c.id+' should connect to.')};
+    q('.ad').onclick=()=>{addPoint(c);refresh();commit()};
+    q('.rm').onclick=()=>{if(c.keys.length>1){removePoint(c,c.keys[c.keys.length-1]);refresh();commit()}};
+    q('.dl').onclick=()=>{removeChain(c);refresh();commit()};
+    cl.appendChild(row)});
+  if(typeof pinRefresh=='function')pinRefresh();
+}
+const rmKey=k=>{els[k].remove();delete els[k];delete pos[k];delete sc[k]};
+function removeChain(c){if(drawing===c)drawing=null;customs.forEach(x=>{if(x!==c&&c.keys.includes(x.parent))x.parent=c.parent});c.keys.forEach(rmKey);const i=customs.indexOf(c);if(i>=0)customs.splice(i,1);customs.forEach(x=>{if(x.mate==c.id)x.mate=null})}
+function resetCustoms(keep){drawMode=false;drawing=null;ov.classList.remove('draw');$('#draw').textContent='✏ Draw new chain';customs.slice().forEach(c=>{if(!(keep&&c.pin))removeChain(c)});refresh()}
+$('#addrig').onclick=()=>{ensureUncut(ctoVal);addRig();commit();renderCto()};
+$('#clrig').onclick=()=>{resetCustoms(true);commit();msg('All extra rigs removed (your face rigs stay).')};
+
+/* ---------- draw a new chain by clicking ---------- */
+function mainKeys(){const r=[];GROUPS.forEach(([k,n,c,pair])=>(pair?[k+'L',k+'R']:[k]).forEach(x=>{if(!isCut(x))r.push(x)}));r.push('chest');customs.forEach(ch=>ch.pin||ch.keys.forEach(k=>r.push(k)));return r}
+function mirrorChain(c){
+  if(!c.keys.some(k=>Math.abs(pos[k].x)>.03))return;
+  const b={id:++cid,parent:mir(c.parent)||c.parent,keys:[],mate:c.id,col:c.col};customs.push(b);c.mate=b.id;
+  c.keys.forEach(k=>addPointAt(b,new V(-pos[k].x,pos[k].y,pos[k].z)));
+}
+function finishDraw(){
+  if(drawing){if(!drawing.keys.length)removeChain(drawing);else if($('#mirdraw').checked)mirrorChain(drawing)}
+  drawing=null;drawMode=false;ov.classList.remove('draw');$('#draw').textContent='✏ Draw new chain';$('#draw').classList.add('pri');refresh();commit();
+}
+$('#draw').onclick=()=>{
+  if(drawMode){finishDraw();msg('New chain saved.');return}
+  if(view=='3d')setView('front');
+  drawMode=true;drawing=null;ov.classList.add('draw');$('#draw').textContent='✔ Done drawing';
+  msg('Click on the model to place the first point. Keep clicking to add more. Press Enter or Done when finished.');
+};
+$('#cap').addEventListener('pointerdown',e=>{
+  if(!drawMode||view=='3d')return;e.preventDefault();
+  const r=ov.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,v=unp((X/r.width)*2-1,-(Y/r.height)*2+1);
+  if(!drawing){
+    let best=null,bd=1e9;for(const k of mainKeys()){const s=sc[k];if(!s)continue;const d=Math.hypot(s[0]-X,s[1]-Y);if(d<bd){bd=d;best=k}}
+    if(!best)return;
+    drawing={id:++cid,parent:best,keys:[],mate:null,col:PAL[cid%PAL.length]};customs.push(drawing);
+    msg('New chain connected to the nearest joint. Keep clicking to add points.');
+  }
+  const prev=drawing.keys.length?pos[drawing.keys[drawing.keys.length-1]]:gp(drawing.parent),p=new V();
+  if(view=='front')p.set(v.x,v.y,prev.z);else p.set(prev.x,v.y,v.z);
+  addPointAt(drawing,p);refresh();commit();
+});
+document.addEventListener('keydown',e=>{if(drawMode&&(e.key=='Enter'||e.key=='Escape')){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();finishDraw();msg('New chain saved.')}});
+
+/* ---------- views, resize ---------- */
+function setView(v){
+  if(drawMode&&v=='3d')finishDraw();
+  closePop();view=v;vp.classList.toggle('v2d',v!='3d');document.querySelectorAll('#vtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
+  ov.classList.toggle('v3d',v=='3d');
+  if(v=='3d'){cam=persp;orbit.enabled=true;grid.visible=true}
+  else{cam=ortho;orbit.enabled=false;grid.visible=false;applyView()}
+  zoomLabel();
+}
+function resize(){const w=vp.clientWidth,h=vp.clientHeight;if(renderer._w==w&&renderer._h==h)return;renderer._w=w;renderer._h=h;
+  renderer.setSize(w,h,false);persp.aspect=w/h;persp.updateProjectionMatrix();
+  const a=w/h,hh=1.25;ortho.left=-hh*a;ortho.right=hh*a;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix();}
+function setOpacity(a){if(!wrapper)return;wrapper.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+  if(!m.userData.o0)m.userData.o0={t:m.transparent,o:m.opacity,d:m.depthWrite};const z=m.userData.o0;
+  m.transparent=a<1||z.t;m.opacity=a*z.o;m.depthWrite=a<1?false:z.d;m.needsUpdate=true})})}
+$('#opa').oninput=e=>setOpacity(+e.target.value);
+function go(n){
+  closePop();
+  step=n;
+  document.querySelectorAll('.p').forEach(e=>e.hidden=e.dataset.p!=n);
+  document.querySelectorAll('#nav span').forEach(e=>e.classList.toggle('on',e.dataset.n==n));
+  ov.style.display=n==2?'block':'none';$('#vtabs').hidden=n!=2;$('#zoomctl').hidden=$('#histctl').hidden=n!=2;
+  $('#drop').hidden=!!wrapper;
+  if(n==2)setView(view);else{if(drawMode)finishDraw();cam=persp;orbit.enabled=true;grid.visible=true}
+  if(wrapper){wrapper.visible=n<3;setOpacity(n==2?+$('#opa').value:1)}
+  if(rigRoot)rigRoot.visible=n==3;if(helper)helper.visible=n==3&&$('#skel').checked;
+}
+
+/* ---------- drawing markers, bones, guides, checks ---------- */
+let lastWarn='';
+function checks(){
+  const w=[],avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const hipY=avg(['hipL','hipR'].filter(k=>!isCut(k)).map(k=>pos[k].y)),shY=vpos.shMid.y;
+  if(hipY!==null&&shY<hipY+.05)w.push('⚠ Shoulders are not above the hips.');
+  if(pos.head.y<shY)w.push('⚠ The head marker is below the shoulders.');
+  if(!$('#apel').checked&&hipY!==null&&(pos.pelvis.y>shY||pos.pelvis.y<hipY-.3))w.push('⚠ The pelvis (white dot) is far from the hips. Turn on Auto pelvis.');
+  ['L','R'].forEach(s=>{if(cut['leg'+s])return;const h=pos['hip'+s].y,k=pos['kn'+s].y,a=pos['an'+s].y;if(!(h>k&&k>a))w.push('⚠ '+(s=='L'?'Left':'Right')+' knee must be between the hip and the ankle.')});
+  ['L','R'].forEach(s=>{if(cut['arm'+s])return;const e=pos['el'+s],sh=pos['sh'+s],wr=pos['wr'+s];if(e.distanceTo(sh)<.03||e.distanceTo(wr)<.03)w.push('⚠ '+(s=='L'?'Left':'Right')+' elbow sits on top of another joint.')});
+  if(zone.on&&zone.neckY>pos.head.y+.05)w.push('⚠ The head line is above the head marker. Drag the cyan ↕ handle down.');
+  if(zone.on&&zone.neckY<shY-.05)w.push('⚠ The head zone reaches below the shoulders.');
+  customs.forEach(c=>{if(c.pin&&c.float)w.push('⚠ “'+c.name+'” is floating off the model. Press Auto‑fix under Face & detail rigs.')});
+  return w;
+}
+const _v=new V();
+function placeMarkers(){
+  const w=vp.clientWidth,h=vp.clientHeight,d3=view=='3d',side=view=='side';
+  fixPelvis();updateVirtual();
+  const proj=(k,p)=>{_v.copy(p).project(cam);const X=(_v.x*.5+.5)*w,Y=(-_v.y*.5+.5)*h;sc[k]=[X,Y];return sc[k]};
+  const pj=(x,y,z)=>{_v.set(x,y,z).project(cam);return [(_v.x*.5+.5)*w,(-_v.y*.5+.5)*h]};
+  for(const k in pos){const s=proj(k,pos[k]);els[k].style.left=s[0]+'px';els[k].style.top=s[1]+'px';els[k].hidden=isCut(k)}
+  proj('shMid',vpos.shMid);proj('chest',vpos.chest);
+  els.pelvis.classList.toggle('lock',$('#apel').checked);
+  const showB=$('#bones').checked;
+  lines.forEach(l=>{if(l.type=='ring'){const a=sc[l.a],p0=pos[l.a];if(!a||!p0){l.el.style.display='none';return}
+    const rv=new V().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(l.c.r||.08),q=_v.copy(p0).add(rv).project(cam);
+    l.el.setAttribute('cx',a[0]);l.el.setAttribute('cy',a[1]);l.el.setAttribute('r',Math.max(4,Math.abs((q.x*.5+.5)*w-a[0])));l.el.style.display='';return}
+    const a=sc[l.a],b=sc[l.b];if(!a||!b||!showB){l.el.style.display='none';return}l.el.style.display='';
+    if(l.type=='link'){l.el.setAttribute('x1',a[0]);l.el.setAttribute('y1',a[1]);l.el.setAttribute('x2',b[0]);l.el.setAttribute('y2',b[1])}
+    else{const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,wd=Math.min(9,len*.16),nx=-dy/len*wd,ny=dx/len*wd,mx=a[0]+dx*.18,my=a[1]+dy*.18;
+      l.el.setAttribute('points',a[0]+','+a[1]+' '+(mx+nx)+','+(my+ny)+' '+b[0]+','+b[1]+' '+(mx-nx)+','+(my-ny))}});
+  /* guides */
+  const sv=VS[view]||VS.front,R=ortho.right/ortho.zoom*.9,PX=sv.x,top=2.03,hx=pos.head.x,place=(k,p,show)=>{guides[k].hidden=!show;if(show){guides[k].style.left=p[0]+'px';guides[k].style.top=p[1]+'px'}};
+  const showZ=zone.on&&!d3,showF=floor.on&&!d3;
+  zr.style.display='none';zl.style.display='none';fl.style.display='none';
+  if(showZ){
+    if(!side){const a=pj(hx-zone.hw,top,0),b=pj(hx+zone.hw,zone.neckY,0);zr.setAttribute('x',Math.min(a[0],b[0]));zr.setAttribute('y',Math.min(a[1],b[1]));zr.setAttribute('width',Math.abs(b[0]-a[0]));zr.setAttribute('height',Math.abs(b[1]-a[1]));zr.style.display='';
+      place('zN',pj(hx-zone.hw,zone.neckY,0),true);place('zW',pj(hx+zone.hw,(zone.neckY+top)/2,0),true)}
+    else{const a=pj(0,zone.neckY,-9),b=pj(0,zone.neckY,9);zl.setAttribute('x1',a[0]);zl.setAttribute('y1',a[1]);zl.setAttribute('x2',b[0]);zl.setAttribute('y2',b[1]);zl.style.display='';
+      place('zN',pj(0,zone.neckY,-PX+R),true);place('zW',[0,0],false)}
+  }else{place('zN',[0,0],false);place('zW',[0,0],false)}
+  if(showF){
+    const a=side?pj(0,floor.y,-9):pj(-9,floor.y,0),b=side?pj(0,floor.y,9):pj(9,floor.y,0);
+    fl.setAttribute('x1',a[0]);fl.setAttribute('y1',a[1]);fl.setAttribute('x2',b[0]);fl.setAttribute('y2',b[1]);fl.style.display='';
+    place('fl',side?pj(0,floor.y,-(PX+R)):pj(PX+R,floor.y,0),true);
+  }else place('fl',[0,0],false);
+  const ws=checks(),key=ws.join('|');
+  if(key!==lastWarn){lastWarn=key;$('#warn').innerHTML=ws.length?'<div class="bad">'+ws.map(t=>'<span>'+t+'</span>').join('')+'</div>':'<div class="ok">✓ Skeleton looks consistent</div>'}
+}
+
+/* ---------- dragging markers ---------- */
+ov.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.mk');if(!el||view=='3d')return;
+  const k=el.dataset.k;
+  if(picking){if(guides[k])return;const och=chainOf(k);if(och&&och.pin){msg('A face rig can not be a parent. Pick a body joint or a drawn rig.');return}if(och&&chainUnder(och,picking)){msg("A rig can't connect to itself or to a rig that hangs from it.");return}picking.parent=k;picking=null;ov.classList.remove('pick');msg('Connected.');refresh();commit();return}
+  if(k=='pelvis'&&$('#apel').checked){msg('The pelvis follows the hips. Untick “Auto pelvis” to move it by hand.');return}
+  el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';
+  const m=mir(k);
+  const mv=ev=>{const r=ov.getBoundingClientRect(),v=unp(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
+    if(k=='zN'){zone.neckY=Math.max(.05,v.y);return}
+    if(k=='zW'){if(view=='front')zone.hw=Math.max(.04,Math.abs(v.x-pos.head.x));return}
+    if(k=='fl'){floor.y=Math.max(0,v.y);floor.on=floor.y>.005;syncGuideUI();return}
+    const sym=$('#sym').checked&&m;
+    if(view=='front'){pos[k].x=v.x;pos[k].y=v.y;if(sym){pos[m].x=2*mcx(k)-v.x;pos[m].y=v.y}}
+    else{pos[k].z=v.z;pos[k].y=v.y;if(sym){pos[m].z=v.z;pos[m].y=v.y}}};
+  const sx=e.clientX,sy=e.clientY;
+  const up=ev=>{el.style.cursor='';el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);dragging=false;if(typeof pinDropped=='function')pinDropped(k);commit();if(ev&&ev.type=='pointerup'&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5&&!guides[k]&&!picking)openPop(k,el)};
+  dragging=true;el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+});
+document.querySelectorAll('#vtabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- zoom + pan for Front / Side views ---------- */
+const VS={front:{z:1,x:0,y:0},side:{z:1,x:0,y:0}},ZMIN=.4,ZMAX=40;
+function applyView(){
+  const s=VS[view];if(!s)return;
+  ortho.zoom=s.z;
+  if(view=='front'){ortho.position.set(s.x,1+s.y,5);ortho.lookAt(s.x,1+s.y,0)}
+  else{ortho.position.set(5,1+s.y,-s.x);ortho.lookAt(0,1+s.y,-s.x)}
+  ortho.updateProjectionMatrix();ortho.updateMatrixWorld(true);zoomLabel();
+}
+function zoomLabel(){$('#zlab').textContent=view=='3d'?'3D':Math.round((VS[view]||VS.front).z*100)+'%'}
+/* screen position (−1..1) → world coordinates in the current flat view */
+function unp(nx,ny){const s=VS[view]||VS.front,h=s.x+nx*ortho.right/s.z,y=1+s.y+ny*ortho.top/s.z;return view=='side'?new V(0,y,-h):new V(h,y,0)}
+function clampView(s){s.x=Math.max(-4,Math.min(4,s.x));s.y=Math.max(-3,Math.min(3,s.y))}
+function zoomAt(X,Y,f){
+  if(view=='3d')return;
+  const s=VS[view],w=vp.clientWidth,h=vp.clientHeight,nx=X/w*2-1,ny=-(Y/h*2-1),z2=Math.max(ZMIN,Math.min(ZMAX,s.z*f));
+  const hx=s.x+nx*ortho.right/s.z,hy=s.y+ny*ortho.top/s.z;
+  s.z=z2;s.x=hx-nx*ortho.right/z2;s.y=hy-ny*ortho.top/z2;clampView(s);applyView();
+}
+function panBy(dx,dy){const s=VS[view],w=vp.clientWidth,h=vp.clientHeight;s.x-=dx/w*2*ortho.right/s.z;s.y+=dy/h*2*ortho.top/s.z;clampView(s);applyView()}
+function zoomBtn(f){
+  if(view=='3d'){const v=persp.position.clone().sub(orbit.target).multiplyScalar(1/f);persp.position.copy(orbit.target).add(v);return}
+  zoomAt(vp.clientWidth/2,vp.clientHeight/2,f);
+}
+function zoomFit(){
+  if(view=='3d'){persp.position.set(2.2,1.4,3.4);orbit.target.set(0,1,0);return}
+  VS[view]={z:1,x:0,y:0};applyView();
+}
+$('#zin').onclick=()=>zoomBtn(1.35);$('#zout').onclick=()=>zoomBtn(1/1.35);$('#zfit').onclick=zoomFit;
+vp.addEventListener('wheel',e=>{
+  if(step!=2||view=='3d')return;e.preventDefault();
+  const r=vp.getBoundingClientRect(),dy=e.deltaY*(e.deltaMode==1?30:1);
+  zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-dy*(e.ctrlKey?.01:.0018)));
+},{passive:false});
+vp.addEventListener('contextmenu',e=>{if(step==2&&view!='3d')e.preventDefault()});
+let spaceDown=false,pan=null,pinch=null,dragging=false;const pts=new Map();
+const pinchInfo=()=>{const a=[...pts.values()];return{d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,x:(a[0][0]+a[1][0])/2,y:(a[0][1]+a[1][1])/2}};
+vp.addEventListener('pointerdown',e=>{
+  if(step!=2||view=='3d')return;
+  const t=e.target;if(t.closest&&t.closest('#vtabs,#zoomctl,#histctl,#msg,#pop'))return;
+  const onMk=!!(t.closest&&t.closest('.mk'));
+  if(e.pointerType=='touch'&&!onMk){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){pan=null;pinch=pinchInfo();vp.classList.add('panning');return}}
+  const want=e.button==1||e.button==2||spaceDown||(e.button==0&&!onMk&&!drawMode);
+  if(!want)return;
+  e.preventDefault();e.stopPropagation();
+  pan={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,btn:e.button,sp:spaceDown};vp.classList.add('panning');
+},true);
+window.addEventListener('pointermove',e=>{
+  if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&pts.size>=2){const n=pinchInfo(),r=vp.getBoundingClientRect();panBy(n.x-pinch.x,n.y-pinch.y);zoomAt(n.x-r.left,n.y-r.top,n.d/pinch.d);pinch=n;return}
+  if(pan&&e.pointerId==pan.id){panBy(e.clientX-pan.x,e.clientY-pan.y);pan.x=e.clientX;pan.y=e.clientY}
+});
+const endPtr=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pan&&e.pointerId==pan.id){const was=pan;pan=null;if(e.type=='pointerup'&&was.btn===0&&!was.sp&&Math.hypot(e.clientX-was.x0,e.clientY-was.y0)<5&&typeof clickModel=='function')clickModel(e.clientX,e.clientY)}if(!pan&&!pinch)vp.classList.remove('panning')};
+window.addEventListener('pointerup',endPtr);window.addEventListener('pointercancel',endPtr);
+const typing=t=>t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)&&t.type!='checkbox'&&t.type!='range';
+
+/* ---------- undo / redo ---------- */
+let hist=[],hi=-1;
+function snap(){
+  fixPelvis();const p={},r=v=>Math.round(v*1e4)/1e4;
+  for(const k in pos)p[k]=[r(pos[k].x),r(pos[k].y),r(pos[k].z)];
+  return JSON.stringify({p,cut:{...cut},zone:{...zone},floor:{...floor},cid,customs:customs.map(c=>({id:c.id,parent:c.parent,keys:c.keys.slice(),mate:c.mate,col:c.col,role:c.role,pin:c.pin,name:c.name,side:c.side,r:c.r,mp:c.manualParent,ln:c.ln,lnL:c.lnL,lnR:c.lnR}))});
+}
+function commit(){
+  const s=snap();if(s===hist[hi])return;
+  hist.length=hi+1;hist.push(s);if(hist.length>300)hist.shift();hi=hist.length-1;histUI();
+}
+function restore(s){
+  closePop();
+  const d=JSON.parse(s),did=drawing&&drawing.id;
+  picking=null;ov.classList.remove('pick');
+  while(customs.length)removeChain(customs[0]);
+  d.customs.forEach(c=>{const n={id:c.id,parent:c.parent,keys:[],mate:c.mate,col:c.col,role:c.role,pin:c.pin,name:c.name,side:c.side,r:c.r,manualParent:c.mp,ln:c.ln,lnL:c.lnL,lnR:c.lnR};customs.push(n);
+    c.keys.forEach((k,i)=>{n.keys.push(k);mkMarker(k,i+1,'Rig '+c.id+' – point '+(i+1));els[k].style.borderColor=els[k].style.color=c.col})});
+  for(const k in d.p)if(pos[k])pos[k].set(d.p[k][0],d.p[k][1],d.p[k][2]);
+  Object.assign(cut,d.cut);Object.assign(zone,d.zone);Object.assign(floor,d.floor);cid=d.cid;
+  drawing=did?(customs.find(c=>c.id==did)||null):null;
+  renderCuts();syncGuideUI();refresh();histUI();
+}
+function undo(){if(dragging||hi<=0){if(hi<=0)msg('Nothing left to undo.');return}hi--;restore(hist[hi]);msg('↶ Undone ('+hi+' step'+(hi==1?'':'s')+' back to the start)')}
+function redo(){if(dragging||hi>=hist.length-1){if(hi>=hist.length-1)msg('Nothing to redo.');return}hi++;restore(hist[hi]);msg('↷ Redone')}
+function histUI(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1}
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+document.addEventListener('keydown',e=>{
+  if(step!=2||typing(e.target))return;
+  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&k=='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(mod&&k=='y'){e.preventDefault();redo();return}
+  if(mod||e.altKey)return;
+  if(e.code=='Space'&&!/^(BUTTON|A)$/.test(e.target.tagName)){spaceDown=true;e.preventDefault();vp.classList.add('spacepan')}
+  else if(k=='+'||k=='='){zoomBtn(1.35)}
+  else if(k=='-'||k=='_'){zoomBtn(1/1.35)}
+  else if(k=='0'){zoomFit()}
+});
+document.addEventListener('keyup',e=>{if(e.code=='Space'){spaceDown=false;vp.classList.remove('spacepan')}});
+window.addEventListener('blur',()=>{spaceDown=false;vp.classList.remove('spacepan')});
+
+/* ---------- centre joints inside the body ---------- */
+function centerInBody(){
+  if(!verts.length)return 0;let n=0;
+  const slab=(p,ax,w,perp)=>{ // ax: axis held fixed; perp: axes to re-centre
+    let c=0;const sum={x:0,y:0,z:0};
+    for(const v of verts){if(Math.abs(v[ax]-p[ax])>.04)continue;if(ax!='y'&&Math.abs(v.y-p.y)>w)continue;if(ax=='y'&&Math.abs(v.x-p.x)>w)continue;sum.x+=v.x;sum.y+=v.y;sum.z+=v.z;c++}
+    if(c<6)return false;perp.forEach(a=>p[a]=sum[a]/c);return true};
+  ['L','R'].forEach(s=>{
+    if(!cut['arm'+s]){const a=pos['sh'+s],b=pos['wr'+s],horiz=Math.abs(b.x-a.x)>Math.abs(b.y-a.y);
+      ['el','wr'].forEach(j=>{if(horiz?slab(pos[j+s],'x',.2,['y','z']):slab(pos[j+s],'y',.2,['x','z']))n++})}
+    if(!cut['leg'+s]){
+      if(slab(pos['hip'+s],'y',.15,['z']))n++;
+      if(slab(pos['kn'+s],'y',.15,['x','z']))n++;
+      if(slab(pos['an'+s],'y',.15,['x']))n++}
+  });
+  fixPelvis();return n;
+}
+$('#snap').onclick=()=>{const n=centerInBody();commit();msg(n?'Centred '+n+' joints inside the body. Ctrl+Z to undo.':'Nothing to centre.')};
+
+/* ---------- click a marker → menu: make it another joint, add a rig, delete ---------- */
+const ROLES=[['head','Head',0],['sh','Shoulder',1],['el','Elbow',1],['wr','Wrist',1],['hip','Hip',1],['kn','Knee',1],['an','Ankle',1]];
+const pop=$('#pop');
+function closePop(){pop.hidden=true;pop.innerHTML=''}
+const isMain=k=>/^(head|pelvis|(sh|el|wr|hip|kn|an)[LR])$/.test(k);
+const roleOf=k=>{const m=/^(head|sh|el|wr|hip|kn|an)(L|R)?$/.exec(k);return m?m[1]:null};
+const chainOf=k=>customs.find(c=>c.keys.includes(k));
+/* ---------- free face & detail rigs: shared helpers ---------- */
+let PINB=[],BP={},PINSK=[],pinFixed=0;
+const pesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RESV=/^(root|pelvis|chest|head|shMid|(sh|el|wr|hip|kn|an)[LR])$/i;
+const pinSlug=n=>String(n||'').trim().replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_+|_+$/g,'')||'Rig';
+const pinId=c=>{const s=pinSlug(c.name)+(c.side=='L'||c.side=='R'?'_'+c.side:'');return RESV.test(s)?'Rig_'+s:s};
+const pinById=id=>customs.find(c=>c.pin&&c.keys[0]&&pinId(c)==id);
+const bn=k=>{const c=chainOf(k);return c&&c.pin?pinId(c):k};
+const mcx=k=>{const c=chainOf(k);return c&&c.pin?pos.head.x:0};
+const pinLabelHTML=c=>'<span class="pn">'+pesc(c.name||'Rig')+(c.side=='L'?' · L':c.side=='R'?' · R':'')+'</span>';
+function ringAdd(c){const el=document.createElementNS(NS,'circle');el.setAttribute('fill',c.col);el.setAttribute('fill-opacity','.13');el.setAttribute('stroke',c.col);el.setAttribute('stroke-width','1.5');el.setAttribute('stroke-dasharray','3 3');svg.appendChild(el);lines.push({el,a:c.keys[0],c,type:'ring'})}
+
+const swapPos=(a,b)=>{const t=pos[a].clone();pos[a].copy(pos[b]);pos[b].copy(t)};
+const uncut=k=>{const p=partOf(k);if(p&&cut[p]){cut[p]=0;return true}return false};
+function removePoint(c,k){const i=c.keys.indexOf(k);if(i<0)return;const up=i>0?c.keys[i-1]:c.parent;customs.forEach(x=>{if(x.parent===k)x.parent=up});c.keys.splice(i,1);rmKey(k);if(!c.keys.length)removeChain(c)}
+function assignRole(k,role){
+  const R=ROLES.find(r=>r[0]==role),tk=R[2]?role+(pos[k].x<0?'L':'R'):role,sym=$('#sym').checked,c=chainOf(k);
+  if(!c){ /* a main joint: the two joints swap places */
+    if(tk==k){msg('That joint already is the '+R[1].toLowerCase()+'.');return}
+    const m=sym?mir(k):null,mt=sym?mir(tk):null;
+    uncut(tk);swapPos(k,tk);
+    if(m&&mt&&m!=mt&&m!=tk&&mt!=k){uncut(mt);uncut(m);swapPos(m,mt)}
+  }else{ /* a numbered point: the joint moves onto it and the point is used up */
+    const m=sym?mir(k):null,mt=sym?mir(tk):null,mc=m?chainOf(m):null;
+    const p=pos[k].clone(),pm=m?pos[m].clone():new V(-p.x,p.y,p.z);
+    uncut(tk);pos[tk].copy(p);removePoint(c,k);
+    if(mt&&mt!=tk){uncut(mt);pos[mt].copy(pm);if(m&&mc)removePoint(mc,m)}
+  }
+  renderCuts();fixPelvis();refresh();commit();
+  msg((R[2]?R[1]+' ':'')+(R[2]?'':R[1])+' placed'+(sym&&R[2]?' on both sides (mirror is on).':'.')+' Ctrl+Z undoes.');
+}
+function addRigFrom(k){
+  const m=$('#sym').checked&&k!='pelvis'?mir(k):null,a=newChain(k);
+  if(m&&!isCut(m)){const b=newChain(m);a.mate=b.id;b.mate=a.id}
+  refresh();commit();msg('New rig attached. Drag its points onto the body, then click a point to name it.');
+}
+function insertAfter(c,k){
+  const one=(ch,kk)=>{const i=ch.keys.indexOf(kk),a=pos[kk],b=ch.keys[i+1]?pos[ch.keys[i+1]]:null,
+    d=a.clone().sub(i>0?pos[ch.keys[i-1]]:gp(ch.parent)),p=b?a.clone().lerp(b,.5):a.clone().add(d.lengthSq()>1e-6?d.setLength(.16):new V(0,-.16,0));
+    const nk=addPointAt(ch,p);ch.keys.pop();ch.keys.splice(i+1,0,nk)};
+  const m=$('#sym').checked?mir(k):null,mc=m?chainOf(m):null;
+  one(c,k);if(mc)one(mc,m);refresh();commit();
+}
+function deletePoint(k){
+  const c=chainOf(k),m=$('#sym').checked?mir(k):null,mc=m?chainOf(m):null;
+  removePoint(c,k);if(mc)removePoint(mc,m);refresh();commit();msg('Point deleted. Ctrl+Z brings it back.');
+}
+function openPop(k,el){
+  if(drawMode||view=='3d')return;
+  const c=chainOf(k),cur=roleOf(k),nm=c?'Rig '+c.id+' · point '+(c.keys.indexOf(k)+1):k=='pelvis'?'Pelvis':((JL.find(x=>x[0]==k)||[0,k])[1]);
+  if(c&&c.pin)return openPinPop(c,el);
+  let h='<div class="ph"><b>'+nm+'</b><button class="px" title="Close">✕</button></div>';
+  if(k!='pelvis')h+='<div class="pl">Make this point the…</div><div class="pg">'+ROLES.map(r=>'<button data-r="'+r[0]+'"'+(!c&&cur==r[0]?' class="on"':'')+'>'+r[1]+'</button>').join('')+'</div>';
+  h+='<div class="pa">';
+  if(c)h+='<button data-a="ins">＋ Add a point after this</button><button data-a="del">🗑 Delete this point</button>';
+  else h+='<button data-a="rig">＋ Add a rig that grows from here</button>';
+  h+='</div><label class="pm"><input type="checkbox" id="popsym"'+($('#sym').checked?' checked':'')+'> Mirror to the other side</label>';
+  pop.innerHTML=h;pop.hidden=false;
+  pop.querySelector('.px').onclick=closePop;
+  pop.querySelector('#popsym').onchange=e=>{$('#sym').checked=e.target.checked};
+  pop.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{closePop();assignRole(k,b.dataset.r)});
+  pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{closePop();({ins:()=>insertAfter(c,k),del:()=>deletePoint(k),rig:()=>addRigFrom(k)})[b.dataset.a]()});
+  const x=parseFloat(el.style.left)||0,y=parseFloat(el.style.top)||0,W=pop.offsetWidth,H=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(vp.clientWidth-W-8,x+22))+'px';pop.style.top=Math.max(60,Math.min(vp.clientHeight-H-8,y-H/2))+'px';
+}
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target))closePop()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!pop.hidden)closePop()});
+
+/* ---------- loading ---------- */
+const loader=new THREE.GLTFLoader(),inp=$('#f');
+function loadFile(file){
+  if(!file)return;msg('Loading…');
+  const url=URL.createObjectURL(file);
+  loader.load(url,gl=>{
+    if(wrapper)scene.remove(wrapper);if(rigRoot){scene.remove(rigRoot);rigRoot=null}if(helper){scene.remove(helper);helper=null}
+    wrapper=new THREE.Group();wrapper.add(gl.scene);scene.add(wrapper);wrapper.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(wrapper),sz=b.getSize(new V()),c=b.getCenter(new V()),s=2/(sz.y||1);
+    wrapper.scale.setScalar(s);wrapper.position.set(-c.x*s,-b.min.y*s,-c.z*s);wrapper.updateMatrixWorld(true);
+    hw=sz.x*s/2;boxMinZ=(b.min.z-c.z)*s;
+    for(const k in cut)cut[k]=0;renderCuts();
+    resetCustoms();measureModel();VS.front={z:1,x:0,y:0};VS.side={z:1,x:0,y:0};const fit=autoFitAll();hist=[];hi=-1;commit();
+    msg('Loaded '+file.name+'. '+fitMsg(fit));URL.revokeObjectURL(url);go(2);
+  },undefined,err=>msg('Could not read this file ('+(err.message||'unsupported')+').'));
+}
+inp.onchange=()=>loadFile(inp.files[0]);
+['dragover','dragenter'].forEach(ev=>vp.addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('hot')}));
+['dragleave','drop'].forEach(ev=>vp.addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('hot')}));
+vp.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('#prev').onclick=()=>{inp.value='';inp.click()};
+$('#auto').onclick=()=>{const r=autoFitAll();commit();msg(fitMsg(r))};
+$('#reset').onclick=()=>{for(const k in cut)cut[k]=0;renderCuts();resetCustoms();const r=autoFitAll();commit();msg('Fresh skeleton fitted. Every part is back and extra rigs are cleared. Ctrl+Z undoes.')};
+
+/* ---------- auto skinning ---------- */
+function weld(ps){const n=ps.count,map=new Map(),canon=new Int32Array(n),q=1e4;
+  for(let i=0;i<n;i++){const key=Math.round(ps.getX(i)*q)+','+Math.round(ps.getY(i)*q)+','+Math.round(ps.getZ(i)*q);let c=map.get(key);if(c===undefined){c=i;map.set(key,i)}canon[i]=c}
+  return canon}
+function skinWeights(g,names,segs){
+  const ps=g.attributes.position,n=ps.count,nb=names.length,canon=weld(ps),hIdx=names.indexOf('head');
+  const p=new V(),c=new V(),ab=new V(),ap=new V(),dm=new Float32Array(nb),td=[0,0,0,0],tb=[0,0,0,0];
+  const sg2=segs.map(([b,a,e])=>({b,a,ab:e.clone().sub(a)}));
+  let W=new Float32Array(n*nb);
+  for(let i=0;i<n;i++){
+    if(canon[i]!==i)continue;p.fromBufferAttribute(ps,i);dm.fill(1e9);
+    for(const s of sg2){ab.copy(s.ab);const L=ab.lengthSq()||1e-9,t=Math.min(1,Math.max(0,ap.subVectors(p,s.a).dot(ab)/L));
+      c.copy(s.a).addScaledVector(ab,t);const d=p.distanceTo(c);if(d<dm[s.b])dm[s.b]=d}
+    td.fill(1e9);tb.fill(-1);
+    for(let b=0;b<nb;b++){const d=dm[b];if(d<td[3]){let j=3;td[3]=d;tb[3]=b;while(j>0&&td[j]<td[j-1]){const x=td[j];td[j]=td[j-1];td[j-1]=x;const y=tb[j];tb[j]=tb[j-1];tb[j-1]=y;j--}}}
+    let sum=0;const ws=[0,0,0,0];
+    for(let j=0;j<4;j++)if(tb[j]>=0&&td[j]<1e8){ws[j]=1/Math.pow(td[j]+.015,3);sum+=ws[j]}
+    if(sum>0)for(let j=0;j<4;j++)if(ws[j]>0)W[i*nb+tb[j]]=ws[j]/sum;
+  }
+  /* smooth the weights across neighbouring vertices so deformation is soft, not jagged */
+  if(n*nb<=40e6){
+    const idx=g.index?g.index.array:null,tc=(idx?idx.length:n)/3,A=t=>idx?idx[t]:t,off=new Uint32Array(n+1);
+    for(let t=0;t<tc;t++){const a=canon[A(t*3)],b=canon[A(t*3+1)],cc=canon[A(t*3+2)];off[a+1]+=2;off[b+1]+=2;off[cc+1]+=2}
+    for(let i=0;i<n;i++)off[i+1]+=off[i];
+    const fill=off.slice(0,n),nbr=new Uint32Array(off[n]);
+    for(let t=0;t<tc;t++){const a=canon[A(t*3)],b=canon[A(t*3+1)],cc=canon[A(t*3+2)];
+      nbr[fill[a]++]=b;nbr[fill[a]++]=cc;nbr[fill[b]++]=a;nbr[fill[b]++]=cc;nbr[fill[cc]++]=a;nbr[fill[cc]++]=b}
+    let Wb=new Float32Array(W.length);const acc=new Float32Array(nb);
+    for(let it=0;it<4;it++){
+      for(let i=0;i<n;i++){
+        if(canon[i]!==i)continue;const s=off[i],e=off[i+1],o=i*nb;
+        if(e==s){for(let b=0;b<nb;b++)Wb[o+b]=W[o+b];continue}
+        acc.fill(0);for(let k=s;k<e;k++){const q=nbr[k]*nb;for(let b=0;b<nb;b++)acc[b]+=W[q+b]}
+        const inv=.5/(e-s);for(let b=0;b<nb;b++)Wb[o+b]=.5*W[o+b]+acc[b]*inv;
+      }
+      const tmp=W;W=Wb;Wb=tmp;
+    }
+  }
+  /* head zone + ground base, then keep the 4 strongest bones per vertex */
+  const si=new Uint16Array(n*4),sw=new Float32Array(n*4),row=new Float32Array(nb),tv=[0,0,0,0],tb2=[0,0,0,0],band=.04;
+  for(let i=0;i<n;i++){
+    p.fromBufferAttribute(ps,i);const o=canon[i]*nb;
+    const wz=zone.on&&hIdx>=0?sstep(zone.neckY-band,zone.neckY+band,p.y)*(1-sstep(zone.hw,zone.hw+.08,Math.abs(p.x-J.head.x))):0;
+    const wf=floor.on?1-sstep(floor.y,floor.y+.03,p.y):0,k=(1-wz)*(1-wf);
+    for(let b=0;b<nb;b++)row[b]=W[o+b]*k;
+    if(hIdx>=0)row[hIdx]+=wz*(1-wf);row[0]+=wf;
+    if(PINSK.length){let pf=0,sm=0;const fv=PINSK.map(q=>{const f=1-sstep(q.r*.35,q.r,p.distanceTo(q.p));if(f>pf)pf=f;sm+=f;return f});
+      if(pf>0){for(let b=0;b<nb;b++)row[b]*=(1-pf);PINSK.forEach((q,j)=>{row[q.b]+=pf*fv[j]/sm})}}
+    tv.fill(-1);tb2.fill(0);
+    for(let b=0;b<nb;b++){const v=row[b];if(v>tv[3]){let j=3;tv[3]=v;tb2[3]=b;while(j>0&&tv[j]>tv[j-1]){const x=tv[j];tv[j]=tv[j-1];tv[j-1]=x;const y=tb2[j];tb2[j]=tb2[j-1];tb2[j-1]=y;j--}}}
+    let sum=0;for(let j=0;j<4;j++){if(tv[j]<0)tv[j]=0;sum+=tv[j]}
+    if(sum<=0){si[i*4]=1;sw[i*4]=1;continue}
+    for(let j=0;j<4;j++){si[i*4+j]=tb2[j];sw[i*4+j]=tv[j]/sum}
+  }
+  return {si,sw};
+}
+
+/* ---------- build rig ---------- */
+function buildRig(){
+  setOpacity(1);
+  if(rigRoot)scene.remove(rigRoot);if(helper)scene.remove(helper);
+  fixPelvis();updateVirtual();
+  J={};for(const k in pos)J[k]=pos[k].clone();
+  J.shMid=vpos.shMid.clone();J.chest=vpos.chest.clone();J.root=J.pelvis.clone();
+  customs.forEach(c=>{if(c.pin&&c.keys[0]&&pos[c.keys[0]])J[pinId(c)]=pos[c.keys[0]].clone()});
+  const armS=['L','R'].filter(s=>!cut['arm'+s]),legS=['L','R'].filter(s=>!cut['leg'+s]);
+  const names=['root','pelvis','chest','head'],par={pelvis:'root',chest:'pelvis',head:'chest'};
+  armS.forEach(s=>{['sh','el','wr'].forEach(j=>names.push(j+s));par['sh'+s]='chest';par['el'+s]='sh'+s;par['wr'+s]='el'+s});
+  legS.forEach(s=>{['hip','kn','an'].forEach(j=>names.push(j+s));par['hip'+s]='pelvis';par['kn'+s]='hip'+s;par['an'+s]='kn'+s});
+  const cpar={};
+  const todo=customs.filter(c=>c.keys.length);let gd=0;
+  while(todo.length&&gd++<500){
+    const i=todo.findIndex(c=>{const o=chainOf(c.parent);return !(o&&o!==c&&todo.includes(o))});
+    const c=todo.splice(i<0?0:i,1)[0];
+    const cp=names.includes(c.parent)?c.parent:'chest';cpar[c.id]=cp;c.keys.forEach((k,i)=>{const nk=bn(k);names.push(nk);par[nk]=i?bn(c.keys[i-1]):cp})}
+  rigPar=par;bones={};names.forEach(n=>{const b=new THREE.Bone();b.name=n;bones[n]=b});
+  names.forEach(n=>{const p=par[n];if(p){bones[p].add(bones[n]);bones[n].position.copy(J[n]).sub(J[p])}else bones[n].position.copy(J[n])});
+  PINB=names.filter(n=>customs.some(c=>c.pin&&c.keys[0]&&pinId(c)==n));BP={};PINB.forEach(n=>BP[n]=bones[n].position.clone());
+  PINSK=customs.filter(c=>c.pin&&c.keys[0]&&names.includes(pinId(c))).map(c=>({b:names.indexOf(pinId(c)),p:J[pinId(c)],r:c.r||.08}));
+  const ix=n=>names.indexOf(n),segs=[],S=(b,a,c)=>segs.push([ix(b),a,c]);
+  const hTop=J.head.clone().add(new V(0,.32,0));
+  S('pelvis',J.pelvis,J.chest);S('chest',J.chest,J.shMid);S('chest',J.shMid,J.head);S('head',J.head,hTop);
+  armS.forEach(s=>{const sh=J['sh'+s],el=J['el'+s],wr=J['wr'+s];
+    S('chest',J.shMid,sh);S('sh'+s,sh,el);S('el'+s,el,wr);S('wr'+s,wr,wr.clone().add(wr.clone().sub(el).multiplyScalar(.35)))});
+  legS.forEach(s=>{const hp=J['hip'+s],kn=J['kn'+s],an=J['an'+s];
+    S('pelvis',J.pelvis,hp);S('hip'+s,hp,kn);S('kn'+s,kn,an);S('an'+s,an,an.clone().add(new V(0,-.04,.16)))});
+  customs.forEach(c=>{const ks=c.keys;if(!ks.length||c.pin)return;const cp=cpar[c.id];S(cp,J[cp],J[ks[0]]);
+    ks.forEach((k,i)=>{const a=J[k],pr=i?J[ks[i-1]]:J[cp];S(k,a,i<ks.length-1?J[ks[i+1]]:a.clone().add(a.clone().sub(pr)))})});
+  rigRoot=new THREE.Group();rigRoot.add(bones.root);
+  const list=[];wrapper.traverse(o=>{if(o.isMesh)list.push(o)});
+  const mk3=a=>{if(!a)return null;const r=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){r[i*3]=a.getX(i);r[i*3+1]=a.getY(i);r[i*3+2]=a.getZ(i)}return r};
+  const meshes=list.map(o=>{
+    const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
+    const {si,sw}=skinWeights(g,names,segs),ps=g.attributes.position;
+    const rp=mk3(ps),rn=mk3(g.attributes.normal);
+    g.setAttribute('position',new THREE.BufferAttribute(rp.slice(),3).setUsage(THREE.DynamicDrawUsage));
+    if(rn)g.setAttribute('normal',new THREE.BufferAttribute(rn.slice(),3).setUsage(THREE.DynamicDrawUsage));
+    const m=new THREE.Mesh(g,o.material);m.frustumCulled=false;m.userData.sk={si,sw,rp,rn};m.userData.mat0=o.material;rigRoot.add(m);return m;
+  });
+  scene.add(rigRoot);rigRoot.updateMatrixWorld(true);
+  skMeshes=meshes;boneList=names.map(n=>bones[n]);invBind=boneList.map(b=>b.matrixWorld.clone().invert());
+  helper=new THREE.SkeletonHelper(rigRoot);helper.material.depthTest=false;helper.visible=false;scene.add(helper);
+  /* values the animations need, safe when parts are cut */
+  const a0=armS[0],l0=legS[0];
+  sg=J.shL&&J.shR&&!cut.armL&&!cut.armR?(J.shL.x<J.shR.x?1:-1):(!cut.armL?(J.shL.x<0?1:-1):(!cut.armR?(J.shR.x>0?1:-1):1));
+  if(a0){const dx=Math.abs(J['el'+a0].x-J['sh'+a0].x),dy=J['sh'+a0].y-J['el'+a0].y;base=Math.max(0,1.35-Math.atan2(dy,dx))}else base=0;
+  drop=l0?Math.max(0,(J['hip'+l0].y-J['an'+l0].y)-J['kn'+l0].distanceTo(J['an'+l0])):0;
+  $('#skel').checked=false;$('#wts').checked=false;dirty=true;go(3);
+  msg('Rig built'+(zone.on?' · head moves as one piece':'')+(floor.on?' · ground base kept still':'')+(PINB.length?' · '+PINB.length+' named face rig'+(PINB.length>1?'s':''):'')+(pinFixed?' · auto-fixed '+pinFixed:'')+'. Pick an animation.');
+}
+$('#next').onclick=()=>{if(drawMode)finishDraw();msg('Building rig… (big models can take a few seconds)');setTimeout(()=>{try{buildRig()}catch(err){console.error(err);msg('Build failed: '+err.message)}},40)};
+$('#back').onclick=()=>go(2);
+function setWeights(on){
+  const col=new THREE.Color(),pal=boneList.map((b,i)=>new THREE.Color().setHSL((i*.61803)%1,.75,.5));
+  skMeshes.forEach(m=>{
+    if(on){
+      if(!m.userData.matW)m.userData.matW=new THREE.MeshLambertMaterial({vertexColors:true});
+      const {si,sw}=m.userData.sk,n=sw.length/4,cl=new Float32Array(n*3);
+      for(let i=0;i<n;i++){let r=0,g=0,b=0;for(let j=0;j<4;j++){const w=sw[i*4+j];if(!w)continue;const c=pal[si[i*4+j]];r+=c.r*w;g+=c.g*w;b+=c.b*w}cl[i*3]=r;cl[i*3+1]=g;cl[i*3+2]=b}
+      m.geometry.setAttribute('color',new THREE.BufferAttribute(cl,3));m.material=m.userData.matW;
+    }else{m.geometry.deleteAttribute('color');m.material=m.userData.mat0}
+  });
+}
+$('#wts').onchange=e=>setWeights(e.target.checked);
+
+/* ---------- procedural animations ---------- */
+const R=(n,x=0,y=0,z=0)=>{const b=bones[n];if(b)b.rotation.set(x,y,z,'XYZ')};
+const cyc=(t,per)=>{const x=.5-.5*Math.cos(t/per*6.283),s=Math.min(1,Math.max(0,(x-.15)/.7));return s*s*(3-2*s)};
+const gait=(t,f,a,lean,elb)=>{
+  const p=t*f*6.283,sL=Math.sin(p),sR=-sL,kL=Math.max(0,Math.cos(p)),kR=Math.max(0,-Math.cos(p)),aL=sg*base,aR=-aL;
+  R('hipL',-.5*a*sL);R('hipR',-.5*a*sR);R('knL',.9*a*kL+.05);R('knR',.9*a*kR+.05);
+  R('shL',.5*a*sL,0,aL);R('shR',.5*a*sR,0,aR);R('elL',-elb);R('elR',-elb);
+  R('chest',lean,.12*a*sL);R('pelvis',0,-.1*a*sL);R('head',-lean*.6);
+  bones.pelvis.position.y=-.02*a*Math.abs(Math.cos(p));
+};
+const ANIMS={
+  idle:['Idle',t=>{const b=Math.sin(t*1.8);R('shL',0,0,sg*base);R('shR',0,0,-sg*base);R('elL',-.15);R('elR',-.15);R('chest',.02*b);R('head',-.02*b)}],
+  walk:['Walk',t=>gait(t,1,1,.05,.4)],
+  run:['Run',t=>gait(t,1.7,1.9,.28,1.4)],
+  sit:['Sit down',t=>{const u=cyc(t,6);R('hipL',-1.5*u);R('hipR',-1.5*u);R('knL',1.5*u);R('knR',1.5*u);
+    R('shL',-.35*u,0,sg*base);R('shR',-.35*u,0,-sg*base);R('elL',-.8*u);R('elR',-.8*u);R('chest',.05*u);bones.pelvis.position.y=-drop*u}],
+  situp:['Sit‑up',t=>{const u=cyc(t,4),P=J.pelvis;
+    bones.pelvis.rotation.set(-Math.PI/2,0,0);
+    bones.pelvis.position.set(0,P.z-P.y-boxMinZ+.02+(floor.on?floor.y:0),-P.y-P.z);
+    R('hipL',-1);R('hipR',-1);R('knL',2);R('knR',2);R('chest',1.35*u);R('head',.15*u);
+    R('shL',-1.3*u,0,sg*base);R('shR',-1.3*u,0,-sg*base);R('elL',-.3);R('elR',-.3)}],
+  wave:['Wave',t=>{R('shL',0,0,sg*base);R('shR',0,0,1.25);R('elR',0,0,-.4+.6*Math.sin(t*8));R('elL',-.15);R('head',0,.12*Math.sin(t*2))}],
+  tpose:['Bind pose',t=>{}]
+};
+const box=$('#anims');
+Object.keys(ANIMS).forEach(k=>{const b=document.createElement('button');b.textContent=ANIMS[k][0];b.dataset.a=k;if(k==cur)b.className='on';
+  b.onclick=()=>{cur=k;T=0;dirty=true;box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b))};box.appendChild(b)});
+$('#spd').oninput=e=>speed=+e.target.value;
+$('#pp').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play'};
+$('#skel').onchange=e=>{if(helper)helper.visible=e.target.checked};
+function pose(){
+  for(const n in bones)bones[n].quaternion.identity();
+  bones.pelvis.position.set(0,0,0);PINB.forEach(n=>{if(bones[n]&&BP[n])bones[n].position.copy(BP[n])});ANIMS[cur][1](T);
+  if($('#sway').checked)customs.forEach(c=>c.pin||c.role||c.keys.forEach((k,i)=>{const b=bones[k];if(!b)return;b.rotation.y+=.25*Math.sin(T*3-i*.7);b.rotation.x+=.1*Math.sin(T*2.3-i*.7)}));
+}
+
+/* ---------- download (.glb with baked animation) ---------- */
+const DUR={idle:3.5,walk:1,run:.6,sit:6,situp:4,wave:3.14,tpose:1};
+function makeClip(k){
+  const oc=cur,oT=T;cur=k;
+  const fps=30,n=Math.round(DUR[k]*fps)+1,times=[],nm=boneList.map(b=>b.name).filter(x=>x!='root'),Q={},P=new Float32Array(n*3),PP={};
+  nm.forEach(x=>Q[x]=new Float32Array(n*4));PINB.forEach(x=>PP[x]=new Float32Array(n*3));
+  for(let f=0;f<n;f++){T=f/fps;times.push(T);pose();bones.pelvis.position.toArray(P,f*3);nm.forEach(x=>bones[x].quaternion.toArray(Q[x],f*4));PINB.forEach(x=>bones[x].position.toArray(PP[x],f*3))}
+  cur=oc;T=oT;dirty=true;
+  const tr=[new THREE.VectorKeyframeTrack('pelvis.position',times,P)];
+  PINB.forEach(x=>tr.push(new THREE.VectorKeyframeTrack(x+'.position',times,PP[x])));
+  nm.forEach(x=>tr.push(new THREE.QuaternionKeyframeTrack(x+'.quaternion',times,Q[x])));
+  return new THREE.AnimationClip(k,DUR[k],tr);
+}
+function exportGLB(keys,fname){
+  try{
+    msg('Exporting…');
+    const clips=keys.map(makeClip),root=new THREE.Group(),eb={};
+    boneList.forEach(b=>{const nb=new THREE.Bone();nb.name=b.name;eb[b.name]=nb});
+    boneList.forEach(b=>{const p=rigPar[b.name],nb=eb[b.name];nb.position.copy(J[b.name]);if(p){eb[p].add(nb);nb.position.sub(J[p])}});
+    root.add(eb.root);root.updateMatrixWorld(true);
+    const sk=new THREE.Skeleton(boneList.map(b=>eb[b.name]));
+    skMeshes.forEach((m,i)=>{const {si,sw,rp,rn}=m.userData.sk,g=m.geometry.clone();g.deleteAttribute('color');
+      g.setAttribute('position',new THREE.BufferAttribute(rp.slice(),3));if(rn)g.setAttribute('normal',new THREE.BufferAttribute(rn.slice(),3));
+      g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+      const s=new THREE.SkinnedMesh(g,m.userData.mat0);s.name='Body'+i;root.add(s);s.updateMatrixWorld(true);s.bind(sk,s.matrixWorld)});
+    new THREE.GLTFExporter().parse(root,res=>{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([res],{type:'application/octet-stream'}));a.download=fname;document.body.appendChild(a);a.click();a.remove();
+      msg('Saved '+fname+' – check your Downloads folder.');dirty=true;
+    },{binary:true,animations:clips,onlyVisible:false});
+  }catch(err){msg('Export failed: '+err.message)}
+}
+$('#dl1').onclick=()=>exportGLB([cur],'rig-'+cur+'.glb');
+$('#dlall').onclick=()=>exportGLB(Object.keys(ANIMS).filter(k=>k!='tpose'),'rig-all-animations.glb');
+$('#dl0').onclick=()=>exportGLB([],'rig.glb');
+
+/* ---------- CPU skinning (works on every GPU/browser) ---------- */
+const _i=new THREE.Matrix4();
+function skin(){
+  rigRoot.updateMatrixWorld(true);_i.copy(rigRoot.matrixWorld).invert();
+  const M=boneList.map((b,i)=>new THREE.Matrix4().multiplyMatrices(_i,b.matrixWorld).multiply(invBind[i]).elements);
+  skMeshes.forEach(m=>{
+    const {si,sw,rp,rn}=m.userData.sk,pa=m.geometry.attributes.position,na=m.geometry.attributes.normal,P=pa.array,N=na&&na.array,n=P.length/3;
+    for(let i=0;i<n;i++){
+      const x=rp[i*3],y=rp[i*3+1],z=rp[i*3+2],hx=rn?rn[i*3]:0,hy=rn?rn[i*3+1]:0,hz=rn?rn[i*3+2]:0;
+      let px=0,py=0,pz=0,nx=0,ny=0,nz=0;
+      for(let j=0;j<4;j++){const w=sw[i*4+j];if(!w)continue;const e=M[si[i*4+j]];
+        px+=w*(e[0]*x+e[4]*y+e[8]*z+e[12]);py+=w*(e[1]*x+e[5]*y+e[9]*z+e[13]);pz+=w*(e[2]*x+e[6]*y+e[10]*z+e[14]);
+        if(rn){nx+=w*(e[0]*hx+e[4]*hy+e[8]*hz);ny+=w*(e[1]*hx+e[5]*hy+e[9]*hz);nz+=w*(e[2]*hx+e[6]*hy+e[10]*hz)}}
+      P[i*3]=px;P[i*3+1]=py;P[i*3+2]=pz;if(N){N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz}
+    }
+    pa.needsUpdate=true;if(na)na.needsUpdate=true;
+  });
+}
+
+/* ---------- main loop ---------- */
+const clock=new THREE.Clock();
+renderCuts();refresh();
+(function loop(){
+  requestAnimationFrame(loop);resize();const dt=clock.getDelta();
+  if(step==3&&rigRoot){if(playing)T+=dt*speed;if(playing||dirty){pose();skin();dirty=false}}
+  if(orbit.enabled)orbit.update();
+  cam.updateMatrixWorld();
+  if(step==2)placeMarkers();
+  renderer.render(scene,cam);
+})();
+go(1);
+</script>
+
+<script>
+/* ===== day / night ===== */
+(function(){
+  const root=document.documentElement,hemi=scene.children.find(o=>o.isHemisphereLight);let t=null;
+  try{t=localStorage.getItem('rm_theme')}catch(e){}
+  if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  const apply=()=>{root.dataset.theme=t;$('#dn').textContent=t=='dark'?'☀️':'🌙';$('#dn').title=t=='dark'?'Switch to day':'Switch to night';if(hemi)hemi.intensity=t=='dark'?.9:1.2;dirty=true;try{localStorage.setItem('rm_theme',t)}catch(e){}};
+  $('#dn').onclick=()=>{t=t=='dark'?'light':'dark';apply()};apply();
+})();
+
+/* ===== my animations (keyframes) ===== */
+let U={},uid=0,ua=null,ubone='shL';
+const smooth=x=>x*x*(3-2*x),uk=id=>'u_'+id;
+try{const d=JSON.parse(localStorage.getItem('rm_anims')||'null');if(d){U=d.U||{};uid=d.uid||0}}catch(e){}
+const usave=()=>{try{localStorage.setItem('rm_anims',JSON.stringify({U,uid}))}catch(e){}};
+function uval(a,b,t){const k=a.tr[b];if(!k||!k.length)return[0,0,0];if(t<=k[0].t)return k[0].v.slice();const L=k[k.length-1];if(t>=L.t)return L.v.slice();
+  for(let i=0;i<k.length-1;i++)if(t>=k[i].t&&t<=k[i+1].t){const u=smooth((t-k[i].t)/(k[i+1].t-k[i].t||1));return k[i].v.map((x,j)=>x+(k[i+1].v[j]-x)*u)}return[0,0,0]}
+function usample(a,t){t=((t%a.dur)+a.dur)%a.dur;for(const b in a.tr){const v=uval(a,b,t);if(b=='pelvis.y'){if(bones.pelvis)bones.pelvis.position.y+=v[0]}else if(b.endsWith('.p')){const n=b.slice(0,-2);if(bones[n]&&BP[n])bones[n].position.set(BP[n].x+v[0],BP[n].y+v[1],BP[n].z+v[2])}else R(b,v[0],v[1],v[2])}}
+function uregister(id){const a=U[id],k=uk(id);ANIMS[k]=[a.name,t=>usample(U[id],t)];DUR[k]=a.dur;
+  let b=box.querySelector('[data-a="'+k+'"]');if(!b){b=document.createElement('button');b.dataset.a=k;b.onclick=()=>{cur=k;T=0;dirty=true;box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));uselect(id)};box.appendChild(b)}b.textContent='🎬 '+a.name}
+function uselect(id){ua=id;const a=U[id];$('#edbody').hidden=!a;if(!a)return;$('#aname').value=a.name;$('#adur').value=a.dur;$('#durv').textContent=a.dur;$('#scrub').max=a.dur;usync()}
+function boneNames(){const n=boneList.length?boneList.map(b=>b.name).filter(x=>x!='root'):['pelvis','chest','head','shL','shR','elL','elR','wrL','wrR','hipL','hipR','knL','knR','anL','anR'];return n.filter(x=>!/^x\d/.test(x)).concat(boneList.length?boneList.map(b=>b.name).filter(x=>/^x\d/.test(x)):[])}
+function ubsel(){const h=$('#bsel');h.innerHTML='';const all=boneNames(),pins=all.filter(n=>PINB.includes(n)),rest=all.filter(n=>!PINB.includes(n));
+  const its=[];if(pins.length)its.push({g:'📍 Your face rigs'},...pins.map(n=>({v:n,t:boneLabel(n)})));its.push({g:'Body'},...rest.map(n=>({v:n,t:boneLabel(n)})));
+  if(!its.some(i=>i.v===ubone))ubone=(its.find(i=>i.v)||{v:'shL'}).v;h.appendChild(makeDD(its,ubone,v=>{ubone=v;ubsel();usync()}))}
+function usync(){const a=U[ua];if(!a)return;ubsel();const t=Math.min(T%a.dur,a.dur);$('#scrub').value=t;$('#tv').textContent=t.toFixed(2);
+  const v=uval(a,ubone,t),p=uval(a,'pelvis.y',t);['x','y','z'].forEach((c,i)=>{$('#s'+c).value=v[i];$('#v'+c).textContent=v[i].toFixed(2)});
+  $('#rowp').style.display=ubone=='pelvis'?'':'none';
+  {const isP=PINB.includes(ubone);document.querySelectorAll('.pinrow').forEach(r=>r.style.display=isP?'':'none');if(isP){const q=uval(a,ubone+'.p',t);['x','y','z'].forEach((c,i)=>{$('#q'+c).value=q[i];$('#wq'+c).textContent=q[i].toFixed(3)})}}$('#sp').value=p[0];$('#vp2').textContent=p[0].toFixed(2);
+  const k=(a.tr[ubone]||[]).concat(a.tr[ubone+'.p']||[]);$('#tl').innerHTML=k.map(q=>'<i style="left:'+q.t/a.dur*100+'%"></i>').join('')}
+function setKey(bone,i,val){const a=U[ua];if(!a)return;const t=+(T%a.dur).toFixed(2),k=a.tr[bone]=a.tr[bone]||[];let q=k.find(x=>Math.abs(x.t-t)<.03);
+  if(!q){q={t,v:uval(a,bone,t)};k.push(q);k.sort((x,y)=>x.t-y.t)}q.v[i]=val;usave();dirty=true}
+function scrubTo(t){playing=false;$('#pp').textContent='Play';T=t;dirty=true;usync()}
+$('#anew').onclick=()=>{const id=++uid,a=U[id]={name:'Animation '+id,dur:2,tr:{}};
+  if(bones.shL)a.tr.shL=[{t:0,v:[0,0,sg*base]}];if(bones.shR)a.tr.shR=[{t:0,v:[0,0,-sg*base]}];
+  uregister(id);usave();cur=uk(id);box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.a==cur));scrubTo(0);uselect(id)};
+$('#adel').onclick=()=>{if(!ua)return;const k=uk(ua),b=box.querySelector('[data-a="'+k+'"]');if(b)b.remove();delete ANIMS[k];delete DUR[k];delete U[ua];ua=null;usave();cur='idle';T=0;dirty=true;$('#edbody').hidden=true;box.querySelector('[data-a="idle"]').classList.add('on')};
+$('#aname').oninput=e=>{const a=U[ua];if(!a)return;a.name=e.target.value||'Untitled';uregister(ua);usave()};
+$('#adur').oninput=e=>{const a=U[ua];if(!a)return;a.dur=+e.target.value;DUR[uk(ua)]=a.dur;$('#durv').textContent=a.dur;$('#scrub').max=a.dur;usave();usync()};
+$('#scrub').oninput=e=>scrubTo(+e.target.value);
+['x','y','z'].forEach((c,i)=>$('#q'+c).oninput=e=>{playing=false;$('#pp').textContent='Play';setKey(ubone+'.p',i,+e.target.value);usync()});
+['x','y','z'].forEach((c,i)=>$('#s'+c).oninput=e=>{playing=false;$('#pp').textContent='Play';setKey(ubone,i,+e.target.value);usync()});
+$('#sp').oninput=e=>{playing=false;$('#pp').textContent='Play';setKey('pelvis.y',0,+e.target.value);usync()};
+$('#kprev').onclick=()=>{const a=U[ua];if(!a)return;const t=T%a.dur,k=(a.tr[ubone]||[]).filter(q=>q.t<t-.02);if(k.length)scrubTo(k[k.length-1].t)};
+$('#knext').onclick=()=>{const a=U[ua];if(!a)return;const t=T%a.dur,k=(a.tr[ubone]||[]).filter(q=>q.t>t+.02);if(k.length)scrubTo(k[0].t)};
+$('#kdel').onclick=()=>{const a=U[ua];if(!a)return;const t=T%a.dur;let any=false;[ubone,ubone+'.p'].forEach(b=>{const k=a.tr[b];if(!k)return;const i=k.findIndex(q=>Math.abs(q.t-t)<.03);if(i>=0){k.splice(i,1);if(!k.length)delete a.tr[b];any=true}});if(any){usave();dirty=true;usync()}};
+$('#kclr').onclick=()=>{const a=U[ua];if(!a)return;delete a.tr[ubone];delete a.tr[ubone+'.p'];if(ubone=='pelvis')delete a.tr['pelvis.y'];usave();dirty=true;usync()};
+$('#kmir').onclick=()=>{const a=U[ua];if(!a)return;const t1=a.tr[ubone],t2=a.tr[ubone+'.p'];if(!t1&&!t2)return;
+  const pc=pinById(ubone),mc=pc&&customs.find(x=>x.id==pc.mate),o=pc?(mc?pinId(mc):null):(/[LR]$/.test(ubone)?ubone.slice(0,-1)+(ubone.endsWith('L')?'R':'L'):null);
+  if(!o||!bones[o]){msg('There is no other side for this bone.');return}
+  if(t1)a.tr[o]=t1.map(q=>({t:q.t,v:[q.v[0],-q.v[1],-q.v[2]]}));
+  if(t2)a.tr[o+'.p']=t2.map(q=>({t:q.t,v:[-q.v[0],q.v[1],q.v[2]]}));
+  usave();dirty=true;msg('Copied to '+boneLabel(o)+', mirrored.')};
+$('#kloop').onclick=()=>{const a=U[ua];if(!a)return;for(const b in a.tr){const k=a.tr[b],f=k[0].v.slice();const L=k.find(q=>Math.abs(q.t-a.dur)<.03);if(L)L.v=f;else k.push({t:a.dur,v:f})}usave();dirty=true;usync();msg('Last frame now equals the first, so it loops smoothly.')};
+Object.keys(U).forEach(uregister);
+
+/* ===== AI assistants ===== */
+function aiContext(){const names=boneNames().join(', ');return `The user may attach photos or screenshots: look at them and help. You are the built-in assistant of "Rig Maker", a browser tool where people upload a .glb model, place a skeleton, then make animations. Be short, friendly and practical. The user is on step ${step} of 3 (1 Upload, 2 Mark skeleton, 3 Animate).
+Bones available: ${names}. Existing animations: ${Object.values(ANIMS).map(x=>x[0]).join(', ')}.
+Rotations are Euler XYZ radians, local to each bone, 0 = bind pose. Arms hang down when shoulder z = ${(sg*base).toFixed(2)} (left) and ${(-sg*base).toFixed(2)} (right). Hips x negative lifts a leg forward; knees x positive bends; elbows x negative bends. Pelvis can also use the track "pelvis.y" with v=[height,0,0] (about -0.3..0.1).
+If the user asks you to MAKE an animation, answer with one short sentence and then exactly one block like:
+\`\`\`anim
+{"name":"Wave","dur":2,"tracks":{"shR":[{"t":0,"v":[0,0,-1.0]},{"t":1,"v":[0,0,-2.6]},{"t":2,"v":[0,0,-1.0]}]}}
+\`\`\`
+Always make the first and last key equal so it loops. Use only the bone names listed.`+aiRigText()}
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function addAnimFromAI(o){const id=++uid;const a=U[id]={name:String(o.name||'AI animation').slice(0,40),dur:Math.min(10,Math.max(.5,+o.dur||2)),tr:{}};const ok=new Set(boneNames().concat('pelvis.y',...customs.filter(c=>c.pin&&c.keys[0]).flatMap(c=>[pinId(c),pinId(c)+'.p'])));
+  for(const b in (o.tracks||{})){if(!ok.has(b)||!Array.isArray(o.tracks[b]))continue;const k=o.tracks[b].filter(q=>q&&Array.isArray(q.v)).map(q=>({t:Math.min(a.dur,Math.max(0,+q.t||0)),v:[+q.v[0]||0,+q.v[1]||0,+q.v[2]||0]})).sort((x,y)=>x.t-y.t);if(k.length)a.tr[b]=k}
+  uregister(id);usave();cur=uk(id);box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.a==cur));uselect(id);T=0;playing=true;$('#pp').textContent='Pause';dirty=true;
+  if(step!=3)msg('Saved. Press “Build rig →” then open step 3 to see it.');else msg('Added “'+a.name+'” to My animations.')}
+function mkAI(cfg){
+  const el=document.createElement('div');el.className='aip';el.id=cfg.id;
+  el.innerHTML='<div class="ah"><span>'+cfg.title+'</span><button title="Close">✕</button></div><div class="ak"><input type="password" placeholder="'+cfg.keyHint+'" autocomplete="off"><span class="ddh mo"></span></div><div class="ahp"><button class="hb">❓ Don’t know how to get it?</button><button class="gb">🔑 Have one? Go copy it ↗</button><span class="leg"><b style="color:#f5b301">★</b> = paid model</span><label class="ae"><input type="checkbox" checked> Let the assistant edit my face rigs (you can Undo)</label></div><div class="hbox"><ol>'+cfg.steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></div><div class="am"></div><div class="sug"></div><div class="ipv" hidden></div><div class="af"><button class="at" title="Attach a photo (or paste / drop one)">📎</button><button class="at sv" title="Send my current view with a coordinate ruler, so the assistant can place rigs">📸</button><textarea placeholder="Ask me anything… or attach a photo"></textarea><button class="pri">Send</button></div><input type="file" class="fi" accept="image/*" hidden>';
+  document.body.appendChild(el);
+  const kin=el.querySelector('.ak input'),list=el.querySelector('.am'),ta=el.querySelector('textarea'),hist=[];
+  let model=cfg.model;try{kin.value=localStorage.getItem('rm_key_'+cfg.id)||'';model=localStorage.getItem('rm_model_'+cfg.id)||cfg.model;if(/^gemini-2/.test(model))model=cfg.model}catch(e){}
+  kin.onchange=()=>{try{localStorage.setItem('rm_key_'+cfg.id,kin.value.trim())}catch(e){}};const renderM=()=>{const h=el.querySelector('.mo');h.innerHTML='';const its=cfg.models.map(m=>({v:m[0],t:m[1],star:!!m[2]}));if(!its.some(i=>i.v===model))its.unshift({v:model,t:model});its.push({v:'__c',t:'Other model name…'});
+    h.appendChild(makeDD(its,model,v=>{if(v=='__c'){const n=(prompt('Type the exact model name:')||'').trim();if(!n)return;v=n}model=v;try{localStorage.setItem('rm_model_'+cfg.id,model)}catch(e){}renderM()}))};renderM();
+  const hb=el.querySelector('.hb'),hx=el.querySelector('.hbox');hb.onclick=()=>{hx.classList.toggle('show');hb.classList.toggle('on',hx.classList.contains('show'))};
+  el.querySelector('.gb').onclick=()=>{window.open(cfg.keyUrl,'_blank','noopener');bub('a','Opened the key page in a new tab. Copy your key there, come back, and paste it in the box at the top.')};
+  const bub=(who,txt,im)=>{const d=document.createElement('div');d.className='m '+who;
+    if(who=='a'){let h='',last=0;txt.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c,i)=>{h+=esc(txt.slice(last,i));h+=(l=='rig'?'<i style="opacity:.6">(rig edits)</i>':l=='skel'?'<i style="opacity:.6">(skeleton edits)</i>':'<pre>'+esc(c.trim())+'</pre>');last=i+m.length});h+=esc(txt.slice(last));d.innerHTML=h;if(typeof rigBlock=='function')rigBlock(d,txt,el);if(typeof skelBlock=='function')skelBlock(d,txt,el);
+      const m=/```anim\s*([\s\S]*?)```/.exec(txt);if(m){try{const o=JSON.parse(m[1]);const b=document.createElement('button');b.className='pri';b.textContent='▶ Add to My animations';b.style.marginTop='6px';b.onclick=()=>addAnimFromAI(o);d.appendChild(b)}catch(e){}}}
+    else{d.textContent=txt;if(im){const g=document.createElement('img');g.src='data:'+im.mime+';base64,'+im.b64;g.style.cssText='display:block;max-width:100%;max-height:140px;border-radius:8px;margin-top:6px';d.appendChild(g)}}list.appendChild(d);list.scrollTop=list.scrollHeight;return d};
+  bub('a',cfg.hello);
+  let pend=null;const pv=el.querySelector('.ipv'),fi=el.querySelector('.fi');
+  const showPv=()=>{pv.hidden=!pend;pv.innerHTML=pend?'<img src="data:'+pend.mime+';base64,'+pend.b64+'"><button title="Remove photo">✕</button>':'';if(pend)pv.querySelector('button').onclick=()=>{pend=null;showPv()}};
+  function takeImg(f){if(!f||!/^image\//.test(f.type))return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);pend={mime:'image/jpeg',b64:cv.toDataURL('image/jpeg',.85).split(',')[1]};showPv()};im.onerror=()=>bub('a','⚠ I could not read that image.');im.src=rd.result};rd.readAsDataURL(f)}
+  el.querySelector('.at').onclick=()=>fi.click();el.querySelector('.sv').onclick=()=>{const s=typeof snapView=='function'&&snapView();if(s){pend=s;showPv()}};fi.onchange=()=>{takeImg(fi.files[0]);fi.value=''};
+  ta.addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();takeImg(it.getAsFile())}});
+  el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();takeImg(e.dataTransfer.files[0])});
+  ['Put rigs on the eyes and mouth','Fix my face rigs','Make a happy jump','How do I rig a tail?'].forEach((q,qi)=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>{if(qi<2&&step==2&&view!='3d'&&typeof snapView=='function'){const s=snapView();if(s){pend=s;showPv()}}ta.value=q;send()};el.querySelector('.sug').appendChild(b)});
+  async function send(){let q=ta.value.trim();if(!q&&!pend)return;if(!q)q='Look at this image and help me with my rig or animation.';const key=kin.value.trim();
+    if(!key){bub('a','Paste your '+cfg.keyName+' in the box above first. It stays in this browser only.');return}
+    ta.value='';const im=pend;pend=null;showPv();bub('u',q,im);hist.push({r:'user',t:q,img:im});const w=bub('a','…');
+    try{
+      const busy=/demand|overload|try again|unavailable|quota|rate|429|503|500/i,first=model||cfg.model;
+      const order=[first].concat(cfg.models.filter(m=>!m[2]&&m[0]!==first).map(m=>m[0]));
+      let txt=null,used=first,lastErr=null;
+      for(let i=0;i<order.length&&txt===null;i++)for(let tr=0;tr<2&&txt===null;tr++){
+        try{txt=await cfg.call(key,order[i],aiContext(),hist);used=order[i]}
+        catch(e){lastErr=e;if(!busy.test(e.message))throw e;w.textContent=tr==0?'Busy… trying again':'Switching to another model…';await new Promise(r=>setTimeout(r,tr==0?2000:400))}}
+      if(txt===null)throw lastErr;
+      hist.push({r:'assistant',t:txt});w.remove();bub('a',txt);if(used!==first)bub('a','ℹ '+first+' was busy, so '+used+' answered.')}
+    catch(e){w.remove();hist.pop();bub('a','⚠ '+e.message)}}
+  el.querySelector('.af .pri').onclick=send;ta.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  el.querySelector('.ah button').onclick=()=>toggleAI(cfg.id,false);return el}
+const AIS={};
+function toggleAI(id,on){Object.keys(AIS).forEach(k=>{const open=k==id?(on===undefined?!AIS[k].classList.contains('open'):on):false;AIS[k].classList.toggle('open',open);$('#b'+k.slice(2,5)).classList.toggle('on',open)})}
+async function jfetch(url,opt){const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||('Request failed ('+r.status+')'));return j}
+AIS.aigem=mkAI({id:'aigem',title:'✦ Gemini assistant',keyName:'Google AI Studio key',keyHint:'Gemini API key',model:'gemini-3.8-flash',keyUrl:'https://aistudio.google.com/apikey',models:[['gemini-3.8-flash','Gemini 3.8 Flash · fast'],['gemini-3.6-flash','Gemini 3.6 Flash'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite · light'],['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite · lightest'],['gemini-3.1-pro-preview','Gemini 3.1 Pro (preview)',1],['gemini-4-argon','Gemini 4 Argon · newest',1]],steps:['Click <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey ↗</a> and sign in with your Google account.','Press <b>Create API key</b> (pick any project).','Press the copy icon next to the key.','Come back here and paste it in the box above. Done. There is a free tier.'],hello:'Hi! I’m Gemini. Ask me about rigging, or tell me an animation to make and I’ll build it for you.',
+  call:async(key,model,sys,h)=>{const j=await jfetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:h.map(m=>({role:m.r=='user'?'user':'model',parts:(m.img?[{inlineData:{mimeType:m.img.mime,data:m.img.b64}}]:[]).concat([{text:m.t}])}))})});
+    const t=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');if(!t)throw new Error('Gemini sent an empty answer.');return t}});
+AIS.aicla=mkAI({id:'aicla',title:'✺ Claude assistant',keyName:'Anthropic API key',keyHint:'Claude API key (sk-ant-…)',model:'claude-sonnet-5-5',keyUrl:'https://console.anthropic.com/settings/keys',models:[['claude-haiku-5-5','Claude Haiku 5.5 · fastest',1],['claude-sonnet-5-5','Claude Sonnet 5.5 · balanced',1],['claude-opus-5-5','Claude Opus 5.5 · smart',1],['claude-fable-5-2','Claude Fable 5.2 · smartest',1]],steps:['Click <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys ↗</a> and sign in or sign up.','Add a little credit under Billing: the API is paid separately from the Claude chat app.','Press <b>Create Key</b>, give it a name.','Copy it right away (it is shown only once), then paste it in the box above.'],hello:'Hi! I’m Claude. Ask me about rigging, or describe an animation and I’ll make it for you.',
+  call:async(key,model,sys,h)=>{const j=await jfetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model,max_tokens:2000,system:sys,messages:h.map(m=>({role:m.r,content:m.img?[{type:'image',source:{type:'base64',media_type:m.img.mime,data:m.img.b64}},{type:'text',text:m.t}]:m.t}))})});
+    const t=(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('');if(!t)throw new Error('Claude sent an empty answer.');return t}});
+
+/* ===== free face & detail rigs: click the model, name it, pick a side ===== */
+const ray=new THREE.Raycaster();
+const SIDE_NAME={L:'Left',R:'Right',B:'Both',C:'Center'},SIDE_TAG={L:' (left)',R:' (right)',C:''};
+const PRESETS=[['😀','Mouth','C'],['😊','Smile','B'],['👁','Eye','B'],['🤨','Eyebrow','B'],['👃','Nose','C'],['👂','Ear','B']];
+const SIDE_OF={Mouth:'C',Smile:'B',Eye:'B',Eyebrow:'B',Nose:'C',Cheek:'B',Ear:'B',Jaw:'C'};
+let movingPin=null,popDirty=false;
+function boneLabel(n){const c=pinById(n);return c?'📍 '+c.name+(SIDE_TAG[c.side]||''):n}
+const pinGroup=c=>{const g=[c];customs.forEach(x=>{if(x.pin&&x!==c&&(x.id==c.mate||c.id==x.mate))g.push(x)});return g.sort((a,b)=>a.id-b.id)};
+const normSide=s=>{const t=String(s||'').toLowerCase();return /^l/.test(t)?'L':/^r/.test(t)?'R':/^b/.test(t)?'B':/^(c|m)/.test(t)?'C':''};
+const FOLLOW=()=>[['head','Head'],['chest','Chest'],['pelvis','Pelvis']].concat(['sh','el','wr','hip','kn','an'].flatMap(j=>[['L','Left '],['R','Right ']].map(([s,t])=>[j+s,t+JNAME[j]]))).filter(([v])=>!isCut(v));
+const followOpts=sel=>FOLLOW().map(([v,t])=>'<option value="'+v+'"'+(v==sel?' selected':'')+'>'+t+'</option>').join('');
+
+/* ----- surface helpers ----- */
+function surfZ(x,y){if(!wrapper)return null;ray.set(new V(x,y,10),new V(0,0,-1));const h=ray.intersectObject(wrapper,true);return h.length?h[0].point.z:null}
+function nearestVert(p){let b=null,bd=1e18;for(const v of verts){const d=v.distanceToSquared(p);if(d<bd){bd=d;b=v}}return{v:b,d:Math.sqrt(bd)}}
+function autoParent(p){
+  if(p.y>=zone.neckY-.03||p.distanceTo(pos.head)<Math.max(.3,zone.hw*1.5))return 'head';
+  let best='chest',bd=1e9;
+  FOLLOW().map(a=>a[0]).forEach(k=>{if(k=='head')return;const q=gp(k);if(!q)return;const d=q.distanceTo(p);if(d<bd){bd=d;best=k}});
+  return best}
+function snapPins(list){list.forEach(c=>{const p=pos[c.keys[0]],z=surfZ(p.x,p.y);if(z!==null&&Math.abs(z-p.z)<.3)p.z=z})}
+
+/* ----- names must be unique, because the name becomes the bone name ----- */
+function freeName(name,sides,skip){
+  const base=(String(name||'').trim()||'Rig').slice(0,30);let nm=base,n=1;
+  const taken=()=>{const mine=sides.map(s=>pinId({name:nm,side:s}));return customs.some(c=>c.pin&&c.keys[0]&&!(skip&&skip.includes(c))&&mine.includes(pinId(c)))};
+  while(taken()&&n<99){n++;nm=base+' '+n}
+  return nm}
+
+/* ----- create / move / re-side ----- */
+function placePin(name,side,p,parent,col,r){
+  const cx=pos.head.x,dx=Math.abs(p.x-cx),d=dx<.015?.05:dx,sides=side=='B'?['L','R']:[side];
+  name=freeName(name,sides);const color=col||PAL[(cid+1)%PAL.length];
+  const made=sides.map(sd=>{const c={id:++cid,parent:parent||autoParent(p),keys:[],mate:null,col:color,pin:true,name,side:sd,r:r||.08};customs.push(c);
+    addPointAt(c,new V(sd=='L'?cx-d:sd=='R'?cx+d:cx,p.y,p.z));return c});
+  if(made.length==2){made[0].mate=made[1].id;made[1].mate=made[0].id}
+  return made}
+function addPin(name,side,p,parent){
+  const made=placePin(name,side,p,parent);if(view!='side')snapPins(made);
+  refresh();commit();
+  msg('Added “'+made[0].name+'” '+(side=='B'?'on both sides':side=='L'?'on the left':side=='R'?'on the right':'in the center')+'. Drag it to fine‑tune, click it to rename. Ctrl+Z undoes.');
+  return made}
+function setPinPos(g,x,y,z,only){
+  const cx=pos.head.x,dx=Math.abs(x-cx),d=dx<.015?.05:dx;
+  const set=(c,px)=>{const p=pos[c.keys[0]];let zz=z;if(zz===null||zz===undefined){const s=surfZ(px,y);zz=s===null?p.z:s}p.set(px,y,zz)};
+  if(only){set(only,(only.side=='C'&&!only.ln)?cx:x);return}
+  g.forEach(c=>set(c,c.ln?x:c.side=='L'?cx-d:c.side=='R'?cx+d:cx))}
+function setPinSide(c,side,quiet){
+  const g=pinGroup(c),cur=g.length==2?'B':c.side;if(side==cur)return;
+  const p=pos[c.keys[0]].clone(),par=c.parent,name=c.name,col=c.col,r=c.r;
+  g.forEach(removeChain);
+  const made=placePin(name,side,p,par,col,r);if(view!='side')snapPins(made);
+  if(!quiet){refresh();commit();msg('“'+name+'” is now '+SIDE_NAME[side].toLowerCase()+'.')}}
+function renameTracks(olds,news){let ch=false;for(const id in U){const a=U[id];olds.forEach((o,i)=>{const n=news[i];if(o===n)return;[['',''],['.p','.p']].forEach(([s])=>{if(a.tr[o+s]){a.tr[n+s]=a.tr[o+s];delete a.tr[o+s];ch=true}})})}if(ch)usave()}
+function renameGroup(g,name,quiet){
+  name=(String(name||'').trim()||'Rig').slice(0,30);
+  const olds=g.map(pinId),nm=freeName(name,g.map(x=>x.side),g);
+  g.forEach(x=>x.name=nm);renameTracks(olds,g.map(pinId));
+  g.forEach(x=>{const e=els[x.keys[0]];if(e)e.innerHTML=pinLabelHTML(x)});
+  if(!quiet){commit();pinRefresh()}}
+function pinDropped(k){
+  const c=chainOf(k);if(!c||!c.pin)return;
+  const g=pinGroup(c);if(view=='front')snapPins(g);
+  const par=autoParent(pos[c.keys[0]]);if(!c.manualParent)g.forEach(x=>x.parent=par);
+  pinHealth()}
+
+/* ----- health check + auto-fix ----- */
+function pinHealth(){if(!wrapper||!verts.length)return;customs.forEach(c=>{if(!c.pin||!c.keys[0]||!pos[c.keys[0]])return;c.float=nearestVert(pos[c.keys[0]]).d>.12})}
+function fixPins(silent){
+  let n=0;
+  customs.filter(c=>c.pin).forEach(c=>{
+    if(!c.keys[0]||!pos[c.keys[0]]){removeChain(c);n++;return}
+    while(c.keys.length>1){rmKey(c.keys.pop());n++}
+    const p=pos[c.keys[0]];
+    if(!String(c.name||'').trim()){c.name='Rig';n++}
+    const okPar=FOLLOW().some(a=>a[0]==c.parent);
+    if(!okPar){c.parent=autoParent(p);n++}
+    if(!(c.r>=.02&&c.r<=.3)){c.r=Math.min(.3,Math.max(.02,+c.r||.08));n++}
+    if(wrapper&&verts.length){
+      const nv=nearestVert(p);
+      if(nv.d>.04){
+        const z=surfZ(p.x,p.y);
+        if(z!==null&&Math.abs(z-p.z)<.25){if(Math.abs(z-p.z)>.005){p.z=z;n++}}
+        else if(nv.v){p.copy(nv.v);n++}
+      }
+    }
+  });
+  const seen=new Set();
+  customs.filter(c=>c.pin).forEach(c=>{if(seen.has(pinId(c))){c.name=freeName(c.name,[c.side],[c]);n++}seen.add(pinId(c))});
+  pinHealth();
+  if(n)refresh();
+  return n}
+
+/* ----- the list in the side panel ----- */
+function pinRefresh(){
+  const box=$('#pins');if(!box)return;pinHealth();box.innerHTML='';
+  const list=customs.filter(c=>c.pin&&c.keys[0]&&!c.ln),seen=new Set();
+  if(!list.length){box.innerHTML='<p>No face rigs yet. Click the model, or press a quick button above.</p>';return}
+  list.forEach(c=>{
+    if(seen.has(c.id))return;const g=pinGroup(c);g.forEach(x=>seen.add(x.id));
+    const cur=g.length==2?'B':c.side,row=document.createElement('div');row.className='pcard';row.style.borderColor=c.col;
+    row.innerHTML='<div class="row"><b style="color:'+c.col+'">●</b><input type="text" class="pnm" value="'+pesc(c.name)+'" maxlength="30" title="Rename"></div>'
+      +'<div class="seg">'+['L','R','B','C'].map(s=>'<button data-s="'+s+'"'+(s==cur?' class="on"':'')+'>'+SIDE_NAME[s]+'</button>').join('')+'</div>'
+      +'<div class="row"><span>Size</span><input type="range" class="ps" min=".02" max=".3" step=".005" value="'+(c.r||.08)+'" style="flex:1" title="How much of the model this rig moves"></div>'
+      +(cur=='B'?'<div class="row"><button class="pl2" style="flex:1">〰 Draw 2 lines (top &amp; bottom)</button></div>':'')
+      +'<div class="row"><button class="pm">📍 Click to move</button><button class="pd">✕ Delete</button></div>'
+      +(g.some(x=>x.float)?'<div class="pwarn">⚠ Floating off the model. Press Auto‑fix.</div>':'');
+    const q=s=>row.querySelector(s),inp=q('.pnm');
+    inp.oninput=()=>renameGroup(g,inp.value,true);
+    inp.onchange=()=>renameGroup(g,inp.value);
+    inp.onkeydown=e=>{if(e.key=='Enter')inp.blur()};
+    row.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setPinSide(c,b.dataset.s));
+    q('.ps').oninput=e=>g.forEach(x=>x.r=+e.target.value);q('.ps').onchange=()=>commit();
+    if(q('.pl2'))q('.pl2').onclick=()=>drawLipLines(c);
+    q('.pm').onclick=()=>{movingPin=c;vp.classList.add('placing');msg('Click on the model where “'+c.name+'” should go. Esc cancels.')};
+    q('.pd').onclick=()=>{const nm=c.name;g.forEach(removeChain);customs.filter(x=>x.ln&&g.some(y=>y.id==x.lnL)).forEach(removeChain);refresh();commit();msg('Deleted “'+nm+'”. Ctrl+Z brings it back.')};
+    box.appendChild(row)});
+  const lgs=lipGroups();
+  for(const id in lgs){const pts=lgs[id],Lc=customs.find(x=>x.id==id);if(!Lc)continue;
+    const row=document.createElement('div');row.className='pcard';row.style.borderColor=pts[0].col;
+    row.innerHTML='<div class="row"><b style="color:'+pts[0].col+'">〰</b><span style="flex:1">Lines of “'+pesc(Lc.name)+'” (top &amp; bottom lip)</span></div>'
+      +'<div class="row"><span>Size</span><input type="range" class="ps" min=".02" max=".3" step=".005" value="'+(pts[0].r||.05)+'" style="flex:1"></div>'
+      +'<div class="row"><button class="pr">↻ Redraw from corners</button><button class="pd">✕ Delete lines</button></div>';
+    row.querySelector('.ps').oninput=e=>pts.forEach(x=>x.r=+e.target.value);row.querySelector('.ps').onchange=()=>commit();
+    row.querySelector('.pr').onclick=()=>drawLipLines(Lc);
+    row.querySelector('.pd').onclick=()=>{pts.forEach(removeChain);refresh();pinRefresh();commit();msg('Lines deleted. Ctrl+Z brings them back.')};
+    box.appendChild(row)}}
+
+/* ----- click on the model → small window: name + side ----- */
+function placePop(cx0,cy0){
+  const r=vp.getBoundingClientRect(),W=pop.offsetWidth,H=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(vp.clientWidth-W-8,cx0-r.left+16))+'px';
+  pop.style.top=Math.max(56,Math.min(vp.clientHeight-H-8,cy0-r.top-H/2))+'px'}
+function clickModel(clientX,clientY){
+  if(step!=2||view=='3d'||drawMode||!wrapper)return;
+  const r=ov.getBoundingClientRect(),nx=((clientX-r.left)/r.width)*2-1,ny=-((clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(new THREE.Vector2(nx,ny),cam);
+  const h=ray.intersectObject(wrapper,true)[0];
+  if(!h){if(movingPin)msg('Click on the model itself.');else closePop();return}
+  const p=h.point.clone();
+  if(movingPin){
+    const c=movingPin,g=pinGroup(c);movingPin=null;vp.classList.remove('placing');
+    setPinPos(g,p.x,p.y,p.z,null);const par=autoParent(p);g.forEach(x=>x.parent=par);
+    refresh();commit();msg('Moved “'+c.name+'”.');return}
+  openAddPop(p,autoParent(p),clientX,clientY)}
+function openAddPop(p,parent,cx0,cy0){
+  const cx=pos.head.x;let side=p.x<cx-.02?'L':p.x>cx+.02?'R':'C';
+  pop.innerHTML='<div class="ph"><b>📍 New rig here</b><button class="px" title="Close">✕</button></div>'
+    +'<input type="text" id="pnn" placeholder="Name it (e.g. Smile)" maxlength="30" autocomplete="off">'
+    +'<div class="chips" id="pnc"></div>'
+    +'<div class="pl">Which side?</div><div class="seg" id="pns">'+['L','R','B','C'].map(s=>'<button data-s="'+s+'">'+SIDE_NAME[s]+'</button>').join('')+'</div>'
+    +'<div class="pl">Follows</div><select id="pnf">'+followOpts(parent)+'</select>'
+    +'<div class="pa"><button class="pri" id="pnok">＋ Add rig</button></div>';
+  pop.hidden=false;
+  const inp=pop.querySelector('#pnn'),seg=pop.querySelector('#pns');
+  const paint=()=>seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==side));paint();
+  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{side=b.dataset.s;paint()});
+  ['Mouth','Smile','Eye','Eyebrow','Nose','Cheek','Ear'].forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;
+    b.onclick=()=>{inp.value=n;if(SIDE_OF[n]){side=SIDE_OF[n];paint()}inp.focus()};pop.querySelector('#pnc').appendChild(b)});
+  const ok=()=>{const nm=inp.value.trim()||'Rig',par=pop.querySelector('#pnf').value;closePop();const made=addPin(nm,side,p,par);made.forEach(c=>c.manualParent=par!=autoParent(p))};
+  pop.querySelector('#pnok').onclick=ok;inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();ok()}};
+  pop.querySelector('.px').onclick=closePop;
+  placePop(cx0,cy0);setTimeout(()=>inp.focus(),0)}
+function openPinPop(c,el){
+  if(drawMode||view=='3d')return;
+  const g=pinGroup(c),cur=g.length==2?'B':c.side;
+  pop.innerHTML='<div class="ph"><b>📍 '+pesc(c.name)+'</b><button class="px" title="Close">✕</button></div>'
+    +'<input type="text" id="ppn" value="'+pesc(c.name)+'" maxlength="30" title="Rename">'
+    +'<div class="pl">Side</div><div class="seg" id="pps">'+['L','R','B','C'].map(s=>'<button data-s="'+s+'"'+(s==cur?' class="on"':'')+'>'+SIDE_NAME[s]+'</button>').join('')+'</div>'
+    +'<div class="pl">Size (how much of the model it moves)</div><input type="range" id="ppr" min=".02" max=".3" step=".005" value="'+(c.r||.08)+'">'
+    +'<div class="pl">Follows</div><select id="ppf">'+followOpts(c.parent)+'</select>'
+    +'<div class="pa">'+(cur=='B'?'<button data-a="ln">〰 Draw 2 lines (top &amp; bottom lip)</button>':'')+'<button data-a="mv">📍 Click the model to move it</button><button data-a="del">🗑 Delete</button></div>';
+  pop.hidden=false;
+  const inp=pop.querySelector('#ppn');
+  inp.oninput=()=>{renameGroup(g,inp.value,true);popDirty=true};
+  inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();closePop()}};
+  pop.querySelectorAll('#pps button').forEach(b=>b.onclick=()=>{closePop();setPinSide(c,b.dataset.s)});
+  pop.querySelector('#ppr').oninput=e=>{g.forEach(x=>x.r=+e.target.value);popDirty=true};
+  pop.querySelector('#ppf').onchange=e=>{g.forEach(x=>{x.parent=e.target.value;x.manualParent=true});popDirty=true;msg('“'+c.name+'” now follows '+e.target.selectedOptions[0].textContent+'.')};
+  if(pop.querySelector('[data-a=ln]'))pop.querySelector('[data-a=ln]').onclick=()=>{closePop();drawLipLines(c)};
+  pop.querySelector('[data-a=mv]').onclick=()=>{closePop();movingPin=c;vp.classList.add('placing');msg('Click on the model where “'+c.name+'” should go. Esc cancels.')};
+  pop.querySelector('[data-a=del]').onclick=()=>{const nm=c.name;closePop();customs.filter(x=>x.ln&&g.some(y=>y.id==x.lnL)).forEach(removeChain);g.forEach(removeChain);refresh();commit();msg('Deleted “'+nm+'”. Ctrl+Z brings it back.')};
+  pop.querySelector('.px').onclick=closePop;
+  placePop(parseFloat(el.style.left)+vp.getBoundingClientRect().left+8,(parseFloat(el.style.top)||0)+vp.getBoundingClientRect().top)}
+
+/* ----- quick buttons: drop a rig on the face, then drag it where you want ----- */
+function quickAdd(name,side){
+  if(!wrapper){msg('Load a model first.');return}
+  const H=pos.head,fs=Math.max(.1,zone.hw||.25),off={Mouth:[0,-.5],Smile:[.5,-.45],Eye:[.38,.15],Eyebrow:[.38,.42],Nose:[0,-.1],Ear:[.95,0]}[name]||[0,0];
+  const x=H.x+off[0]*fs,y=H.y+off[1]*fs;let z=surfZ(x,y);if(z===null)z=H.z+fs*.5;
+  addPin(name,side,new V(x,y,z),'head')}
+
+
+/* ----- mouth lines: two lines (top lip, bottom lip) between the left and right rig ----- */
+function drawLipLines(c){
+  const g=pinGroup(c),L=g.find(x=>x.side=='L'),R=g.find(x=>x.side=='R');
+  if(!L||!R){msg('Set this rig to “Both” first, so it has a left and a right point to draw between.');return}
+  customs.filter(x=>x.ln&&x.lnL==L.id).forEach(removeChain);
+  const a=pos[L.keys[0]].clone(),b=pos[R.keys[0]].clone(),N=3,w=Math.abs(b.x-a.x),gap=Math.max(.012,w*.12),r=Math.min(.3,Math.max(.02,w/(N+1)*.7)),nm=L.name;
+  ['top','bottom'].forEach(side=>{for(let i=1;i<=N;i++){
+    const t=i/(N+1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t+(side=='top'?1:-1)*gap*Math.sin(Math.PI*t);
+    let z=surfZ(x,y);if(z===null||Math.abs(z-(a.z+(b.z-a.z)*t))>.3)z=a.z+(b.z-a.z)*t;
+    const made=placePin(nm+' '+side+' '+i,'C',new V(x,y,z),L.parent,L.col,r)[0];
+    pos[made.keys[0]].set(x,y,z);made.ln=side;made.lnL=L.id;made.lnR=R.id}});
+  refresh();pinRefresh();commit();
+  msg('Drew 2 lines between “'+nm+'” left and right: top lip and bottom lip. Drag any dot to shape the mouth. Ctrl+Z undoes.')}
+function lipGroups(){const m={};customs.forEach(c=>{if(c.pin&&c.ln&&c.keys[0])(m[c.lnL]=m[c.lnL]||[]).push(c)});return m}
+
+/* ----- the assistants can edit the rigs by themselves ----- */
+const FENCE='\x60\x60\x60';
+function aiRigText(){
+  const f=v=>Math.round(v*100)/100,P=k=>{const p=gp(k);return p?'('+f(p.x)+', '+f(p.y)+', '+f(p.z)+')':'?'};
+  let fz=null;try{fz=surfZ(pos.head.x,pos.head.y)}catch(e){}
+  const pins=customs.filter(c=>c.pin&&c.keys[0]).map(c=>{const p=pos[c.keys[0]];return '- "'+c.name+'" side '+c.side+', track name '+pinId(c)+', at ('+f(p.x)+', '+f(p.y)+', '+f(p.z)+'), size '+(c.r||.08)+', follows '+c.parent+(c.float?' (FLOATING off the model)':'')}).join('\n')||'(none yet)';
+  return '\n\nFACE & DETAIL RIGS\n'
+   +'World units: the model is 2 tall, feet at y=0. In the Front View x grows to the right of the screen, y up, z toward the viewer (the front of the face). Head joint '+P('head')+', neck line y='+f(zone.neckY)+', head half-width about '+f(zone.hw)+(fz!==null?', face surface at head height z='+f(fz):'')+'. Shoulders L '+P('shL')+' R '+P('shR')+'. Hips L '+P('hipL')+' R '+P('hipR')+'.\n'
+   +'Current rigs:\n'+pins+'\n'
+   +'The user can click the model to drop a named rig anywhere (side L = screen left, R = screen right, B = both, mirrored, C = centre). YOU CAN DO THIS FOR THEM, so never tell them to drag things by hand. When they ask you to add, move, rename, resize, re-side or delete a rig, or to fix / repair their rigs, reply with ONE block like this and one short sentence:\n'
+   +FENCE+'rig\n{"actions":[{"op":"add","name":"Smile","side":"B","x":0.12,"y":1.6,"r":0.06},{"op":"move","name":"Mouth","x":0,"y":1.55},{"op":"rename","from":"Mouth","to":"Lips"},{"op":"size","name":"Lips","r":0.07},{"op":"side","name":"Eye","side":"B"},{"op":"delete","name":"Nose"},{"op":"fix"}]}\n'+FENCE+'\n'
+   +'Give x and y only: the app puts z on the visible surface. For side B, x is the position on either side (it is mirrored). Size r is how much of the model the rig moves (0.02 to 0.3, eyes about 0.05, mouth about 0.08). If the user attached a screenshot it has a coordinate ruler (the numbers are world x and y): read positions from it. "fix" puts floating rigs back on the model. '
+   +'\nBODY SKELETON JOINTS (the big joints: head, chest-line, shoulders, elbows, wrists, hips, knees, ankles). Current positions: '+['head','shL','shR','elL','elR','wrL','wrR','hipL','hipR','knL','knR','anL','anR'].map(k=>k+' '+P(k)).join('; ')+'. When the user asks you to place, fix or fit the skeleton / body joints, answer with one short sentence and ONE block like this (world x and y, same ruler as above, only the joints you want to change; the app keeps z):\n'+FENCE+'skel\n{"joints":{"shL":{"x":-0.3,"y":1.4},"shR":{"x":0.3,"y":1.4},"hipL":{"x":-0.12,"y":0.95}}}\n'+FENCE+'\nThe user then presses a button to apply it. Never just list numbers in plain text.\n'
+   +'To animate a named rig use its track name: a rotation track like "Smile_L" with v=[x,y,z] radians (small, 0.1 to 0.5) and a movement track "Smile_L.p" with v=[dx,dy,dz] in world units (small, 0.005 to 0.04; +y up, +z out of the face). Movement tracks look best for smiles, blinks and talking.'}
+function applyRigActions(o){
+  const done=[],bad=[],acts=Array.isArray(o)?o:((o&&o.actions)||[]);
+  const norm=s=>String(s==null?'':s).trim().toLowerCase(),num=v=>(v===null||v===undefined||v===''||!isFinite(+v))?null:+v;
+  const find=(name,sd)=>customs.filter(c=>c.pin&&c.keys[0]&&(norm(c.name)==norm(name)||norm(pinId(c))==norm(name))&&(!sd||sd=='B'||c.side==sd));
+  const groups=list=>{const seen=new Set(),out=[];list.forEach(c=>{if(seen.has(c.id))return;const g=pinGroup(c);g.forEach(x=>seen.add(x.id));out.push(g)});return out};
+  const cx=pos.head.x;
+  acts.forEach(a=>{
+    if(!a||typeof a!='object')return;
+    const op=norm(a.op),sd=normSide(a.side),nm=a.name;
+    try{
+      if(op=='add'){
+        const name=String(nm||'Rig').slice(0,30),y=num(a.y);let x=num(a.x);
+        if(y===null){bad.push('add “'+name+'”: no y given');return}
+        const side=sd||(x===null||Math.abs(x-cx)<.02?'C':x<cx?'L':'R');if(x===null)x=cx;
+        let z=num(a.z);const given=z!==null;if(!given){z=surfZ(x,y);if(z===null)z=pos.head.z+.1}
+        const p=new V(x,y,z),rr=num(a.r),made=placePin(name,side,p,autoParent(p),null,rr?Math.min(.3,Math.max(.02,rr)):0);
+        if(!given)snapPins(made);
+        done.push('added “'+made[0].name+'”'+(side=='B'?' (both sides)':side=='L'?' (left)':side=='R'?' (right)':''));
+      }else if(op=='move'){
+        const l=find(nm,sd);if(!l.length){bad.push('no rig called “'+nm+'”');return}
+        const x=num(a.x),y=num(a.y);
+        groups(l).forEach(g=>{const only=(sd=='L'||sd=='R')?g.find(q=>q.side==sd):null,cur=pos[g[0].keys[0]];
+          setPinPos(g,x===null?cur.x:x,y===null?cur.y:y,num(a.z),only||null);const par=autoParent(pos[g[0].keys[0]]);g.forEach(q=>{if(!q.manualParent)q.parent=par})});
+        done.push('moved “'+l[0].name+'”');
+      }else if(op=='rename'){
+        const from=a.from||nm,l=find(from);if(!l.length){bad.push('no rig called “'+from+'”');return}
+        const to=String(a.to||'').trim();if(!to){bad.push('rename: no new name');return}
+        groups(l).forEach(g=>renameGroup(g,to,true));done.push('renamed “'+from+'” to “'+l[0].name+'”');
+      }else if(op=='size'){
+        const l=find(nm,sd),r=num(a.r);if(!l.length||r===null){bad.push('size: needs a rig name and r');return}
+        l.forEach(c=>c.r=Math.min(.3,Math.max(.02,r)));done.push('resized “'+l[0].name+'”');
+      }else if(op=='side'){
+        const l=find(nm),ns=normSide(a.side);if(!l.length||!ns){bad.push('side: needs a rig name and a side');return}
+        const nn=l[0].name;groups(l).forEach(g=>setPinSide(g[0],ns,true));done.push('“'+nn+'” is now '+SIDE_NAME[ns].toLowerCase());
+      }else if(op=='delete'||op=='remove'){
+        const l=find(nm,sd);if(!l.length){bad.push('no rig called “'+nm+'”');return}
+        const nn=l[0].name,t=(sd=='L'||sd=='R')?l:l.flatMap(c=>pinGroup(c));new Set(t).forEach(c=>removeChain(c));done.push('deleted “'+nn+'”');
+      }else if(op=='fix'||op=='autofix'){
+        const n=fixPins(true);done.push(n?'fixed '+n+' thing'+(n>1?'s':''):'rigs already look fine');
+      }else bad.push('unknown action “'+a.op+'”');
+    }catch(e){bad.push(String(e.message||e))}
+  });
+  refresh();commit();
+  return{done,bad}}
+function rigBlock(d,txt,el){
+  const m=/```rig\s*([\s\S]*?)```/.exec(txt)||/```json\s*(\{[\s\S]*?"actions"[\s\S]*?\})\s*```/.exec(txt);if(!m)return;
+  let o;try{o=JSON.parse(m[1])}catch(e){return}
+  const auto=el&&el.querySelector('.ae input')&&el.querySelector('.ae input').checked,note=document.createElement('div');note.className='ok';
+  const show=r=>{note.innerHTML='';const t=document.createElement('div');t.style.whiteSpace='pre-wrap';
+    t.textContent=(r.done.length?'✔ '+r.done.join(' · '):'')+(r.bad.length?(r.done.length?'\n':'')+'⚠ '+r.bad.join(' · '):'')+(step==3?'\nGo back to “Edit markers” and press Build rig again to see it.':'');
+    note.appendChild(t);const u=document.createElement('button');u.textContent='↶ Undo';u.style.marginTop='6px';u.onclick=()=>{undo();u.remove()};note.appendChild(u)};
+  if(auto)show(applyRigActions(o));
+  else{const b=document.createElement('button');b.className='pri';b.textContent='✔ Apply to my rigs';b.style.marginTop='6px';b.onclick=()=>{b.remove();show(applyRigActions(o))};d.appendChild(b)}
+  d.appendChild(note)}
+
+
+/* ----- one-click: apply the skeleton joints Gemini/Claude suggests ----- */
+const SKJ=['head','shL','shR','elL','elR','wrL','wrR','hipL','hipR','knL','knR','anL','anR','pelvis'];
+function applySkel(o){
+  const J=(o&&o.joints)||o||{},done=[],bad=[];
+  for(const k in J){
+    if(!SKJ.includes(k)||!pos[k]){bad.push(k);continue}
+    const q=J[k],x=+q.x,y=+q.y;
+    if(!isFinite(x)||!isFinite(y)){bad.push(k);continue}
+    pos[k].x=x;pos[k].y=y;if(q.z!==undefined&&isFinite(+q.z))pos[k].z=+q.z;done.push(k)}
+  if(!done.includes('pelvis'))fixPelvis();
+  refresh();commit();return{done,bad}}
+function parseSkelText(txt){
+  const J={};
+  txt.replace(/\*\*/g,'').replace(/`/g,'').split('\n').forEach(line=>{
+    const i=line.search(/\bx\s*[:=]/i);if(i<0)return;
+    const names=(line.slice(0,i).match(/\b(?:head|pelvis|(?:sh|el|wr|hip|kn|an)[LR])\b/g)||[]);if(!names.length)return;
+    const num=t=>(t.match(/[-+]?\d*\.?\d+/g)||[]).map(Number);
+    const ym=/\by\s*(?:[:=≈~]|approx\.?)+\s*([-+]?\d*\.?\d+)/i.exec(line);if(!ym)return;
+    const xs=num(line.slice(i).replace(/\by\s*[:=≈~].*$/i,'').replace(/^x\s*[:=]/i,''));if(!xs.length)return;
+    names.forEach((n,j)=>{const x=xs.length>=names.length?xs[j]:xs[0];J[n]={x,y:+ym[1]}})});
+  return Object.keys(J).length>=3?{joints:J}:null}
+function skelBlock(d,txt,el){
+  let o=null;const m=/```skel\s*([\s\S]*?)```/.exec(txt);
+  if(m){try{o=JSON.parse(m[1])}catch(e){}}
+  if(!o)o=parseSkelText(txt);
+  if(!o||step!=2)return;
+  const b=document.createElement('button');b.className='pri';b.textContent='✔ Apply to my skeleton';b.style.marginTop='6px';
+  b.onclick=()=>{b.remove();const r=applySkel(o),n=document.createElement('div');n.className='ok';
+    const t=document.createElement('div');t.style.whiteSpace='pre-wrap';
+    t.textContent=(r.done.length?'✔ moved '+r.done.join(', '):'')+(r.bad.length?'\n⚠ skipped '+r.bad.join(', '):'');n.appendChild(t);
+    const u=document.createElement('button');u.textContent='↶ Undo';u.style.marginTop='6px';u.onclick=()=>{undo();u.remove()};n.appendChild(u);d.appendChild(n)};
+  d.appendChild(b)}
+
+/* ----- a picture of the current view with a coordinate ruler, for the assistants ----- */
+function snapView(){
+  if(step!=2||!wrapper){msg('Open the “Mark skeleton” step with a model first.');return null}
+  if(view=='3d'){msg('Switch to Front or Side view first, then press 📸.');return null}
+  try{
+    const w=vp.clientWidth,h=vp.clientHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+    renderer.render(scene,cam);
+    g.fillStyle=document.documentElement.dataset.theme=='dark'?'#191b1e':'#e6e9ef';g.fillRect(0,0,w,h);g.drawImage($('#c'),0,0,w,h);
+    const pr=(x,y,z)=>{_v.set(x,y,z).project(cam);return[(_v.x*.5+.5)*w,(-_v.y*.5+.5)*h]};
+    g.font='11px system-ui,sans-serif';g.textBaseline='middle';
+    const txt=(s,x,y,col)=>{g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(s,x,y);g.fillStyle=col||'#fff';g.fillText(s,x,y)};
+    const side=view=='side',A=unp(-1,-1),B=unp(1,1),hz=v=>side?v.z:v.x;
+    const x0=Math.min(hz(A),hz(B)),x1=Math.max(hz(A),hz(B)),y0=A.y,y1=B.y,span=x1-x0,tk=span>2?.1:span>.8?.05:.02;
+    const fmt=v=>String(Math.round(v*1000)/1000);
+    for(let i=Math.ceil(x0/tk);i*tk<=x1;i++){const v=i*tk,a=side?pr(0,y0,v):pr(v,y0,0),b=side?pr(0,y1,v):pr(v,y1,0);g.strokeStyle=i%5==0?'rgba(127,127,127,.5)':'rgba(127,127,127,.18)';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();if(i%5==0)txt(fmt(v),a[0]+2,h-8,'#fde68a')}
+    for(let i=Math.ceil(y0/tk);i*tk<=y1;i++){const v=i*tk,a=side?pr(0,v,x0):pr(x0,v,0),b=side?pr(0,v,x1):pr(x1,v,0);g.strokeStyle=i%5==0?'rgba(127,127,127,.5)':'rgba(127,127,127,.18)';g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();if(i%5==0)txt(fmt(v),4,a[1]-1,'#fde68a')}
+    txt(side?'SIDE view. Bottom numbers = z (face points left), left numbers = y':'FRONT view. Bottom numbers = x (screen right is +), left numbers = y (up)',8,12,'#a5f3fc');
+    for(const k in pos){const s=sc[k];if(!s||isCut(k))continue;const c=chainOf(k),pin=c&&c.pin;
+      g.beginPath();g.arc(s[0],s[1],pin?5:4,0,6.283);g.fillStyle=pin?c.col:'#22d3ee';g.fill();g.strokeStyle='#000';g.lineWidth=1;g.stroke();
+      if(!c||pin)txt(pin?c.name+(c.side=='L'?' L':c.side=='R'?' R':''):k,s[0]+8,s[1])}
+    msg('Attached a picture of your view with a coordinate ruler.');
+    return{mime:'image/jpeg',b64:cv.toDataURL('image/jpeg',.85).split(',')[1]}
+  }catch(e){msg('Could not take the picture: '+e.message);return null}}
+
+/* ----- ready-made face animations, found by the names you gave ----- */
+function syncFaceAnims(){
+  ['talk','blink','smile','brows'].forEach(k=>{delete ANIMS[k];delete DUR[k];const b=box.querySelector('[data-a="'+k+'"]');if(b)b.remove()});
+  if(!PINB.length)return;
+  const find=re=>PINB.filter(n=>{const c=pinById(n);return c&&re.test(c.name)});
+  const mouth=find(/mouth|jaw|lip|chin|فم|شف|فك|ذقن/i),smile=find(/smile|corner|cheek|ابتسام|خد/i),eyes=find(/eye|lid|عين|جفن/i),brows=find(/brow|حاجب/i);
+  const sc_=Math.max(.5,Math.min(2,(zone.hw||.25)/.25)),mv=(n,x,y,z)=>{const b=bones[n];if(b&&BP[n])b.position.set(BP[n].x+x*sc_,BP[n].y+y*sc_,BP[n].z+z*sc_)};
+  const sd=n=>{const c=pinById(n);return c&&c.side=='L'?-1:1},bl=t=>{const q=t%3.2;return q<.16?Math.sin(q/.16*Math.PI):0},wave=t=>.5-.5*Math.cos(t/3.2*6.283);
+  const def={};
+  if(mouth.length)def.talk=['😮 Talk',t=>{const o=Math.max(0,Math.sin(t*9))*(.5+.5*Math.abs(Math.sin(t*2.1)));mouth.forEach(n=>{const c=pinById(n),f=c&&c.ln=='top'?.1:c&&c.ln=='bottom'?1.1:.6;mv(n,0,-.03*o*f,0);if(!(c&&c.ln))R(n,.35*o)});eyes.forEach(n=>{const b=bl(t);mv(n,0,-.012*b,0);R(n,.5*b)})}];
+  if(eyes.length)def.blink=['😑 Blink',t=>eyes.forEach(n=>{const b=bl(t);mv(n,0,-.012*b,0);R(n,.5*b)})];
+  if(smile.length)def.smile=['😊 Smile',t=>{const u=wave(t);smile.forEach(n=>mv(n,sd(n)*.012*u,.02*u,0))}];
+  if(brows.length)def.brows=['🤨 Brows up',t=>{const u=wave(t);brows.forEach(n=>mv(n,0,.02*u,0))}];
+  for(const k in def){ANIMS[k]=def[k];DUR[k]=3.2;const b=document.createElement('button');b.dataset.a=k;b.textContent=def[k][0];
+    b.onclick=()=>{cur=k;T=0;dirty=true;box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b))};box.appendChild(b)}}
+
+/* ----- wiring ----- */
+PRESETS.forEach(([e,n,s])=>{const b=document.createElement('button');b.className='chip';b.textContent=e+' '+n;b.title='Put “'+n+'” on the face, then drag it onto the right spot';b.onclick=()=>quickAdd(n,s);$('#pinq').appendChild(b)});
+$('#pfix').onclick=()=>{if(!customs.some(c=>c.pin)){msg('No face rigs yet.');return}const n=fixPins(false);commit();msg(n?'Fixed '+n+' thing'+(n>1?'s':'')+' on your face rigs. Ctrl+Z undoes.':'Everything looks fine ✓')};
+$('#pclr').onclick=()=>{const l=customs.filter(c=>c.pin);if(!l.length)return;l.forEach(removeChain);refresh();commit();msg('All face rigs removed. Ctrl+Z brings them back.')};
+{const _cp=closePop;closePop=function(){if(popDirty){popDirty=false;commit();pinRefresh()}_cp()}}
+{const _b=buildRig;buildRig=function(){_b.apply(this,arguments);syncFaceAnims()}}
+{const _n=$('#next').onclick;$('#next').onclick=()=>{pinFixed=fixPins(true);if(pinFixed)commit();_n()}}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&movingPin){movingPin=null;vp.classList.remove('placing');msg('Cancelled.')}});
+pinRefresh();
+$('#bgem').onclick=()=>toggleAI('aigem');$('#bcla').onclick=()=>toggleAI('aicla');
+document.addEventListener('keydown',e=>{if(e.key=='Escape')toggleAI('',false)});
+</script>
+</body>
+</html>
