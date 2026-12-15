@@ -22,8 +22,10 @@ main{flex:1;display:flex;min-height:0}
 #c{width:100%;height:100%;display:block}
 #ov{position:absolute;inset:0;pointer-events:none}
 #cap{position:absolute;inset:0;pointer-events:none}
-#ov.draw #cap{pointer-events:auto;cursor:crosshair}
-#ov.draw .mk,#ov.v3d .mk{pointer-events:none}
+#ov.draw #cap,#ov.zdraw #cap{pointer-events:auto;cursor:crosshair;touch-action:none}
+#ov.draw .mk,#ov.zdraw .mk,#ov.v3d .mk{pointer-events:none}
+.zrow{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:6px;padding:3px 8px;font-size:12px}
+.zrow button{padding:2px 8px}
 .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:2px solid;border-radius:50%;background:rgba(0,0,0,.55);font:700 11px/20px system-ui;text-align:center;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}
 .mk.d::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:currentColor}
 .mk.lock{opacity:.6;border-style:dashed;cursor:not-allowed}
@@ -151,12 +153,6 @@ body,header,aside,button,input,select,.ddm,#aip{transition:background-color .4s,
 .pwarn{color:#d97706;font-size:12px}
 .aip .ae{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut);flex-basis:100%}
 .aip .m .ok{color:#16a34a;font-size:12px;margin-top:6px}
-/* ---- extra skin zones ---- */
-.zbox{position:absolute;border:2px dashed #f472b6;background:rgba(244,114,182,.13);pointer-events:none;border-radius:3px}
-.zh{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border:2px solid #f472b6;border-radius:6px;background:rgba(0,0,0,.75);color:#f472b6;font:700 12px/18px system-ui;text-align:center;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;z-index:4}
-.zh.mv{cursor:move;border-radius:50%}.zh.tl,.zh.br{cursor:nwse-resize}
-#vp.zdraw #c{cursor:crosshair}
-#histctl button.on,#zadd.on{background:var(--ac);border-color:var(--ac);color:#04282c;font-weight:600}
 </style>
 </head>
 <body>
@@ -193,8 +189,10 @@ body,header,aside,button,input,select,.ddm,#aip{transition:background-color .4s,
       <div class="chips" id="cuts"></div>
     </div>
     <div class="sec"><b>Skinning guides</b>
-      <p>These stop big heads and floor slabs from tearing when the body moves. Drag the <b style="color:#22d3ee">cyan</b> and <b style="color:#9ca3af">grey</b> handles on the model.</p>
+      <p>These stop big heads and floor slabs from tearing when the body moves. <b style="color:#22d3ee">Draw</b> the head zone yourself with your mouse or finger (as many shapes as you like). Drag the <b style="color:#9ca3af">grey</b> handle for the ground base.</p>
       <div class="row sp"><label for="hz">Head moves as one piece</label><input id="hz" type="checkbox" checked></div>
+      <div class="row"><button id="zdraw" class="pri">✏ Draw a zone</button><button id="zclr">🗑 Clear zones</button></div>
+      <div id="zlist" style="display:flex;flex-direction:column;gap:5px"></div>
       <div class="row sp"><label for="gz">Ground base stays still</label><input id="gz" type="checkbox"></div>
       <div class="row"><button id="autoz">Auto‑detect both</button></div>
     </div>
@@ -272,7 +270,7 @@ const GROUPS=[['head','Head','#22d3ee',0],['sh','Shoulders','#c084fc',1],['el','
 const pos={},els={},vpos={shMid:new V(),chest:new V()},guides={};
 const gp=k=>pos[k]||vpos[k];
 const cut={armL:0,armR:0,legL:0,legR:0};
-const zone={on:true,neckY:1.5,hw:.3},floor={on:false,y:0};
+const zone={on:true,neckY:1.5,hw:.3},floor={on:false,y:0},zshapes=[];let zDraw=false,zStroke=null;
 const partOf=k=>{let m=/^(sh|el|wr)([LR])$/.exec(k);if(m)return 'arm'+m[2];m=/^(hip|kn|an)([LR])$/.exec(k);return m?'leg'+m[2]:null};
 const isCut=k=>{const p=partOf(k);return !!(p&&cut[p])};
 const customs=[],sc={},lines=[],cto=$('#cto');let cid=0;
@@ -289,13 +287,11 @@ GROUPS.forEach(([k,name,col,pair])=>{
 });
 els.pelvis.title='Pelvis (auto: follows the hips)';
 function mkGuide(k,txt,col,title){const d=document.createElement('div');d.className='mk gh';d.style.borderColor=d.style.color=col;d.textContent=txt;d.title=title;d.dataset.k=k;ov.appendChild(d);guides[k]=d;els[k]=d}
-mkGuide('zN','↕','#22d3ee','Drag up/down: where the head starts');
-mkGuide('zW','↔','#22d3ee','Drag left/right: width of the head zone');
 mkGuide('fl','▁','#9ca3af','Drag up/down: top of the ground base that stays still');
-const zr=document.createElementNS(NS,'rect'),zl=document.createElementNS(NS,'line'),fl=document.createElementNS(NS,'line');
-zr.setAttribute('fill','rgba(34,211,238,.13)');zr.setAttribute('stroke','#22d3ee');zr.setAttribute('stroke-dasharray','6 4');
+const zl=document.createElementNS(NS,'line'),fl=document.createElementNS(NS,'line'),zpaths=[],zlive=document.createElementNS(NS,'path');
+zlive.setAttribute('fill','none');zlive.setAttribute('stroke','#22d3ee');zlive.setAttribute('stroke-width','3');zlive.setAttribute('stroke-linecap','round');zlive.setAttribute('stroke-linejoin','round');zlive.style.display='none';
 zl.setAttribute('stroke','#22d3ee');fl.setAttribute('stroke','#9ca3af');zl.classList.add('gl');fl.classList.add('gl');
-svg.append(zr,zl,fl);
+svg.append(zl,fl,zlive);
 
 function updateVirtual(){
   const s=['shL','shR'].filter(k=>!isCut(k));
@@ -436,12 +432,52 @@ function autoZones(){
   zone.neckY=Math.min(ny,hy-.02);
   const xs=verts.filter(p=>p.y>=zone.neckY+.02).map(p=>Math.abs(p.x-pos.head.x)).sort((a,b)=>a-b);
   zone.hw=xs.length?Math.max(.08,xs[Math.floor(xs.length*.9)]+.03):.25;
-  zone.on=true;detectFloor();syncGuideUI();
+  zone.on=true;zshapes.length=0;zshapes.push(autoShape());zoneSync();detectFloor();syncGuideUI();
+}
+/* a head-shaped outline (not a box) made from the model's silhouette above the neck line */
+function autoShape(){
+  const hx=pos.head.x,st=.04,m=.03,lo=zone.neckY,rows=new Map();let top=lo;
+  verts.forEach(p=>{if(p.y<lo)return;if(Math.abs(p.x-hx)>zone.hw+m)return;if(p.y>top)top=p.y;const r=Math.floor((p.y-lo)/st),o=rows.get(r);if(!o)rows.set(r,[p.x,p.x]);else{if(p.x<o[0])o[0]=p.x;if(p.x>o[1])o[1]=p.x}});
+  const ks=[...rows.keys()].sort((a,b)=>a-b);
+  if(ks.length<3)return [[hx-zone.hw,lo],[hx-zone.hw,top+m],[hx+zone.hw,top+m],[hx+zone.hw,lo]];
+  const L=[],R=[];ks.forEach(r=>{const y=lo+(r+.5)*st,o=rows.get(r);L.push([o[0]-m,y]);R.push([o[1]+m,y])});
+  const poly=[[L[0][0],lo],...L,[L[L.length-1][0]+m,top+m],[R[R.length-1][0]-m,top+m],...R.reverse(),[R[0][0],lo]];
+  return poly.map(q=>[Math.round(q[0]*1e4)/1e4,Math.round(q[1]*1e4)/1e4]);
+}
+/* keep neckY / hw (used by face rigs and the helper text) in step with the drawn shapes */
+function zoneSync(){
+  if(zshapes.length){let mn=1e9,hw=0;zshapes.forEach(s=>s.forEach(q=>{if(q[1]<mn)mn=q[1];const d=Math.abs(q[0]-pos.head.x);if(d>hw)hw=d}));zone.neckY=Math.max(.05,mn);zone.hw=Math.max(.04,hw)}
+  renderZList();
+}
+function renderZList(){
+  const b=$('#zlist');if(!b)return;b.innerHTML='';
+  zshapes.forEach((s,i)=>{const r=document.createElement('div');r.className='zrow';r.innerHTML='<span><b style="color:#22d3ee">●</b> Zone '+(i+1)+' <small style="color:var(--mut)">('+s.length+' points)</small></span>';
+    const d=document.createElement('button');d.textContent='🗑';d.title='Delete this zone';d.onclick=()=>{zshapes.splice(i,1);zoneSync();commit();msg('Zone deleted. Ctrl+Z brings it back.')};r.appendChild(d);b.appendChild(r)});
+  if(!zshapes.length)b.innerHTML='<p style="margin:0">No head zone yet. Press <b>✏ Draw a zone</b> and draw around the head on the Front view.</p>';
+}
+/* distance from a point to a polygon edge set, signed: + inside, − outside */
+function zSigned(s,x,y){
+  let inside=false,best=1e9;
+  for(let i=0,j=s.length-1;i<s.length;j=i++){
+    const ax=s[j][0],ay=s[j][1],bx=s[i][0],by=s[i][1];
+    if((ay>y)!=(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+    const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=l2?((x-ax)*dx+(y-ay)*dy)/l2:0;t=t<0?0:t>1?1:t;
+    const ex=ax+t*dx-x,ey=ay+t*dy-y,d=ex*ex+ey*ey;if(d<best)best=d}
+  return inside?Math.sqrt(best):-Math.sqrt(best);
+}
+/* Ramer–Douglas–Peucker: turns a shaky hand-drawn line into a clean outline */
+function simplify(pts,eps){
+  if(pts.length<3)return pts.slice();
+  const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];
+  while(st.length){const [a,b]=st.pop();let md=0,mi=-1;const A=pts[a],B=pts[b],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1e-9;
+    for(let i=a+1;i<b;i++){const d=Math.abs((pts[i][0]-A[0])*dy-(pts[i][1]-A[1])*dx)/l;if(d>md){md=d;mi=i}}
+    if(md>eps&&mi>0){keep[mi]=1;st.push([a,mi],[mi,b])}}
+  return pts.filter((_,i)=>keep[i]);
 }
 function syncGuideUI(){$('#hz').checked=zone.on;$('#gz').checked=floor.on}
 $('#hz').onchange=e=>{zone.on=e.target.checked;commit()};
 $('#gz').onchange=e=>{floor.on=e.target.checked;if(floor.on&&floor.y<.01){detectFloor();if(!floor.on||floor.y<.01){floor.on=true;floor.y=.06}syncGuideUI()}commit()};
-$('#autoz').onclick=()=>{autoZones();commit();msg('Guides placed from the model shape. Drag the handles to fine‑tune.')};
+$('#autoz').onclick=()=>{autoZones();commit();msg('Head zone and ground base placed from the model shape. Draw more zones or delete any you do not want.')};
 
 /* ---------- cutting parts ---------- */
 const PARTS=[['armL','Left arm'],['armR','Right arm'],['legL','Left leg'],['legR','Right leg']];
@@ -581,6 +617,7 @@ function finishDraw(){
 }
 $('#draw').onclick=()=>{
   if(drawMode){finishDraw();msg('New chain saved.');return}
+  if(zDraw)endZDraw();
   if(view=='3d')setView('front');
   drawMode=true;drawing=null;ov.classList.add('draw');$('#draw').textContent='✔ Done drawing';
   msg('Click on the model to place the first point. Keep clicking to add more. Press Enter or Done when finished.');
@@ -600,9 +637,48 @@ $('#cap').addEventListener('pointerdown',e=>{
 });
 document.addEventListener('keydown',e=>{if(drawMode&&(e.key=='Enter'||e.key=='Escape')){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();finishDraw();msg('New chain saved.')}});
 
+/* ---------- freehand head zones ---------- */
+function endZDraw(){
+  zDraw=false;zStroke=null;ov.classList.remove('zdraw');const b=$('#zdraw');b.textContent='✏ Draw a zone';b.classList.add('pri');
+}
+$('#zdraw').onclick=()=>{
+  if(zDraw){endZDraw();msg('Done. '+zshapes.length+' zone'+(zshapes.length==1?'':'s')+'.');return}
+  if(drawMode)finishDraw();picking=null;ov.classList.remove('pick');closePop();
+  if(view!='front')setView('front');
+  zDraw=true;zone.on=true;syncGuideUI();ov.classList.add('zdraw');const b=$('#zdraw');b.textContent='✔ Done drawing';b.classList.remove('pri');
+  msg('Hold the mouse (or your finger) and draw a line around the part that should move as one piece. The shape closes by itself. Draw as many as you like, then press Done.');
+};
+$('#zclr').onclick=()=>{if(!zshapes.length)return;zshapes.length=0;zoneSync();commit();msg('All zones removed. Ctrl+Z brings them back.')};
+$('#cap').addEventListener('pointerdown',e=>{
+  if(!zDraw||view!='front'||zStroke||e.button>0)return;e.preventDefault();
+  const r=ov.getBoundingClientRect(),v=unp(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  zStroke={id:e.pointerId,pts:[[v.x,v.y]],lx:e.clientX,ly:e.clientY};
+  try{$('#cap').setPointerCapture(e.pointerId)}catch(_){}
+});
+$('#cap').addEventListener('pointermove',e=>{
+  if(!zStroke||e.pointerId!=zStroke.id)return;
+  if(Math.hypot(e.clientX-zStroke.lx,e.clientY-zStroke.ly)<3)return;
+  zStroke.lx=e.clientX;zStroke.ly=e.clientY;
+  const r=ov.getBoundingClientRect(),v=unp(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  zStroke.pts.push([v.x,v.y]);
+});
+function zFinish(e){
+  if(!zStroke||e.pointerId!=zStroke.id)return;
+  const raw=zStroke.pts;zStroke=null;
+  let len=0;for(let i=1;i<raw.length;i++)len+=Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]);
+  if(e.type=='pointercancel'||raw.length<6||len<.15){msg('That line was too short. Hold the mouse down and draw all the way around the part you want.');return}
+  const poly=simplify(raw,.006).map(q=>[Math.round(q[0]*1e4)/1e4,Math.round(q[1]*1e4)/1e4]);
+  if(poly.length<3){msg('That line was too straight. Draw a loop around the part.');return}
+  zshapes.push(poly);zone.on=true;syncGuideUI();zoneSync();commit();
+  msg('Zone '+zshapes.length+' added ('+poly.length+' points). Draw another, or press Done. Ctrl+Z undoes.');
+}
+$('#cap').addEventListener('pointerup',zFinish);$('#cap').addEventListener('pointercancel',zFinish);
+document.addEventListener('keydown',e=>{if(zDraw&&(e.key=='Enter'||e.key=='Escape')&&!typing(e.target)){e.preventDefault();endZDraw();msg('Done. '+zshapes.length+' zone'+(zshapes.length==1?'':'s')+'.')}});
+
 /* ---------- views, resize ---------- */
 function setView(v){
   if(drawMode&&v=='3d')finishDraw();
+  if(zDraw&&v!='front')endZDraw();
   closePop();view=v;vp.classList.toggle('v2d',v!='3d');document.querySelectorAll('#vtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
   ov.classList.toggle('v3d',v=='3d');
   if(v=='3d'){cam=persp;orbit.enabled=true;grid.visible=true}
@@ -623,7 +699,7 @@ function go(n){
   document.querySelectorAll('#nav span').forEach(e=>e.classList.toggle('on',e.dataset.n==n));
   ov.style.display=n==2?'block':'none';$('#vtabs').hidden=n!=2;$('#zoomctl').hidden=$('#histctl').hidden=n!=2;
   $('#drop').hidden=!!wrapper;
-  if(n==2)setView(view);else{if(drawMode)finishDraw();cam=persp;orbit.enabled=true;grid.visible=true}
+  if(n==2)setView(view);else{if(drawMode)finishDraw();if(zDraw)endZDraw();cam=persp;orbit.enabled=true;grid.visible=true}
   if(wrapper){wrapper.visible=n<3;setOpacity(n==2?+$('#opa').value:1)}
   if(rigRoot)rigRoot.visible=n==3;if(helper)helper.visible=n==3&&$('#skel').checked;
 }
@@ -638,8 +714,8 @@ function checks(){
   if(!$('#apel').checked&&hipY!==null&&(pos.pelvis.y>shY||pos.pelvis.y<hipY-.3))w.push('⚠ The pelvis (white dot) is far from the hips. Turn on Auto pelvis.');
   ['L','R'].forEach(s=>{if(cut['leg'+s])return;const h=pos['hip'+s].y,k=pos['kn'+s].y,a=pos['an'+s].y;if(!(h>k&&k>a))w.push('⚠ '+(s=='L'?'Left':'Right')+' knee must be between the hip and the ankle.')});
   ['L','R'].forEach(s=>{if(cut['arm'+s])return;const e=pos['el'+s],sh=pos['sh'+s],wr=pos['wr'+s];if(e.distanceTo(sh)<.03||e.distanceTo(wr)<.03)w.push('⚠ '+(s=='L'?'Left':'Right')+' elbow sits on top of another joint.')});
-  if(zone.on&&zone.neckY>pos.head.y+.05)w.push('⚠ The head line is above the head marker. Drag the cyan ↕ handle down.');
-  if(zone.on&&zone.neckY<shY-.05)w.push('⚠ The head zone reaches below the shoulders.');
+  if(zone.on&&zshapes.length&&zone.neckY>pos.head.y+.05)w.push('⚠ The head zone is above the head marker. Delete it and draw it again around the head.');
+  if(zone.on&&zshapes.length&&zone.neckY<shY-.05)w.push('⚠ The head zone reaches below the shoulders.');
   customs.forEach(c=>{if(c.pin&&c.float)w.push('⚠ “'+c.name+'” is floating off the model. Press Auto‑fix under Face & detail rigs.')});
   return w;
 }
@@ -662,14 +738,13 @@ function placeMarkers(){
       l.el.setAttribute('points',a[0]+','+a[1]+' '+(mx+nx)+','+(my+ny)+' '+b[0]+','+b[1]+' '+(mx-nx)+','+(my-ny))}});
   /* guides */
   const sv=VS[view]||VS.front,R=ortho.right/ortho.zoom*.9,PX=sv.x,top=2.03,hx=pos.head.x,place=(k,p,show)=>{guides[k].hidden=!show;if(show){guides[k].style.left=p[0]+'px';guides[k].style.top=p[1]+'px'}};
-  const showZ=zone.on&&!d3,showF=floor.on&&!d3;
-  zr.style.display='none';zl.style.display='none';fl.style.display='none';
-  if(showZ){
-    if(!side){const a=pj(hx-zone.hw,top,0),b=pj(hx+zone.hw,zone.neckY,0);zr.setAttribute('x',Math.min(a[0],b[0]));zr.setAttribute('y',Math.min(a[1],b[1]));zr.setAttribute('width',Math.abs(b[0]-a[0]));zr.setAttribute('height',Math.abs(b[1]-a[1]));zr.style.display='';
-      place('zN',pj(hx-zone.hw,zone.neckY,0),true);place('zW',pj(hx+zone.hw,(zone.neckY+top)/2,0),true)}
-    else{const a=pj(0,zone.neckY,-9),b=pj(0,zone.neckY,9);zl.setAttribute('x1',a[0]);zl.setAttribute('y1',a[1]);zl.setAttribute('x2',b[0]);zl.setAttribute('y2',b[1]);zl.style.display='';
-      place('zN',pj(0,zone.neckY,-PX+R),true);place('zW',[0,0],false)}
-  }else{place('zN',[0,0],false);place('zW',[0,0],false)}
+  const showF=floor.on&&!d3;
+  zl.style.display='none';fl.style.display='none';
+  while(zpaths.length<zshapes.length){const e=document.createElementNS(NS,'path');e.setAttribute('fill','rgba(34,211,238,.16)');e.setAttribute('stroke','#22d3ee');e.setAttribute('stroke-width','2.5');e.setAttribute('stroke-dasharray','6 4');e.setAttribute('stroke-linejoin','round');svg.insertBefore(e,zl);zpaths.push(e)}
+  while(zpaths.length>zshapes.length)zpaths.pop().remove();
+  zpaths.forEach((e,i)=>{if(zone.on&&view=='front'){e.setAttribute('d','M'+zshapes[i].map(q=>pj(q[0],q[1],0).map(v=>Math.round(v*10)/10).join(',')).join('L')+'Z');e.style.display=''}else e.style.display='none'});
+  if(zStroke&&view=='front'&&zStroke.pts.length>1){zlive.setAttribute('d','M'+zStroke.pts.map(q=>pj(q[0],q[1],0).join(',')).join('L')+'Z');zlive.style.display=''}else zlive.style.display='none';
+  if(zone.on&&view=='side'&&zshapes.length){const a=pj(0,zone.neckY,-9),b=pj(0,zone.neckY,9);zl.setAttribute('x1',a[0]);zl.setAttribute('y1',a[1]);zl.setAttribute('x2',b[0]);zl.setAttribute('y2',b[1]);zl.style.display=''}
   if(showF){
     const a=side?pj(0,floor.y,-9):pj(-9,floor.y,0),b=side?pj(0,floor.y,9):pj(9,floor.y,0);
     fl.setAttribute('x1',a[0]);fl.setAttribute('y1',a[1]);fl.setAttribute('x2',b[0]);fl.setAttribute('y2',b[1]);fl.style.display='';
@@ -677,7 +752,6 @@ function placeMarkers(){
   }else place('fl',[0,0],false);
   const ws=checks(),key=ws.join('|');
   if(key!==lastWarn){lastWarn=key;$('#warn').innerHTML=ws.length?'<div class="bad">'+ws.map(t=>'<span>'+t+'</span>').join('')+'</div>':'<div class="ok">✓ Skeleton looks consistent</div>'}
-  if(typeof zrender=='function')zrender();
 }
 
 /* ---------- dragging markers ---------- */
@@ -689,8 +763,6 @@ ov.addEventListener('pointerdown',e=>{
   el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';
   const m=mir(k);
   const mv=ev=>{const r=ov.getBoundingClientRect(),v=unp(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
-    if(k=='zN'){zone.neckY=Math.max(.05,v.y);return}
-    if(k=='zW'){if(view=='front')zone.hw=Math.max(.04,Math.abs(v.x-pos.head.x));return}
     if(k=='fl'){floor.y=Math.max(0,v.y);floor.on=floor.y>.005;syncGuideUI();return}
     const sym=$('#sym').checked&&m;
     if(view=='front'){pos[k].x=v.x;pos[k].y=v.y;if(sym){pos[m].x=2*mcx(k)-v.x;pos[m].y=v.y}}
@@ -725,123 +797,6 @@ function zoomBtn(f){
   if(view=='3d'){const v=persp.position.clone().sub(orbit.target).multiplyScalar(1/f);persp.position.copy(orbit.target).add(v);return}
   zoomAt(vp.clientWidth/2,vp.clientHeight/2,f);
 }
-
-/* ===== extra skin zones: draw boxes around any part, they move with a bone ===== */
-(function(){
-let Z=[],zid=0,zdraw=false,zdom={},zdrag=null;
-const wp=(x,y)=>{const v=new V(x,y,0).project(cam);return[(v.x*.5+.5)*vp.clientWidth,(-v.y*.5+.5)*vp.clientHeight]};
-const toW=e=>{const r=ov.getBoundingClientRect();return unp(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1)};
-const mkd=(c,p)=>{const d=document.createElement('div');d.className=c;(p||ov).appendChild(d);return d};
-
-/* ---- buttons ---- */
-const zb=document.createElement('button');zb.id='zbtn';zb.title='Draw a box around any part so it moves as one piece';$('#histctl').appendChild(zb);
-const sec=$('#autoz').closest('.sec'),zrow=document.createElement('div');
-zrow.innerHTML='<div class="row"><button id="zadd" class="pri"></button></div><p>Draw as many boxes as you like. Drag the pink corners to resize, ✥ to move, ✕ to delete.</p><div id="zlist" style="display:flex;flex-direction:column;gap:6px"></div>';
-sec.appendChild(zrow);
-const za=$('#zadd');
-
-function setDraw(on){
-  if(on&&drawMode)finishDraw();
-  if(on&&view!='front')setView('front');
-  zdraw=on;vp.classList.toggle('zdraw',on);
-  [zb,za].forEach(b=>{b.classList.toggle('on',on);b.textContent=on?'✔ Done drawing zones':'▭ Add zone'});
-  if(on)msg('Drag on the model to draw a box. Draw as many as you want, then press Done or Esc. Pan with right mouse or Space.');
-}
-zb.onclick=za.onclick=()=>setDraw(!zdraw);
-setDraw(false);
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&zdraw)setDraw(false)});
-{const _go=go;go=function(n){if(n!=2&&zdraw)setDraw(false);_go(n)}}
-
-/* ---- list in the side panel ---- */
-function zUI(){
-  const b=$('#zlist');b.innerHTML='';
-  Z.forEach((z,i)=>{
-    const r=document.createElement('div');r.className='pcard';r.style.borderColor='#f472b6';
-    r.innerHTML='<div class="row sp"><b style="color:#f472b6">▭ Zone '+(i+1)+'</b><button class="zd">✕ Delete</button></div><div class="row"><span>Moves with</span><select class="zf" style="flex:1">'+followOpts(z.b)+'</select></div>';
-    r.querySelector('.zf').onchange=e=>{z.b=e.target.value;commit()};
-    r.querySelector('.zd').onclick=()=>{Z=Z.filter(q=>q!==z);zUI();commit()};
-    b.appendChild(r)});
-}
-
-/* ---- draw the boxes on screen (called every frame in step 2) ---- */
-window.zrender=function(){
-  const show=step==2&&view=='front';
-  for(const id in zdom)if(!Z.some(z=>z.id==id)){const d=zdom[id];d.box.remove();for(const k in d.hs)d.hs[k].remove();delete zdom[id]}
-  Z.forEach(z=>{
-    let d=zdom[z.id];
-    if(!d){const box=mkd('zbox'),hs={};
-      [['tl','','Resize'],['br','','Resize'],['mv','✥','Move'],['del','✕','Delete this zone']].forEach(([k,t,ti])=>{const h=mkd('zh '+k);h.textContent=t;h.title=ti;h.dataset.z=z.id;h.dataset.h=k;hs[k]=h});
-      d=zdom[z.id]={box,hs}}
-    d.box.hidden=!show;for(const k in d.hs)d.hs[k].hidden=!show;
-    if(!show)return;
-    const x0=Math.min(z.x0,z.x1),x1=Math.max(z.x0,z.x1),y0=Math.min(z.y0,z.y1),y1=Math.max(z.y0,z.y1),a=wp(x0,y1),b=wp(x1,y0),S=d.box.style;
-    S.left=a[0]+'px';S.top=a[1]+'px';S.width=(b[0]-a[0])+'px';S.height=(b[1]-a[1])+'px';
-    const put=(k,x,y)=>{d.hs[k].style.left=x+'px';d.hs[k].style.top=y+'px'};
-    put('tl',a[0],a[1]);put('br',b[0],b[1]);put('mv',(a[0]+b[0])/2,(a[1]+b[1])/2);put('del',b[0],a[1]);
-  });
-};
-
-/* ---- mouse / touch (runs before the pan handler so drawing doesn't pan) ---- */
-window.addEventListener('pointerdown',e=>{
-  if(step!=2||view!='front'||e.button!==0||spaceDown)return;
-  const t=e.target;if(!t.closest)return;
-  const h=t.closest('.zh');
-  if(h){
-    e.preventDefault();e.stopImmediatePropagation();closePop();
-    const z=Z.find(q=>q.id==h.dataset.z);if(!z)return;
-    if(h.dataset.h=='del'){Z=Z.filter(q=>q!==z);zUI();commit();return}
-    const p=toW(e);zdrag={mode:h.dataset.h,z,id:e.pointerId,sx:p.x,sy:p.y,o:{...z}};return}
-  if(zdraw&&vp.contains(t)&&!t.closest('#vtabs,#zoomctl,#histctl,#msg,#pop,.mk')){
-    e.preventDefault();e.stopImmediatePropagation();closePop();
-    const p=toW(e),z={id:++zid,x0:p.x,x1:p.x,y0:p.y,y1:p.y,b:'head'};Z.push(z);
-    zdrag={mode:'new',z,id:e.pointerId}}
-},true);
-window.addEventListener('pointermove',e=>{
-  if(!zdrag||e.pointerId!=zdrag.id)return;
-  const p=toW(e),z=zdrag.z,m=zdrag.mode;
-  if(m=='new'||m=='br'){z.x1=p.x;z.y0=p.y}
-  else if(m=='tl'){z.x0=p.x;z.y1=p.y}
-  else if(m=='mv'){const dx=p.x-zdrag.sx,dy=p.y-zdrag.sy,o=zdrag.o;z.x0=o.x0+dx;z.x1=o.x1+dx;z.y0=o.y0+dy;z.y1=o.y1+dy}
-});
-const zend=e=>{
-  if(!zdrag||e.pointerId!=zdrag.id)return;
-  const z=zdrag.z,m=zdrag.mode;zdrag=null;
-  [z.x0,z.x1]=[Math.min(z.x0,z.x1),Math.max(z.x0,z.x1)];[z.y0,z.y1]=[Math.min(z.y0,z.y1),Math.max(z.y0,z.y1)];
-  if(m=='new'){
-    if(z.x1-z.x0<.03||z.y1-z.y0<.03){Z=Z.filter(q=>q!==z);return}
-    z.b=autoParent(new V((z.x0+z.x1)/2,(z.y0+z.y1)/2,0));
-    msg('Zone added. It moves with “'+z.b+'” (change it in the panel). Draw another or press Done.')}
-  zUI();commit();
-};
-window.addEventListener('pointerup',zend);window.addEventListener('pointercancel',zend);
-
-/* ---- undo / redo / new model ---- */
-{const _s=snap;snap=function(){const o=JSON.parse(_s());o.zones=Z.map(z=>({...z}));return JSON.stringify(o)}}
-{const _r=restore;restore=function(s){_r(s);const d=JSON.parse(s);Z=(d.zones||[]).map(z=>({...z}));zid=Math.max(zid,0,...Z.map(z=>z.id));zUI()}}
-{const _l=loadFile;loadFile=function(f){Z=[];zUI();_l(f)}}
-
-/* ---- skinning: everything inside a zone moves with its bone ---- */
-{const _w=skinWeights;skinWeights=function(g,names,segs){
-  const r=_w(g,names,segs);if(!Z.length)return r;
-  const ps=g.attributes.position,n=ps.count,si=r.si,sw=r.sw,band=.03,hb=Math.max(0,names.indexOf('head'));
-  const zs=Z.map(z=>{const b=names.indexOf(z.b);return{x0:Math.min(z.x0,z.x1),x1:Math.max(z.x0,z.x1),y0:Math.min(z.y0,z.y1),y1:Math.max(z.y0,z.y1),b:b<0?hb:b}});
-  for(let i=0;i<n;i++){
-    const x=ps.getX(i),y=ps.getY(i);let m=null;
-    for(const z of zs){
-      if(x<z.x0-band||x>z.x1+band||y<z.y0-band||y>z.y1+band)continue;
-      const f=sstep(z.x0-band,z.x0,x)*(1-sstep(z.x1,z.x1+band,x))*sstep(z.y0-band,z.y0,y)*(1-sstep(z.y1,z.y1+band,y));
-      if(f<=0)continue;
-      if(!m){m=new Map();for(let j=0;j<4;j++)if(sw[i*4+j]>0)m.set(si[i*4+j],sw[i*4+j])}
-      for(const [k,v] of m)m.set(k,v*(1-f));
-      m.set(z.b,(m.get(z.b)||0)+f)}
-    if(!m)continue;
-    const arr=[...m].sort((a,b)=>b[1]-a[1]).slice(0,4);let sum=0;arr.forEach(a=>sum+=a[1]);if(sum<=0)continue;
-    for(let j=0;j<4;j++){si[i*4+j]=arr[j]?arr[j][0]:0;sw[i*4+j]=arr[j]?arr[j][1]/sum:0}
-  }
-  return r}}
-zUI();
-})();
-
 function zoomFit(){
   if(view=='3d'){persp.position.set(2.2,1.4,3.4);orbit.target.set(0,1,0);return}
   VS[view]={z:1,x:0,y:0};applyView();
@@ -860,7 +815,7 @@ vp.addEventListener('pointerdown',e=>{
   const t=e.target;if(t.closest&&t.closest('#vtabs,#zoomctl,#histctl,#msg,#pop'))return;
   const onMk=!!(t.closest&&t.closest('.mk'));
   if(e.pointerType=='touch'&&!onMk){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){pan=null;pinch=pinchInfo();vp.classList.add('panning');return}}
-  const want=e.button==1||e.button==2||spaceDown||(e.button==0&&!onMk&&!drawMode);
+  const want=e.button==1||e.button==2||spaceDown||(e.button==0&&!onMk&&!drawMode&&!zDraw);
   if(!want)return;
   e.preventDefault();e.stopPropagation();
   pan={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,btn:e.button,sp:spaceDown};vp.classList.add('panning');
@@ -879,7 +834,7 @@ let hist=[],hi=-1;
 function snap(){
   fixPelvis();const p={},r=v=>Math.round(v*1e4)/1e4;
   for(const k in pos)p[k]=[r(pos[k].x),r(pos[k].y),r(pos[k].z)];
-  return JSON.stringify({p,cut:{...cut},zone:{...zone},floor:{...floor},cid,customs:customs.map(c=>({id:c.id,parent:c.parent,keys:c.keys.slice(),mate:c.mate,col:c.col,role:c.role,pin:c.pin,name:c.name,side:c.side,r:c.r,mp:c.manualParent,ln:c.ln,lnL:c.lnL,lnR:c.lnR}))});
+  return JSON.stringify({p,cut:{...cut},zone:{...zone},zs:zshapes.map(s=>s.map(q=>[r(q[0]),r(q[1])])),floor:{...floor},cid,customs:customs.map(c=>({id:c.id,parent:c.parent,keys:c.keys.slice(),mate:c.mate,col:c.col,role:c.role,pin:c.pin,name:c.name,side:c.side,r:c.r,mp:c.manualParent,ln:c.ln,lnL:c.lnL,lnR:c.lnR}))});
 }
 function commit(){
   const s=snap();if(s===hist[hi])return;
@@ -893,9 +848,9 @@ function restore(s){
   d.customs.forEach(c=>{const n={id:c.id,parent:c.parent,keys:[],mate:c.mate,col:c.col,role:c.role,pin:c.pin,name:c.name,side:c.side,r:c.r,manualParent:c.mp,ln:c.ln,lnL:c.lnL,lnR:c.lnR};customs.push(n);
     c.keys.forEach((k,i)=>{n.keys.push(k);mkMarker(k,i+1,'Rig '+c.id+' – point '+(i+1));els[k].style.borderColor=els[k].style.color=c.col})});
   for(const k in d.p)if(pos[k])pos[k].set(d.p[k][0],d.p[k][1],d.p[k][2]);
-  Object.assign(cut,d.cut);Object.assign(zone,d.zone);Object.assign(floor,d.floor);cid=d.cid;
+  Object.assign(cut,d.cut);Object.assign(zone,d.zone);zshapes.length=0;(d.zs||[]).forEach(q=>zshapes.push(q));Object.assign(floor,d.floor);cid=d.cid;
   drawing=did?(customs.find(c=>c.id==did)||null):null;
-  renderCuts();syncGuideUI();refresh();histUI();
+  renderCuts();syncGuideUI();renderZList();refresh();histUI();
 }
 function undo(){if(dragging||hi<=0){if(hi<=0)msg('Nothing left to undo.');return}hi--;restore(hist[hi]);msg('↶ Undone ('+hi+' step'+(hi==1?'':'s')+' back to the start)')}
 function redo(){if(dragging||hi>=hist.length-1){if(hi>=hist.length-1)msg('Nothing to redo.');return}hi++;restore(hist[hi]);msg('↷ Redone')}
@@ -1073,9 +1028,10 @@ function skinWeights(g,names,segs){
   }
   /* head zone + ground base, then keep the 4 strongest bones per vertex */
   const si=new Uint16Array(n*4),sw=new Float32Array(n*4),row=new Float32Array(nb),tv=[0,0,0,0],tb2=[0,0,0,0],band=.04;
+  const ZB=zshapes.filter(s=>s.length>2).map(s=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;s.forEach(q=>{if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]});return{s,x0:x0-band,x1:x1+band,y0:y0-band,y1:y1+band}});
   for(let i=0;i<n;i++){
     p.fromBufferAttribute(ps,i);const o=canon[i]*nb;
-    const wz=zone.on&&hIdx>=0?sstep(zone.neckY-band,zone.neckY+band,p.y)*(1-sstep(zone.hw,zone.hw+.08,Math.abs(p.x-J.head.x))):0;
+    let wz=0;if(zone.on&&hIdx>=0){for(let q=0;q<ZB.length;q++){const z=ZB[q];if(p.x<z.x0||p.x>z.x1||p.y<z.y0||p.y>z.y1)continue;const w=sstep(-band,band,zSigned(z.s,p.x,p.y));if(w>wz)wz=w;if(wz>=1)break}}
     const wf=floor.on?1-sstep(floor.y,floor.y+.03,p.y):0,k=(1-wz)*(1-wf);
     for(let b=0;b<nb;b++)row[b]=W[o+b]*k;
     if(hIdx>=0)row[hIdx]+=wz*(1-wf);row[0]+=wf;
