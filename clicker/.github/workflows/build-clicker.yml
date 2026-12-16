@@ -2,10 +2,13 @@ name: Build AutoClicker.exe
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    paths: ["clicker/**"]
 jobs:
   build:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: clicker
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,4 +19,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: AutoClicker
-          path: dist/AutoClicker.exe
+          path: clicker/dist/AutoClicker.exe
