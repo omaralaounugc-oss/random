@@ -48,6 +48,7 @@ canvas{max-width:100%;max-height:100%;background:#000;touch-action:none}
 #pn input[type=text]{width:100%;margin-top:6px}#pn input[type=color]{width:44px;height:34px;padding:2px}
 .fl{max-height:230px;overflow-y:auto;margin:6px 0;display:flex;flex-direction:column;gap:4px}.fl button{text-align:left;font-size:19px;padding:8px 10px;font-weight:700}.fl button.on{background:var(--a);color:#06281c}#fim{width:100%;margin:4px 0}
 .hint{color:var(--m);font-size:12px;margin:8px 0}
+.rtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.rt{position:relative;aspect-ratio:16/10;border:2px dashed #3a4160;border-radius:12px;display:grid;place-items:center;color:var(--a);font-size:36px;font-weight:300;cursor:pointer;background:#0d1020;overflow:hidden;padding:0;line-height:1}.rt:hover{border-color:var(--a)}.rt.f{border-style:solid;font-size:22px}.rt.sel{border-color:var(--a);box-shadow:0 0 0 2px #00f5a044}.rt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rt .x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:12px;display:grid;place-items:center;z-index:2}.rt .ok{position:absolute;left:4px;bottom:4px;background:#00f5a0;color:#06211a;border-radius:8px;font-size:11px;padding:1px 6px;font-weight:700;z-index:2}
 .split{display:none}
 #ruler{position:sticky;top:0;z-index:2;height:20px;margin-left:84px;background:var(--p);border-bottom:1px solid var(--p2);cursor:col-resize;touch-action:none;overflow:hidden}
 #ruler i{position:absolute;top:0;bottom:0;border-left:1px solid var(--p2);padding:3px 0 0 3px;font-size:10px;font-style:normal;color:var(--m);pointer-events:none}
@@ -63,8 +64,8 @@ header{grid-area:h}#stage{grid-area:st}#ctl{grid-area:ct}#tl{grid-area:tl;height
 #tabs button{padding:7px 2px;font-size:13px;min-width:0}
 }
 
-#aim{position:fixed;inset:0;z-index:9;background:#000b;display:none;align-items:flex-end;justify-content:center;user-select:text;-webkit-user-select:text}#aim.o{display:flex}
-#aib{background:var(--p);width:min(560px,100%);max-height:94vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#aim{position:fixed;inset:0;z-index:44;background:#000b;display:none;align-items:flex-end;justify-content:center;user-select:text;-webkit-user-select:text}#aim.o{display:flex}
+#aib{background:var(--p);width:min(560px,100%);max-height:92vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px))}
 #aib h4{margin:14px 0 6px;font-size:13px;color:var(--a)}#aib textarea{width:100%;background:var(--p2);color:var(--t);border:0;border-radius:8px;padding:8px;font:inherit;resize:vertical;user-select:text}
 #aib .w{width:100%;margin:5px 0}.ok{color:var(--a)}.er{color:#ff7b7b}
 
@@ -72,6 +73,7 @@ header{grid-area:h}#stage{grid-area:st}#ctl{grid-area:ct}#tl{grid-area:tl;height
 #aib::-webkit-scrollbar{width:8px}#aib::-webkit-scrollbar-track{background:transparent}#aib::-webkit-scrollbar-thumb{background:#3a4160;border-radius:8px;border:2px solid var(--p)}#aib::-webkit-scrollbar-thumb:hover{background:var(--a)}
 #aib .ah{position:sticky;top:-12px;z-index:5;display:flex;align-items:center;margin:-12px -14px 0;padding:14px;background:var(--p);border-bottom:1px solid #2f3550}
 #aib .ah b{flex:1;font-size:16px}
+#akl .kc{display:flex;gap:8px;align-items:center;background:var(--p2);border:1px solid #2f3550;border-radius:12px;padding:8px 10px;margin:6px 0}#akl .kc.on{border-color:var(--a);box-shadow:0 0 0 2px #00f5a022}#akl .kc .i{flex:1;min-width:0}#akl .kc b{display:block;font-size:14px}#akl .kc small{color:var(--m);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#akl .kc .bd{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}#akl .kc .bd span{background:#00f5a01a;color:var(--a);border-radius:999px;padding:1px 7px;font-size:11px}#akl .kc button{padding:6px 10px;min-height:34px;font-size:13px;flex:0 0 auto}
 #aib h4{display:flex;align-items:center;gap:8px;margin:18px 0 8px;padding-top:14px;border-top:1px solid #2a3047;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
 #aib .ah+h4{border-top:0;padding-top:0;margin-top:14px}
 #aib input.w,#aib textarea{border:1px solid #373d58}#aib input.w:focus,#aib textarea:focus{outline:0;border-color:var(--a)}
@@ -318,8 +320,37 @@ header{position:relative;z-index:20}
 #atp .pad i{display:block}
 
 </style>
-</head><body>
-<header><b>🎬 Motion Free</b><button id="ttb" class="ttb" type="button" title="Open the TikTok upload page">⬆ TikTok</button><button id="ytb" class="ttb ytb" type="button" title="Open the YouTube upload page">▶ YouTube</button><button id="cpo" class="tkcap" type="button" title="Description + hashtags for this video">📝 Caption</button><button id="atb" class="tkcap" type="button" title="Edit all the text at once: center, size, color">🔠 All text</button><i class="hsp"></i><button id="aib0" title="AI assistant">✨ AI</button><button id="qrb0" title="Quran verses">📖 Quran</button><button id="fxb0" title="Rain, light rays, stars, camera flash and sound effects">🌧 FX</button><button id="vdb0" title="Free sunset and nature videos from Pexels">🎞 Videos</button><button id="un" title="Undo (Ctrl+Z)">↶</button><button id="re" title="Redo (Ctrl+Y)">↷</button><button id="qclr" title="Clear everything">🗑 <span>Clear</span></button>
+<style>#tkm .tkex{margin:10px 0;background:#11152a;border:1px solid #2b3150;border-radius:10px;padding:8px 12px}#tkm .tkex summary{cursor:pointer;font-weight:700;color:var(--t)}#tkm .tkex b{color:var(--a)}
+#tkm .exi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2b3150;font-size:13px;color:var(--m)}#tkm .exi button{background:none;border:0;color:#ff7b7b;cursor:pointer;min-width:32px}
+#tkm #tkexl{max-height:150px;overflow:auto;margin:8px 0;font-size:13px;color:var(--m)}</style><style>.ait{font-size:11px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vmrows{display:grid;gap:8px;margin-top:8px}
+.vmr{display:grid;grid-template-columns:84px 1fr;gap:10px;background:#11152a;border:1px solid var(--line);border-radius:12px;padding:8px}
+.vmr img,.vmr .ph{width:84px;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#000;display:grid;place-items:center;color:#ff7b7b;font-size:11px}
+.vmr .tx{font-weight:700;font-size:13px;unicode-bidi:plaintext;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vmr .wy{color:var(--m);font-size:12px;margin-top:2px}.vmr .bt2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.vmr .bt2 button{padding:6px 10px;min-height:36px}
+#vmev{margin-top:8px}
+#brand{flex:0 0 auto!important;min-width:max-content}header>*{flex-shrink:0}header{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}header .hsp{flex:1 1 0;min-width:0}
+.rsdet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.rsdet .hint{flex:1 1 100%;margin:0}#vmsm{display:block;margin-top:4px}
+#avp{position:fixed;top:64px;right:12px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow-y:auto;z-index:45;background:linear-gradient(180deg,#232842,#1b2033 120px);border:1px solid #3a4166;border-radius:16px;padding:12px;box-shadow:0 14px 50px #000a;display:flex;flex-direction:column;gap:8px}#avp[hidden]{display:none}
+#avp .ath{display:flex;align-items:center;gap:8px}#avp .ath b{flex:1;font-size:16px}#avp .ath small{font-weight:400;color:var(--m);font-size:12px;margin-left:4px}#avp .ath button{flex:none;width:34px;height:34px;padding:0}
+#avp .atl{font-size:12px;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}#avp .atl small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
+#avp .atr{display:flex;gap:8px;align-items:center}#avp .atr select{flex:1;margin:0}#avp input[type=color]{width:50px;height:40px;padding:2px;border-radius:8px;flex:none}
+#avp .atb{width:100%;padding:11px 8px;border:1px solid #373d58;border-radius:12px;font-weight:700;text-align:center}#avp .atb:hover{border-color:var(--a)}#avp .atb small{font-weight:400;color:var(--m);display:block;font-size:11.5px}
+#avp .atr .atb{flex:1;width:auto}
+#avp .sec{border:1px solid #373d58;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#1a1f34}
+#avp .sec .atl{margin:0}
+#avp .row2{display:flex;align-items:center;gap:8px}
+#avp .row2 span.t{flex:none;width:62px;font-size:12px;color:var(--m)}
+#avp .row2 input[type=range]{flex:1;margin:0;accent-color:var(--a);height:28px;cursor:pointer}
+#avp .row2 output{flex:none;min-width:44px;text-align:right;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+#avp .bt{flex:1;padding:10px 4px;border:1px solid #373d58;border-radius:10px;font-weight:800;font-size:15px;text-align:center;touch-action:manipulation;user-select:none}
+#avp .bt:hover{border-color:var(--a)}#avp .bt:active{background:var(--a);color:#06281d}
+#avp .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:150px;margin:0 auto}
+#avp .pad .bt{padding:10px 0;font-size:18px}
+#avp .pad i{display:block}
+#atp .clsw button,#avp .clsw button{width:40px;height:40px}#avp .row2{flex-wrap:wrap}#avp .row2 .bt{min-width:70px}#avp .sec .atl small{display:block}
+</style></head><body>
+<header><b>🎬 Motion Free</b><button id="ttb" class="ttb" type="button" title="Open the TikTok upload page">⬆ TikTok</button><button id="ytb" class="ttb ytb" type="button" title="Open the YouTube upload page">▶ YouTube</button><button id="cpo" class="tkcap" type="button" title="Description + hashtags for this video">📝 Caption</button><button id="atb" class="tkcap" type="button" title="Edit all the text at once: center, size, color">🔠 All text</button><button id="avb" class="tkcap" type="button" title="Edit all the videos at once: fill the screen, size, place, darkness">🎞 All videos</button><i class="hsp"></i><button id="aib0" title="AI assistant">✨ AI</button><button id="qrb0" title="Quran verses">📖 Quran</button><button id="fxb0" title="Rain, light rays, stars, camera flash and sound effects">🌧 FX</button><button id="vdb0" title="Free sunset and nature videos from Pexels">🎞 Videos</button><button id="un" title="Undo (Ctrl+Z)">↶</button><button id="re" title="Redo (Ctrl+Y)">↷</button><button id="qclr" title="Clear everything">🗑 <span>Clear</span></button>
 <select id="ra"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option><option>4:3</option></select><div class="rp" id="rp"><button type="button" id="rpb" aria-label="Screen size"></button><div id="rpl"></div></div>
 <input id="du" type="number" min="1" max="120" step="any" value="5" style="width:56px" title="Duration (s)">
 <input id="bg" type="color" value="#000000" style="width:38px;padding:2px" title="Background">
@@ -372,12 +403,12 @@ header{position:relative;z-index:20}
 <button type="button" id="qclq">🗑 Clear all Quran text</button>
 <p id="qft">Arabic text: Tanzil Project (tanzil.net), Uthmani script, CC BY 3.0. Please check anything you publish against a printed mushaf.</p>
 </div></div></div>
-<div id="aim"><div id="aib"><div class="ah"><b>✨ AI assistant</b><button id="aix">✕</button></div>
-<h4>1 · Connect an AI (any provider)</h4>
+<div id="aim"><div id="aib"><div class="ah"><b>✨ AI assistant</b><button id="aix" class="go" style="padding:8px 14px;min-height:38px">✕ Close</button></div>
+<h4>1 · Your AI keys</h4><div id="akl"></div><div class="hint" id="akh"></div><div class="hint" style="margin-top:12px"><b>＋ Add a key</b> · for example Groq for fast text and Gemini (free) for pictures and sound. You can add several.</div>
 <select id="apv" class="w"><option value="">Auto-detect from my key</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="xai">xAI Grok</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option></select>
 <div style="display:flex;gap:6px;align-items:center"><input id="akey" class="w" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false" style="flex:1"><button type="button" id="akshow" title="Show key" style="flex:0 0 auto;padding:6px 10px">👁</button><button type="button" id="akcopy" title="Copy key" style="flex:0 0 auto;padding:6px 10px">⧉ Copy</button></div>
 <label class="hint"><input type="checkbox" id="arem" style="width:auto"> Remember the key on this device</label>
-<button class="go w" id="achk">Check key</button><div id="ast" class="hint">The key is sent only to the AI company it belongs to.</div>
+<button class="go w" id="achk">Check and add this key</button><div id="ast" class="hint">The key is sent only to the AI company it belongs to.</div>
 <div id="amw" hidden><div class="lb"><b>Model</b><em id="amc"></em><button type="button" id="amr">↻ Re-test</button></div><select id="amd" class="w"></select><div class="hint" id="amh">Only models that really answered a live test just now.</div></div>
 <h4>2 · Sound</h4>
 <button class="w" id="aau">🎵 Choose a sound / voice file</button><button class="w" id="atts">🗣 Make a voice from my text (AI)</button><div id="ain" class="hint">No sound yet.</div>
@@ -396,6 +427,40 @@ header{position:relative;z-index:20}
 <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><select id="aol" class="w" title="Outline around the text" style="flex:1;margin:0"><option value="0">🔲 Outline: none</option><option value="3">🔲 Outline: thin</option><option value="6">🔲 Outline: medium</option><option value="10">🔲 Outline: thick</option><option value="16">🔲 Outline: extra thick</option></select><input type="color" id="aoc" value="#000000" title="Outline color" style="width:46px;height:38px;padding:2px;border-radius:8px;flex:none"></div>
 <div id="aocs" class="clsw"></div>
 <button class="go w" id="afit">Fit text to sound</button><div class="hint" id="amsg">The sound never changes. The text adapts to it.</div><h4>6 · Ask the AI to do it</h4><textarea id="aask" rows="3" placeholder="e.g. Add Surah Al-Ikhlas with a gold glow in 9:16, or: arrange my verses better"></textarea><button class="go w" id="agoask">✨ Do it</button><div id="aaskst" class="hint">The AI can add verses, arrange them, change style, size and timing. Check your key in step 1 first.</div>
+<h4>7 · Pick videos for me</h4>
+<div class="hint">The AI looks at the videos in “My media” and chooses a different one for each part of your video. No video is used twice in one project.</div>
+<select id="vmev" class="w" aria-label="How many different videos"><option value="auto" selected>How many videos: automatic (3 to 6)</option><option value="3">Use 3 different videos</option><option value="4">Use 4 different videos</option><option value="5">Use 5 different videos</option><option value="6">Use 6 different videos</option><option value="1">One video for the whole project</option></select>
+<label class="hint atg"><input type="checkbox" id="vmrp" checked> Repeat a short video to fill its part, so only 3 to 6 videos are used</label>
+<label class="hint atg"><input type="checkbox" id="vmsil" checked> ⚫ Black screen when the reciter is silent, then the video comes back</label>
+<div class="row2"><span class="t">Silence longer than</span><select id="vmsl" class="w"><option value="0.4">0.4 s</option><option value="0.6" selected>0.6 s</option><option value="1">1 s</option><option value="1.5">1.5 s</option></select><button type="button" class="bt" id="vmsb">⚫ Update black screens</button></div><span class="hint" id="vmsm"></span>
+<input id="vmst" class="w" type="text" placeholder="Style or mood (optional), e.g. calm night, ocean" autocomplete="off">
+<label class="hint atg"><input type="checkbox" id="vmnat" checked> Avoid videos that show people</label>
+<label class="hint atg"><input type="checkbox" id="vmdk" checked> Darken the videos a little so the text is easy to read</label>
+<select id="vmlk" class="w" aria-label="Video look"><option value="full">Video look: full screen</option><option value="soft">Video look: soft frame (rounded, fading edges)</option><option value="card">Video look: rounded card with shadow</option><option value="circle">Video look: circle with a ring</option><option value="fit">Video look: fit all, not cropped</option></select>
+<div class="atl"><button type="button" id="vman">✨ Let the AI look at my videos</button><button type="button" id="vmgo" class="go">🎬 Pick videos for me</button></div>
+<div class="hint" id="vmmsg">Add your videos to “My media” first (Add tab → Video).</div><div id="vmrows"></div>
+<h4>7b · Change the video on long words</h4>
+<div class="hint">When the reciter holds a long word and then moves to the next word, the video changes. The text colour (white, gray or black) can change too, so it always stays easy to read. The project always uses only 3 to 6 videos. This works when you press “Pick videos for me”.</div>
+<div class="qchk"><label><input type="checkbox" id="lwon" checked> 🎬 Cut the video when a long word ends</label></div>
+<select id="lwsn" class="w" aria-label="How long is a long word"><option value="1.2">Only very long words (1.2 s or more)</option><option value="0.8" selected>Long words (0.8 s or more)</option><option value="0.5">Medium words too (0.5 s or more)</option></select>
+<select id="lwgap" class="w" aria-label="Fewest seconds between cuts"><option value="2">At least 2 s between cuts</option><option value="3" selected>At least 3 s between cuts</option><option value="5">At least 5 s between cuts</option><option value="8">At least 8 s between cuts</option></select>
+<select id="lwtc" class="w" aria-label="Text colour"><option value="need" selected>Text colour: white / gray / black, change only if hard to read</option><option value="each">Text colour: best of white / gray / black for each video</option><option value="keep">Text colour: never change</option></select>
+<div class="atl"><button type="button" id="lwfind">🔎 Find the long words</button><button type="button" id="lwcol">🎨 Fix text colours now</button></div>
+<div class="hint" id="lwmsg">Add the recitation sound, then press “Find the long words”.</div>
+<h4>8 · Copy a reference video</h4>
+<div class="hint">Tap a + to add a video you like (up to 3). It is only a guide, it is not put in your project. The app checks how it was made (dark, blurry, shaky, over-compressed) and the AI describes its style. Then one button makes your project look similar, but better.</div>
+<input type="file" id="rfile" accept="video/*" multiple hidden><div id="rtiles" class="rtl"></div>
+<div class="atl"><button type="button" id="rgo" class="go" disabled>🔍 Check the reference video</button><button type="button" id="rapply" disabled>🎨 Make my project similar</button></div>
+<div class="hint" id="rmsg">Choose a reference video first.</div><div id="rrep"></div>
+<h4>Beautiful text colour</h4>
+<div class="hint">Pick a lovely, easy-to-read colour for your text. Only white, gray or black. The AI can look at your real picture and choose it for you.</div>
+<select id="rbp" class="w" aria-label="Colour choice"><option value="ai">✨ Let the AI choose: white, gray or black</option><option value="ref">From my reference video (white / gray / black)</option><option value="white">White</option><option value="lgray">Light gray</option><option value="gray">Gray</option><option value="black">Black</option></select>
+<div class="atl"><button type="button" id="rbgo" class="go">🎨 Make the text beautiful</button></div>
+<div class="hint" id="rbmsg">Add some text to the project first.</div>
+<h4>Saved reference styles</h4>
+<div class="hint">Every checked reference video is saved in this browser. You can use it again later without the video.</div>
+<div id="rsaved"></div>
+
 </div></div><input type="file" id="fa" accept="audio/*,video/*" hidden>
 <input type="file" id="fi" accept="image/*" multiple hidden>
 <input type="file" id="fv" accept="video/*,image/*" multiple hidden>
@@ -463,15 +528,64 @@ else{for(let i=0;i<10;i++){const r=i%2?.4:1,a=-Math.PI/2+i*Math.PI/5;cx[i?'lineT
 function HP(l,sc){const x=val(l,'x'),y=val(l,'y'),w=W(l),h=val(l,'h'),a=val(l,'rot')*Math.PI/180,co=Math.cos(a),si=Math.sin(a),f=(u,v)=>[x+u*co-v*si,y+u*si+v*co];
 return{c:[f(-w/2,-h/2),f(w/2,-h/2),f(w/2,h/2),f(-w/2,h/2)],r:f(0,-h/2-48*sc),o:[x,y]}}
 function HH(l){const x=val(l,'x'),y=val(l,'y'),w=W(l),h=val(l,'h'),a=val(l,'rot')*Math.PI/180,co=Math.cos(a),si=Math.sin(a);return[[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0]].map(([hx,hy])=>{const u=hx*w/2,v=hy*h/2;return{hx,hy,p:[x+u*co-v*si,y+u*si+v*co]}})}
+/* ---------- frame: shape, size, soft edge and shadow for videos and images ---------- */
+let FEC=null;
+function frPath(c,x,y,W,H,l){c.beginPath();if(l.shp=='circle')c.ellipse(x+W/2,y+H/2,Math.max(1,W/2),Math.max(1,H/2),0,0,Math.PI*2);
+ else if(l.shp=='round'){const r=Math.max(0,Math.min(W,H)*Math.min(50,l.rr==null?10:l.rr)/100);if(c.roundRect)c.roundRect(x,y,W,H,r);else{c.moveTo(x+r,y);c.arcTo(x+W,y,x+W,y+H,r);c.arcTo(x+W,y+H,x,y+H,r);c.arcTo(x,y+H,x,y,r);c.arcTo(x,y,x+W,y,r);c.closePath()}}
+ else c.rect(x,y,W,H)}
+function drawMed(l,src,w,h,XS){
+ if(!l.shp&&!l.cvr&&!l.vsh&&!l.fe&&!l.bw){cx.drawImage(src,-w/2,-h/2,w,h);return}
+ const sw=src.videoWidth||src.naturalWidth||src.width,sh=src.videoHeight||src.naturalHeight||src.height;if(!sw||!sh)return;
+ const aw=Math.abs(w),ah=Math.abs(h);let sx=0,sy=0,sW=sw,sH=sh;
+ if(l.cvr){const ba=aw/ah,sa=sw/sh;if(sa>ba){sW=sh*ba;sx=(sw-sW)/2}else{sH=sw/ba;sy=(sh-sH)/2}}
+ if(l.fe>0){const s=Math.min(1,1000/Math.max(aw,ah)),tw=Math.max(2,Math.round(aw*s)),th=Math.max(2,Math.round(ah*s));
+  if(!FEC)FEC=document.createElement('canvas');if(FEC.width!=tw||FEC.height!=th){FEC.width=tw;FEC.height=th}
+  const tc=FEC.getContext('2d');tc.setTransform(1,0,0,1,0,0);tc.globalCompositeOperation='source-over';tc.filter='none';tc.clearRect(0,0,tw,th);
+  tc.drawImage(src,sx,sy,sW,sH,0,0,tw,th);
+  const b=Math.min(tw,th)*Math.min(40,l.fe)/100*.5;tc.globalCompositeOperation='destination-in';tc.filter='blur('+b+'px)';tc.fillStyle='#000';
+  frPath(tc,b*1.2,b*1.2,tw-b*2.4,th-b*2.4,l);tc.fill();tc.filter='none';tc.globalCompositeOperation='source-over';
+  cx.save();if(l.vsh>0){cx.shadowColor='rgba(0,0,0,.75)';cx.shadowBlur=l.vsh*XS;cx.shadowOffsetY=l.vsh*.25*XS}
+  cx.drawImage(FEC,0,0,tw,th,-w/2,-h/2,w,h);cx.restore()}
+ else{if(l.vsh>0){cx.save();cx.shadowColor='rgba(0,0,0,.75)';cx.shadowBlur=l.vsh*XS;cx.shadowOffsetY=l.vsh*.25*XS;cx.fillStyle='#000';frPath(cx,-aw/2,-ah/2,aw,ah,l);cx.fill();cx.restore()}
+  cx.save();frPath(cx,-aw/2,-ah/2,aw,ah,l);cx.clip();cx.drawImage(src,sx,sy,sW,sH,-w/2,-h/2,w,h);cx.restore()}
+ if(l.bw>0){cx.save();frPath(cx,-aw/2,-ah/2,aw,ah,l);cx.lineWidth=l.bw;cx.strokeStyle=l.bc||'#ffffff';cx.stroke();cx.restore()}}
+/* presets: how big and what shape. The video is cropped to fill the frame, never stretched. */
+function frApply(l,key){const cw=cv.width,ch=cv.height,port=ch>cw;if(!l.ar)l.ar=Math.abs(l.w/l.h)||16/9;
+ ['shp','rr','fe','vsh','bw','bc','cvr'].forEach(k=>delete l[k]);l.x=cw/2;l.y=ch/2;
+ if(key=='full'){l.w=cw;l.h=ch;l.cvr=1}
+ else if(key=='fit'){const k=Math.min(cw/l.ar,ch);l.w=l.ar*k;l.h=k}
+ else if(key=='card'){l.w=cw*(port?.9:.84);l.h=port?ch*.5:ch*.84;l.shp='round';l.rr=7;l.vsh=22;l.cvr=1}
+ else if(key=='soft'){l.w=cw*(port?.96:.88);l.h=port?ch*.5:ch*.86;l.shp='round';l.rr=14;l.fe=9;l.vsh=0;l.cvr=1}
+ else if(key=='circle'){const S=Math.min(cw*(port?.88:.9),ch*.8);l.w=S;l.h=S;l.shp='circle';l.bw=3;l.bc='#ffffff';l.vsh=18;l.cvr=1}
+ return l}
+function frameUI(s){const cw=cv.width,sz=Math.round(Math.abs(s.w)/cw*100);
+ return'<div class="hint"><b>Frame</b> · the shape and size of this '+(s.type=='vid'?'video':'picture')+'. It is cropped to fit, never stretched.</div>'+
+ '<div class="qlk">'+[['full','⛶ Full screen'],['fit','↔ Fit all'],['card','▭ Card'],['soft','🌫 Soft frame'],['circle','⬤ Circle']].map(([k,n])=>'<button data-frp="'+k+'">'+n+'</button>').join('')+'</div>'+
+ '<div class="qlk">'+[['rect','Square corners'],['round','Rounded'],['circle','Circle / oval']].map(([k,n])=>'<button data-shp="'+k+'" class="'+((s.shp||'rect')==k?'on':'')+'">'+n+'</button>').join('')+'</div>'+
+ '<div class="pr"><label>Size</label><input type="range" id="fr_sz" min="20" max="140" step="1" value="'+sz+'"></div>'+
+ '<div class="pr"><label>Roundness</label><input type="range" id="fr_rr" min="0" max="50" step="1" value="'+(s.rr==null?10:s.rr)+'"></div>'+
+ '<div class="pr"><label>Soft edge</label><input type="range" id="fr_fe" min="0" max="40" step="1" value="'+(s.fe||0)+'"></div>'+
+ '<div class="pr"><label>Shadow</label><input type="range" id="fr_sh" min="0" max="60" step="1" value="'+(s.vsh||0)+'"></div>'+
+ '<div class="pr"><label>Ring</label><input type="range" id="fr_bw" min="0" max="20" step="1" value="'+(s.bw||0)+'"><input type="color" id="fr_bc" value="'+(s.bc||'#ffffff')+'"></div>'}
+document.getElementById('dock').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-frp],[data-shp]');if(!b||!sel)return;
+ if(b.dataset.frp)frApply(sel,b.dataset.frp);else{sel.shp=b.dataset.shp=='rect'?undefined:b.dataset.shp;if(!sel.shp)delete sel.shp;else sel.cvr=1}
+ commit();dockUI()});
+
+/* ===== Alight-Motion style text shadow: on/off, Color, Size, Alpha, Distance, Angle ===== */
+const SHSW=['#000000','#48484a','#8e8e93','#e5e5ea','#ffffff'];
+function shDark(h){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h||''));return !!m&&Math.max(parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16))<70}
+function shRgba(h,a){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(h||'#000000'))||['','00','00','00'];return'rgba('+parseInt(m[1],16)+','+parseInt(m[2],16)+','+parseInt(m[3],16)+','+Math.max(0,Math.min(1,a)).toFixed(2)+')'}
+function shFix(l){let x=l.shx||'#000000';if(shDark(l.c)&&shDark(x))x='#ffffff';l.shc=shRgba(x,(l.sha==null?85:l.sha)/100)}
 function draw(){const XS=window.__EXS||1;cx.setTransform(XS,0,0,XS,0,0);if(XS>1){cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high'}const sc=cv.width/cv.clientWidth;cx.globalAlpha=1;cx.fillStyle=bgc;cx.fillRect(0,0,cv.width,cv.height);
 for(const l of L){if(t<l.s||t>l.e)continue;if(l.type=='sfx')continue;if(l.type=='fx'){if(typeof drawFx=='function'){cx.save();cx.globalAlpha=c(val(l,'op'))*fadeF(l,t);try{drawFx(cx,l,cv.width/XS,cv.height/XS,t)}catch(e){}cx.restore()}continue}cx.save();cx.globalAlpha=c(val(l,'op'))*fadeF(l,t);if(l.bm)cx.globalCompositeOperation=l.bm;cx.translate(val(l,'x'),val(l,'y'));cx.rotate(val(l,'rot')*Math.PI/180);const h=val(l,'h');cx.fillStyle=l.c;
 if(l.type=='text'){const ls=String(l.text).split('\n'),nl=ls.length,fs=nl>1?Math.abs(h)/(nl*1.75):Math.abs(h);cx.direction=/[\u0590-\u08FF]/.test(l.text)?'rtl':'ltr';cx.font=`${(l.f=='Amiri Quran'||l.q)?'':'bold '}${fs}px ${l.f?'"'+l.f+'"':'system-ui'},system-ui,sans-serif`;let n=1;ls.forEach(x=>{n=Math.max(n,cx.measureText(x).width)});const w=l.auto===false?Math.abs(val(l,'w')):n;l._w=w;cx.scale(w/n,1);cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';const yy=i=>(i-(nl-1)/2)*fs*1.75,ow=+l.ow||0,gb=+l.gb||0;
+const tsh=+l.sh||0;if(tsh>0){cx.save();cx.shadowColor=l.shc||'rgba(0,0,0,.85)';cx.shadowBlur=tsh*XS;{const sd=l.shd==null?tsh*.3:+l.shd,sa=(l.sag==null?90:+l.sag)*Math.PI/180;cx.shadowOffsetX=Math.cos(sa)*sd*XS;cx.shadowOffsetY=Math.sin(sa)*sd*XS}ls.forEach((x,i)=>cx.fillText(x,0,yy(i)));cx.restore()}
 if(gb>0){cx.shadowColor=l.gc||l.c;cx.shadowBlur=gb*XS}
 if(ow>0){cx.strokeStyle=l.oc||'#000000';cx.lineWidth=ow*2;ls.forEach((x,i)=>cx.strokeText(x,0,yy(i)))}
 ls.forEach((x,i)=>cx.fillText(x,0,yy(i)));
 if(gb>0)ls.forEach((x,i)=>cx.fillText(x,0,yy(i)))}
 else{const w=val(l,'w');if(l.cr&&(l.type=='img'||l.type=='vid')){const k=l.cr,a=k.l||0,b=k.r||0,u=k.t||0,d=k.b||0;if(a||b||u||d){cx.beginPath();cx.rect(-w/2+w*a/100,-h/2+h*u/100,w*(1-(a+b)/100),h*(1-(u+d)/100));cx.clip()}}
-if(l.type=='img'&&l.img)cx.drawImage(l.img,-w/2,-h/2,w,h);else if(l.type=='vid'){const e=VE[l.id];if(e&&e.readyState>=2)cx.drawImage(e,-w/2,-h/2,w,h)}else if(l.type!='img'){shape(l,w,h);cx.fill()}}cx.restore()}
+if(l.type=='img'&&l.img)drawMed(l,l.img,w,h,XS);else if(l.type=='vid'){const e=VE[l.id];if(e&&e.readyState>=2)drawMed(l,e,w,h,XS)}else if(l.type!='img'){shape(l,w,h);cx.fill()}}cx.restore()}
 if(rec)return;cx.globalAlpha=1;cropGuide(sc);
 if(!L.length){cx.fillStyle='#667';cx.font=`${28*sc}px system-ui`;cx.textAlign='center';cx.fillText('Tap Add below to place a shape, text, image or video',cv.width/2,cv.height/2)}
 if(sel&&sel.type!='fx'&&sel.type!='sfx'&&t>=sel.s&&t<=sel.e){const p=HP(sel,sc);cx.strokeStyle='#00f5a0';cx.lineWidth=2*sc;cx.beginPath();p.c.forEach((q,i)=>cx[i?'lineTo':'moveTo'](q[0],q[1]));cx.closePath();
@@ -502,7 +616,7 @@ const FXL=sel&&(sel.type=='fx'||sel.type=='sfx');if(FXL&&!['add','fx','ly'].incl
 if(tab=='add')h=`<div class="g">${[['rect','▭'],['circle','◯'],['star','★'],['tri','△'],['text','Aa'],['img','🖼'],['vid','🎬'],['xa','🎧'],['snd','🎵'],['fxm','🌧']].map(([k,i])=>`<button data-add="${k}"><span>${i}</span>${k=='img'?'Image':k=='vid'?'Video / Image':NM[k]}</button>`).join('')}</div><div class="hint">🎬 Video / Image: pick videos or pictures (or both). Videos are placed one after another; pictures are added on top and saved in My media.<br>🎧 Extract audio: pick a video or sound file and its audio goes straight into your project.<br>🎵 Sound: use any audio file as the project's sound.<br>🌧 Effects &amp; sounds: rain, camera shutter, thunder, wind, birds and more.</div>`;
 else if(tab=='fx')h=typeof fxDock=='function'?fxDock(sel):'';else if(tab=='tf')h=`<button id="lk" data-lk="1" class="${lk?'on':''}">${lk?'🔗 Width &amp; Height linked (change together)':'Width &amp; Height independent'}</button>`+(sel.type=='text'&&sel.auto===false?'<button id="au" data-auto="1">Reset to auto width</button>':'')+SL.map(([p,n])=>`<div class="pr"><label>${p=='h'&&sel.type=='text'?'Height / Font':n}</label><input type="range" data-p="${p}"><input type="number" class="nu" data-p="${p}"><button class="kf" data-k="${p}" title="Keyframe">◆</button></div>`).join('')+'<div class="hint">◆ turns on animation for that property. Then change it at another time on the timeline.</div>';
 else if(tab=='cr')h=cropUI();
-else if(tab=='st')h=(sel.type=='vid'?`<button data-mute="1" class="${sel.mute?'':'on'}">${sel.mute?'🔇 Video sound is off (tap to turn on)':'🔊 Video sound is on (tap to mute)'}</button><button data-xl="1">🎧 Extract this video's audio into the project</button><div class="pr"><label>Volume</label><input type="range" id="vv" min="0" max="1" step=".01" value="${sel.vol==null?1:sel.vol}"></div><div class="hint"><b>Blend</b> · for real rain, lightning or dust videos filmed on a black background, choose Screen. The black disappears and only the rain shows over your video.</div><div class="qlk">${[['','Normal'],['screen','Screen (hide black)'],['lighten','Lighten'],['overlay','Overlay']].map(([k,n])=>`<button data-bm="${k}" class="${(sel.bm||'')===k?'on':''}">${n}</button>`).join('')}</div><div class="hint">Videos have no color. Use Transform to move or resize, Animate for effects, and drag the ends of the bar on the timeline to trim.</div>`:sel.type=='img'?`<div class="hint"><b>Blend</b> · for real rain, lightning or dust videos filmed on a black background, choose Screen. The black disappears and only the rain shows over your video.</div><div class="qlk">${[['','Normal'],['screen','Screen (hide black)'],['lighten','Lighten'],['overlay','Overlay']].map(([k,n])=>`<button data-bm="${k}" class="${(sel.bm||'')===k?'on':''}">${n}</button>`).join('')}</div><div class="hint">Images have no color.</div>`:`<div class="sw">${COL.map(k=>`<button data-c="${k}" style="background:${k}"></button>`).join('')}<input type="color" id="co" value="${sel.c}"></div>`)+(sel.type=='text'?`<div class="pr"><label>Outline</label><input type="range" id="ow" min="0" max="24" step="1" value="${sel.ow||0}"><input type="color" id="oc" value="${sel.oc||'#000000'}"></div><div class="pr"><label>Glow</label><input type="range" id="gb" min="0" max="80" step="1" value="${sel.gb||0}"><input type="color" id="gc" value="${sel.gc||sel.c}"></div><div class="qlk"><button data-sty="plain">Plain</button><button data-sty="outline">Outline</button><button data-sty="glow">Glow</button><button data-sty="neon">Neon</button><button data-sty="all">Apply to all Quran text</button></div><textarea id="tx" rows="3" spellcheck="false">${sel.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><input type="text" id="fs" placeholder="Search ${FONTS.length+1} fonts…" autocomplete="off"><div class="fl" id="fl"></div><button id="fim" data-fim="1">＋ Import font (.ttf .otf .woff)</button>`:'');
+else if(tab=='st')h=(sel.type=='vid'?`<button data-mute="1" class="${sel.mute?'':'on'}">${sel.mute?'🔇 Video sound is off (tap to turn on)':'🔊 Video sound is on (tap to mute)'}</button><button data-xl="1">🎧 Extract this video's audio into the project</button><div class="pr"><label>Volume</label><input type="range" id="vv" min="0" max="1" step=".01" value="${sel.vol==null?1:sel.vol}"></div><div class="hint"><b>Blend</b> · for real rain, lightning or dust videos filmed on a black background, choose Screen. The black disappears and only the rain shows over your video.</div><div class="qlk">${[['','Normal'],['screen','Screen (hide black)'],['lighten','Lighten'],['overlay','Overlay']].map(([k,n])=>`<button data-bm="${k}" class="${(sel.bm||'')===k?'on':''}">${n}</button>`).join('')}</div><div class="hint">Videos have no color. Use Transform to move or resize, Animate for effects, and drag the ends of the bar on the timeline to trim.</div>`:sel.type=='img'?`<div class="hint"><b>Blend</b> · for real rain, lightning or dust videos filmed on a black background, choose Screen. The black disappears and only the rain shows over your video.</div><div class="qlk">${[['','Normal'],['screen','Screen (hide black)'],['lighten','Lighten'],['overlay','Overlay']].map(([k,n])=>`<button data-bm="${k}" class="${(sel.bm||'')===k?'on':''}">${n}</button>`).join('')}</div><div class="hint">Images have no color.</div>`:`<div class="sw">${COL.map(k=>`<button data-c="${k}" style="background:${k}"></button>`).join('')}<input type="color" id="co" value="${sel.c}"></div>`)+(sel.type=='text'?`<div class="pr"><label>Outline</label><input type="range" id="ow" min="0" max="24" step="1" value="${sel.ow||0}"><input type="color" id="oc" value="${sel.oc||'#000000'}"></div><div class="pr"><label>Glow</label><input type="range" id="gb" min="0" max="80" step="1" value="${sel.gb||0}"><input type="color" id="gc" value="${sel.gc||sel.c}"></div><div class="hint" style="margin:10px 0 4px"><b>Shadow</b> · Color, Size, Alpha, Distance, Angle</div><div class="qlk"><button data-shon="1" class="${(sel.sh||0)>0?'on':''}">Shadow on</button><button data-shon="0" class="${(sel.sh||0)>0?'':'on'}">Off</button></div><div class="pr"><label>Color</label><span class="shsw">${SHSW.map(c=>`<button type="button" data-shk="${c}" title="${c}" style="width:30px;height:30px;border-radius:50%;margin-right:6px;background:${c};border:2px solid ${(sel.shx||'#000000')==c?'var(--a)':'#fff4'}"></button>`).join('')}</span></div><div class="pr"><label>Size</label><input type="range" id="tsh" min="0" max="100" step="1" value="${sel.sh||0}"></div><div class="pr"><label>Alpha</label><input type="range" id="tsa" min="0" max="100" step="1" value="${sel.sha==null?85:sel.sha}"></div><div class="pr"><label>Distance</label><input type="range" id="tsd" min="0" max="60" step="1" value="${sel.shd==null?Math.round((sel.sh||0)*.3):sel.shd}"></div><div class="pr"><label>Angle</label><input type="range" id="tsg" min="0" max="360" step="1" value="${sel.sag==null?90:sel.sag}"></div><div class="qlk"><button data-sty="plain">Plain</button><button data-sty="outline">Outline</button><button data-sty="glow">Glow</button><button data-sty="neon">Neon</button><button data-sty="all">Apply to all Quran text</button></div><textarea id="tx" rows="3" spellcheck="false">${sel.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><input type="text" id="fs" placeholder="Search ${FONTS.length+1} fonts…" autocomplete="off"><div class="fl" id="fl"></div><button id="fim" data-fim="1">＋ Import font (.ttf .otf .woff)</button>`:'')+(sel.type=='vid'||sel.type=='img'?frameUI(sel):'');
 else if(tab=='an')h=fadeUI(sel)+`<div class="g">${ANS.map(([k,n])=>`<button data-an="${k}">${n}</button>`).join('')}<button data-an="clr">Clear animation</button></div>`;
 else h=`<div class="g">${[['dup','Duplicate'],['split','Split at playhead'],['del','Delete'],['up','Bring forward'],['dn','Send back'],['ss','Start here'],['se','End here']].map(([k,n])=>`<button data-ly="${k}">${n}</button>`).join('')}</div>`;
 $('#pn').innerHTML=(!sel&&audSel&&AU.buf&&AU.clips&&AU.clips[AU.ci]?audFadeUI():'')+h;if($('#fl'))fl();sync()}
@@ -527,7 +641,7 @@ if(d.fim){$('#ff').click()}else if(d.f!==undefined){sel.f=d.f=='Default'?'':d.f;
 $('#dock').oninput=e=>{const i=e.target;if(!sel)return;if(i.dataset.p){const p=i.dataset.p;let v=+i.value;if(i.value===''||isNaN(v))return;if(p=='op')v=c(v);else if(p!='x'&&p!='y'&&p!='rot')v=Math.max(1,v);
 const tx=sel.type=='text';if(tx&&sel.auto!==false&&(p=='w'||(p=='h'&&!lk))){sel.w=sel._w||100;sel.auto=false}
 if(lk&&(p=='w'||p=='h')&&!(tx&&sel.auto!==false)){const w0=val(sel,'w'),h0=val(sel,'h'),o=p=='w'?'h':'w',r=p=='w'?h0/w0:w0/h0;setv(sel,o,Math.max(1,v*r))}
-setv(sel,p,v)}else if(i.id=='co')sel.c=i.value;else if(i.id=='ow')sel.ow=+i.value;else if(i.id=='oc')sel.oc=i.value;else if(i.id=='gb')sel.gb=+i.value;else if(i.id=='gc')sel.gc=i.value;else if(i.id=='vv')sel.vol=+i.value;else if(i.id=='tx')sel.text=i.value;else if(i.id=='fs')fl()};
+setv(sel,p,v)}else if(i.id=='co')sel.c=i.value;else if(i.id=='ow')sel.ow=+i.value;else if(i.id=='oc')sel.oc=i.value;else if(i.id=='gb')sel.gb=+i.value;else if(i.id=='gc')sel.gc=i.value;else if(i.id=='tsh'){sel.sh=+i.value;shFix(sel)}else if(i.id=='tsa'){sel.sha=+i.value;shFix(sel)}else if(i.id=='tsd')sel.shd=+i.value;else if(i.id=='tsg')sel.sag=+i.value;else if(i.id=='fr_rr')sel.rr=+i.value;else if(i.id=='fr_fe')sel.fe=+i.value;else if(i.id=='fr_sh')sel.vsh=+i.value;else if(i.id=='fr_bw')sel.bw=+i.value;else if(i.id=='fr_bc')sel.bc=i.value;else if(i.id=='fr_sz'){const r=sel.h/sel.w;sel.w=cv.width*(+i.value)/100;sel.h=sel.w*r}else if(i.id=='vv')sel.vol=+i.value;else if(i.id=='tx')sel.text=i.value;else if(i.id=='fs')fl()};
 $('#dock').onchange=e=>{if(e.target.id=='fs')return;commit();tl();sync()};
 // timeline
 function seek(e,tr){const r=tr.getBoundingClientRect();t=c((e.clientX-r.left)/r.width*dur,0,dur)}
@@ -592,6 +706,10 @@ $('#dock').addEventListener('change',e=>{const i=e.target;if(i.dataset&&i.datase
 $('#dock').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crp]');if(!b||!sel)return;const m=b.dataset.crp;
 if(m=='reset')delete sel.cr;else sel.cr=m=='band'?{t:35,b:30,l:0,r:0}:m=='top'?{t:0,b:50,l:0,r:0}:{t:50,b:0,l:0,r:0};commit();dockUI()});
 function ui(){dockUI();tl()}
+$('#dock').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-shk],[data-shon]');if(!b||!sel)return;
+ if(b.dataset.shk){sel.shx=b.dataset.shk;if(!sel.sh){sel.sh=14;sel.shd=6;sel.sha=85;sel.sag=90}shFix(sel)}
+ else if(b.dataset.shon=='1'){if(!sel.sh)sel.sh=14;if(sel.shd==null)sel.shd=6;if(sel.sha==null)sel.sha=85;if(sel.sag==null)sel.sag=90;shFix(sel)}
+ else sel.sh=0;commit();dockUI()});
 $('#dock').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bm]');if(!b||!sel)return;if(b.dataset.bm)sel.bm=b.dataset.bm;else delete sel.bm;commit();dockUI()});
 // transport
 $('#cut').onclick=()=>cutNow();$('#adel').onclick=()=>delAudPart();
@@ -616,7 +734,7 @@ function addVideoFile(f){return new Promise(done=>{const u=URL.createObjectURL(f
 v.onerror=()=>{URL.revokeObjectURL(u);alert('This browser cannot open "'+f.name+'". MP4 (H.264) or WebM files work best.');done(null)};
 v.onloadedmetadata=()=>{const vw=v.videoWidth||1280,vh=v.videoHeight||720,vd=isFinite(v.duration)&&v.duration>0?v.duration:dur;
 if(!L.length){const r=Object.keys(RT).sort((a,b)=>Math.abs(RT[a][0]/RT[a][1]-vw/vh)-Math.abs(RT[b][0]/RT[b][1]-vw/vh))[0];$('#ra').value=r;$('#ra').onchange()}
-ctx();const s0=Math.min(Math.max(0,...L.filter(x=>x.type=='vid').map(x=>x.e)),119);if(s0+vd>dur){dur=Math.min(120,Math.ceil(s0+vd));$('#du').value=dur}
+ctx();const s0=Math.min(Math.max(0,...L.filter(x=>x.type=='vid').map(x=>x.e)),119);const keepLen=!!(AU.buf||L.some(x=>x.type=='text'));if(!keepLen&&s0+vd>dur){dur=Math.min(120,Math.ceil(s0+vd));$('#du').value=dur}
 const id=uid++,k=Math.min(cv.width/vw,cv.height/vh);VU[id]=u;
 const l={id,type:'vid',name:'Video '+id+' · '+f.name.replace(/\.[^.]+$/,'').slice(0,18),x:cv.width/2,y:cv.height/2,w:vw*k,h:vh*k,rot:0,op:1,c:'#ffffff',text:'',s:s0,e:Math.min(dur,s0+vd),kf:{},vsrc:id,vo:0,vd,vol:1,mute:0};
 L.push(l);t=s0;play=0;commit();sel=null;pick(l);tl();done({l,vd})};v.src=u})}
@@ -665,7 +783,7 @@ addEventListener('resize',ruler);
 const esc=x=>String(x).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';'),msg=h=>$('#amsg').innerHTML=h;
 const AU={buf:null,name:'',peaks:[],file:null},AI={};let srcG=null,ac,ad,src=null,sT=0,sC=0,srcC=null,audSel=0;
 const PV={anthropic:{n:'Anthropic Claude',re:/^sk-ant-[\w-]{20,}$/},openrouter:{n:'OpenRouter',re:/^sk-or-[\w-]{20,}$/},deepseek:{n:'DeepSeek',re:/^sk-[a-f0-9]{32}$/},
-openai:{n:'OpenAI',re:/^sk-(?!ant-|or-)(?![a-f0-9]{32}$)[\w-]{20,}$/},gemini:{n:'Google Gemini',re:/^AIza[\w-]{30,}$/},groq:{n:'Groq',re:/^gsk_\w{20,}$/},xai:{n:'xAI Grok',re:/^xai-[\w-]{20,}$/},mistral:{n:'Mistral',re:/^[A-Za-z0-9]{32}$/}};
+openai:{n:'OpenAI',re:/^sk-(?!ant-|or-)(?![a-f0-9]{32}$)[\w-]{20,}$/},gemini:{n:'Google Gemini',re:/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/},groq:{n:'Groq',re:/^gsk_\w{20,}$/},xai:{n:'xAI Grok',re:/^xai-[\w-]{20,}$/},mistral:{n:'Mistral',re:/^[A-Za-z0-9]{32}$/}};
 const BASE={openai:'https://api.openai.com/v1',anthropic:'https://api.anthropic.com/v1',gemini:'https://generativelanguage.googleapis.com/v1beta',groq:'https://api.groq.com/openai/v1',openrouter:'https://openrouter.ai/api/v1',xai:'https://api.x.ai/v1',mistral:'https://api.mistral.ai/v1',deepseek:'https://api.deepseek.com/v1'};
 const HD=(p,k)=>p=='anthropic'?{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:p=='gemini'?{'x-goog-api-key':k}:{Authorization:'Bearer '+k};
 async function aj(p,k,path,body){const r=await fetch(BASE[p]+path,{method:body?'POST':'GET',headers:{...HD(p,k),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}
@@ -702,12 +820,63 @@ $('#aib').addEventListener('scroll',()=>{$d.querySelectorAll('.cl.o').forEach(x=
 $('#aim').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape'){const o=$d.querySelector('.cl.o');if(o){o.classList.remove('o');$d.querySelectorAll('.cs.op').forEach(x=>x.classList.remove('op'))}else $('#aim').classList.remove('o')}});
 ['apv','agr','amd'].forEach(i=>mkSel($('#'+i)));
 $('#amd').onchange=()=>{AI.m=$('#amd').value;LS.set('mf_am_'+AI.p,AI.m)};$('#amr').onclick=()=>$('#achk').click();
-async function chat(q,max=1500,mm){if(mm)return chat1(q,max,mm);const order=[AI.m,...(AI.ok||[]).filter(x=>x!=AI.m)].slice(0,5);let err;
+async function chat0(q,max=1500,mm){if(mm)return chat1(q,max,mm);const order=[AI.m,...(AI.ok||[]).filter(x=>x!=AI.m)].slice(0,5);let err;
 for(const m of order){try{const r=await chat1(q,max,m);if(m!=AI.m){AI.m=m;const s=$('#amd');s.value=m;s._r()}return r}catch(e){err=e;if(e.status==401||e.status==403)break}}throw err}
 async function chat1(q,max,m){const{p,k}=AI;
 if(p=='anthropic'){const j=await aj(p,k,'/messages',{model:m,max_tokens:max,messages:[{role:'user',content:q}]});return j.content.map(x=>x.text||'').join('')}
 if(p=='gemini'){const j=await aj(p,k,'/models/'+m+':generateContent',{contents:[{parts:[{text:q}]}]});return j.candidates[0].content.parts.map(x=>x.text||'').join('')}
 const j=await aj(p,k,'/chat/completions',{model:m,messages:[{role:'user',content:q}]});return j.choices[0].message.content}
+/* AI with pictures: parts = [{img:'base64 jpeg'},{text:'...'}] */
+const VIS=['openai','anthropic','gemini','openrouter','xai','mistral'];
+async function chatV1(parts,max,m){const{p,k}=AI;
+if(p=='anthropic'){const j=await aj(p,k,'/messages',{model:m,max_tokens:max,messages:[{role:'user',content:parts.map(x=>x.img?{type:'image',source:{type:'base64',media_type:'image/jpeg',data:x.img}}:{type:'text',text:x.text})}]});return j.content.map(x=>x.text||'').join('')}
+if(p=='gemini'){const j=await aj(p,k,'/models/'+m+':generateContent',{contents:[{parts:parts.map(x=>x.img?{inlineData:{mimeType:'image/jpeg',data:x.img}}:{text:x.text})}],generationConfig:{maxOutputTokens:Math.max(max,3000)}});return j.candidates[0].content.parts.map(x=>x.text||'').join('')}
+const j=await aj(p,k,'/chat/completions',{model:m,messages:[{role:'user',content:parts.map(x=>x.img?{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+x.img}}:{type:'text',text:x.text})}]});return j.choices[0].message.content}
+async function chatV0(parts,max=1500){if(!AI.p||!AI.k)throw new Error('Connect an AI first: ✨ AI → step 1');
+if(!VIS.includes(AI.p))throw new Error(PV[AI.p].n+' cannot look at pictures. Use OpenAI, Claude, Gemini, OpenRouter, xAI or Mistral.');
+const order=[AI.m,...(AI.ok||[]).filter(x=>x!=AI.m)].slice(0,4);let err;
+for(const m of order){try{const r=await chatV1(parts,max,m);if(m!=AI.m){AI.m=m;const s=$('#amd');s.value=m;s._r()}return r}catch(e){err=e;if(e.status==401||e.status==403)break}}throw err}
+/* ---------- several AI keys: switch, backup, and pictures go to a key that can see ---------- */
+const KEYS=[];let KA=null;
+const kMask=k=>'••••'+String(k).slice(-4);
+const kCap=a=>({see:VIS.includes(a.p),free:FREEP.includes(a.p),ear:a.p==='gemini'||!!a.stt});
+function kSave(){const r=$('#arem').checked;LS.set('mf_aks',r?JSON.stringify(KEYS):'');LS.set('mf_aka',r&&KA?KA:'')}
+function kRender(){const b=$('#akl'),h=$('#akh');if(!b)return;
+ if(!KEYS.length){b.innerHTML='<div class="hint">No key yet. Add one below.</div>';h.textContent='';return}
+ b.innerHTML=KEYS.map(a=>{const c=kCap(a),on=a.id==KA;return'<div class="kc'+(on?' on':'')+'"><div class="i"><b>'+esc(PV[a.p].n)+(on?' · in use':'')+'</b><small>'+kMask(a.k)+' · '+esc(a.m||'')+'</small><div class="bd">'+(c.free?'<span>🆓 free</span>':'<span>💳 paid</span>')+(c.see?'<span>👁 reads pictures</span>':'')+(c.ear?'<span>🎙 listens</span>':'')+'</div></div>'+(on?'':'<button type="button" data-ku="'+a.id+'">Use</button>')+'<button type="button" data-kd="'+a.id+'" title="Remove this key">🗑</button></div>'}).join('');
+ const act=KEYS.find(x=>x.id==KA),seer=KEYS.find(a=>kCap(a).see);
+ h.textContent=!seer?'No key here can read pictures yet. Add Gemini (free), OpenAI, Claude, OpenRouter, xAI or Mistral to use “Let the AI look at my videos”.':act&&!kCap(act).see?'Pictures are sent to your '+PV[seer.p].n+' key automatically. Other work uses your '+PV[act.p].n+' key.':KEYS.length>1?'If one key runs out of quota, your other keys are tried automatically.':''}
+function kAdd(a){let e=KEYS.find(x=>x.p==a.p&&x.k==a.k);const rec={p:a.p,k:a.k,m:a.m,ok:a.ok||[],oks:a.oks||[],stt:a.stt||'',tts:a.tts||''};
+ if(e)Object.assign(e,rec);else{e={id:'k'+Date.now().toString(36)+KEYS.length,...rec};KEYS.push(e)}KA=e.id;kSave();kRender()}
+function kUse(id,quiet){const a=KEYS.find(x=>x.id==id);if(!a)return;for(const x in AI)delete AI[x];
+ Object.assign(AI,{p:a.p,k:a.k,m:a.m,ok:a.ok||[],oks:a.oks||[],stt:a.stt||'',tts:a.tts||''});KA=id;
+ const l=(a.oks&&a.oks.length?a.oks:(a.ok||[]).map(i=>({id:i,ms:0}))).filter(o=>o&&o.id);if(l.length){fillModels(l,l.some(o=>o.id==a.m)?a.m:l[0].id);$('#amw').hidden=false}
+ if(!quiet)$('#ast').innerHTML='<span class="ok">✓ Now using '+esc(PV[a.p].n)+'.</span>';kSave();kRender()}
+function kDel(id){const i=KEYS.findIndex(x=>x.id==id);if(i<0)return;const was=id==KA;KEYS.splice(i,1);
+ if(was){if(KEYS.length)kUse(KEYS[0].id);else{KA=null;for(const x in AI)delete AI[x];$('#amw').hidden=true;$('#ast').textContent='No key. Add one below.'}}kSave();kRender()}
+async function swapKey(a,fn){const sv={...AI};for(const x in AI)delete AI[x];Object.assign(AI,{p:a.p,k:a.k,m:a.m,ok:a.ok||[],stt:a.stt,tts:a.tts});
+ try{return await fn()}finally{for(const x in AI)delete AI[x];Object.assign(AI,sv);try{const s=$('#amd');if(AI.m){s.value=AI.m;s._r()}}catch(e){}}}
+const kRetry=e=>!!e&&(e.status===401||e.status===402||e.status===403||e.status===429||e.status>=500||e instanceof TypeError||/quota|limit|credit|too long/i.test(e.message||''));
+const kSame=(a,b)=>!!a&&!!b&&a.p==b.p&&a.k==b.k;
+async function chat(q,max,mm){try{return await chat0(q,max,mm)}catch(e){if(mm||!kRetry(e))throw e;
+ for(const a of KEYS.filter(x=>!kSame(x,AI))){try{const r=await swapKey(a,()=>chat0(q,max));toast('Used your '+PV[a.p].n+' key as a backup.');return r}catch(e2){}}throw e}}
+async function chatV(parts,max=1500){let first=null;
+ if(AI.p&&AI.k&&VIS.includes(AI.p)){try{return await chatV0(parts,max)}catch(e){if(!kRetry(e))throw e;first=e}}
+ const alt=KEYS.filter(a=>kCap(a).see&&!kSame(a,AI)).sort((a,b)=>(b.p=='gemini')-(a.p=='gemini'));
+ for(const a of alt){try{return await swapKey(a,()=>chatV0(parts,max))}catch(e2){first=first||e2;if(!kRetry(e2))break}}
+ if(first)throw first;return chatV0(parts,max)}
+setTimeout(()=>{
+ $('#akl').onclick=e=>{const u=e.target.closest('[data-ku]'),d=e.target.closest('[data-kd]');if(u)kUse(u.dataset.ku);else if(d)kDel(d.dataset.kd)};
+ const a0=$('#achk').onclick;
+ $('#achk').onclick=async()=>{const prev=KEYS.find(x=>x.id==KA);await a0();
+  if(AI.p&&AI.k){kAdd(AI);$('#akey').value='';LS.set('mf_ak','');$('#ast').insertAdjacentHTML('beforeend','<br><span class="ok">✓ Saved in your key list. You can add another key now.</span>')}
+  else if(prev){kUse(prev.id,true);$('#ast').insertAdjacentHTML('beforeend','<br><span class="hint">Your '+esc(PV[prev.p].n)+' key is still in use.</span>')}};
+ $('#amd').addEventListener('change',()=>{const a=KEYS.find(x=>x.id==KA);if(a&&AI.m){a.m=AI.m;kSave();kRender()}});
+ $('#arem').addEventListener('change',kSave);
+ try{const s=JSON.parse(LS.get('mf_aks')||'[]');if(Array.isArray(s))s.forEach(a=>{if(a&&a.p&&a.k&&PV[a.p])KEYS.push(a)});
+  if(KEYS.length){$('#arem').checked=true;$('#akey').value='';const ka=LS.get('mf_aka');kUse(KEYS.some(x=>x.id==ka)?ka:KEYS[0].id,true);$('#ast').textContent='Your saved keys are ready.'}else kRender()}catch(e){kRender()}
+},0);
+
 $('#aib0').onclick=()=>$('#aim').classList.add('o');$('#aix').onclick=()=>$('#aim').classList.remove('o');$('#aim').addEventListener('click',e=>{if(e.target.id=='aim')$('#aim').classList.remove('o')});document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#aim').classList.remove('o')});
 {const sk=LS.get('mf_ak');if(sk){$('#akey').value=sk;$('#arem').checked=true}}
 if($('#akshow')){$('#akshow').onclick=()=>{const i=$('#akey');const sh=i.type=='password';i.type=sh?'text':'password';$('#akshow').textContent=sh?'🙈':'👁'}}
@@ -722,7 +891,7 @@ for(const p of cs){st.textContent='Checking '+PV[p].n+'…';let step=0;
 try{const v=await vcheck(p,k);step=1;if(!v.cands.length)throw new Error('No chat models found on this key');Object.assign(AI,{p,k,m:v.cands[0],ok:[]});
 const pr=await probe(p,k,v.cands,(a,b)=>st.textContent='Testing models… '+a+' / '+b);
 if(!pr.ok.length)throw new Error('None of the '+v.cands.length+' models answered. The free quota may be used up, so try again later.');
-const sv=LS.get('mf_am_'+p),pick=pr.ok.find(o=>o.id==sv)||pr.ok[0];AI.m=pick.id;AI.ok=pr.ok.map(o=>o.id);fillModels(pr.ok,pick.id);
+const sv=LS.get('mf_am_'+p),pick=pr.ok.find(o=>o.id==sv)||pr.ok[0];AI.m=pick.id;AI.ok=pr.ok.map(o=>o.id);AI.oks=pr.ok;fillModels(pr.ok,pick.id);
 const ids=v.ids;AI.stt=p=='openai'?(ids.includes('whisper-1')?'whisper-1':''):p=='groq'?(ids.find(i=>/whisper-large-v3-turbo/.test(i))||ids.find(i=>/whisper/.test(i))||''):'';AI.tts=p=='openai'?(ids.includes('tts-1')?'tts-1':''):'';
 out='<span class="ok">✓ Real '+PV[p].n+' key, accepted</span><br><span class="ok">✓ '+pr.ok.length+(FREEP.includes(p)?' free':' working')+' model'+(pr.ok.length>1?'s':'')+' found, using '+esc(pick.id)+' ('+pick.ms+' ms)</span>'+(FREEP.includes(p)?'':'<br><span class="er">⚠ '+PV[p].n+' has no free API models. Usage is billed to your key.</span>')+(pr.fail?'<br><span class="hint">• '+pr.fail+' skipped (not free on this key, retired, or not for chat)</span>':'')+'<br>'+(AI.stt?'<span class="ok">✓ Can listen to sound and get exact word timing</span>':'<span class="hint">• This key can’t transcribe sound, so text is fitted by analysing the sound itself</span>')+'<br>'+(AI.tts?'<span class="ok">✓ Can make a voice from text</span>':'<span class="hint">• No text-to-voice with this key</span>');break}
 catch(e){const s=e.status;for(const x in AI)delete AI[x];$('#amw').hidden=true;
@@ -749,8 +918,10 @@ P.innerHTML='<div class="ath"><b>🔠 Edit all text<small id="apn"></small></b><
 '<div class="pad"><i></i><button type="button" class="bt" id="at2u">▲</button><i></i><button type="button" class="bt" id="at2l">◀</button><button type="button" class="bt" id="at2c" title="Center">⊙</button><button type="button" class="bt" id="at2r">▶</button><i></i><button type="button" class="bt" id="at2d">▼</button><i></i></div>'+
 '<div class="row2"><span class="t">Left ↔ Right</span><input type="range" id="at2x" min="0" max="100" value="50"><output id="at2xo">50%</output></div>'+
 '<div class="row2"><span class="t">Up ↕ Down</span><input type="range" id="at2y" min="0" max="100" value="50"><output id="at2yo">50%</output></div></div>'+
-'<div class="atl">Change color<small>tap a color or pick your own</small></div><div class="clsw" id="apw"></div>'+
-'<div class="atr"><input type="color" id="apk" value="#ffffff" title="Pick any color"><button type="button" class="atb" id="apo">↩ Original color</button></div>';
+'<div class="sec"><div class="atl">Neon glow<small>all text together</small></div><div class="row2"><span class="t">Strength</span><input type="range" id="neonr" min="0" max="100" value="0"><output id="neono">0</output></div><div class="hint" style="margin:0">0 = no neon, 100 = very strong</div></div>'+
+'<div class="sec"><div class="atl">Shadow<small>all text together</small></div><div class="row2"><button type="button" class="bt" data-sho="1">Shadow on</button><button type="button" class="bt" data-sho="0">Off</button></div><div class="row2"><span class="t">Color</span><span class="shsw2" id="shsw"></span></div><div class="row2"><span class="t">Size</span><input type="range" id="shs_s" min="0" max="100" value="14"><output id="shs_so">14</output></div><div class="row2"><span class="t">Alpha</span><input type="range" id="shs_a" min="0" max="100" value="85"><output id="shs_ao">85</output></div><div class="row2"><span class="t">Distance</span><input type="range" id="shs_d" min="0" max="60" value="6"><output id="shs_do">6</output></div><div class="row2"><span class="t">Angle</span><input type="range" id="shs_g" min="0" max="360" value="90"><output id="shs_go">90</output></div></div>'+
+'<div class="atl">Text color<small>white, gray or black</small></div><div class="clsw" id="apw"></div>'+
+'<div class="atr"><input type="color" id="apk" value="#ffffff" hidden><button type="button" class="atb" id="apo">↩ Original color</button></div>';
 document.body.appendChild(P);
 const g$=id=>document.getElementById(id);
 const TL=()=>L.filter(l=>l.type=='text');
@@ -781,11 +952,27 @@ G.forEach(g=>{const[a,b]=ext(g),gc=(a+b)/2,rg=H/(fsOf(g[0])||H);
 g.forEach(l=>{const r=H/(fsOf(l)||H);mv(l,'x',(l.x-gc)*(rg-1));scl(l,'h',r);if(l.auto===false)scl(l,'w',r);if(+l.ow)l.ow=+l.ow*r;if(+l.gb)l.gb=+l.gb*r})});
 if(hasQ())try{refit()}catch(e){}
 done('All text is now the same size, as big as fits ('+Math.round(H)+' px).')}
-function setColor(c,commitNow){const T=TL();if(!T.length){toast('There is no text yet.','er');return}T.forEach(l=>{if(l.c0===undefined)l.c0=l.c;l.c=c});if(commitNow)done('All text is now '+c+'.');else{try{draw()}catch(e){}}}
-function origColor(){const T=TL().filter(l=>l.c0!==undefined);if(!T.length){toast('The colors are already the original ones.');return}T.forEach(l=>{l.c=l.c0;delete l.c0});done('Original colors back.')}
-const C=[['#ffffff','White'],['#000000','Black'],['#ffd400','Yellow'],['#d4af37','Gold'],['#ff9500','Orange'],['#ff3b30','Red'],['#ff2d92','Pink'],['#af52de','Purple'],['#0a84ff','Blue'],['#00c8ff','Sky blue'],['#00f5a0','Green'],['#34c759','Light green'],['#8e8e93','Grey']];
+function setColor(c,commitNow){const T=TL();if(!T.length){toast('There is no text yet.','er');return}T.forEach(l=>{if(l.c0===undefined)l.c0=l.c;l.c=c;if(isDarkHex(c)){if(l.ow0===undefined)l.ow0=l.ow||0;l.ow=0}else if(l.ow0!==undefined){l.ow=l.ow0;delete l.ow0}if(l.sh)shFix(l)});if(commitNow)done('All text is now '+c+'.');else{try{draw()}catch(e){}}}
+function origColor(){const T=TL().filter(l=>l.c0!==undefined);if(!T.length){toast('The colors are already the original ones.');return}T.forEach(l=>{l.c=l.c0;delete l.c0;if(l.ow0!==undefined){l.ow=l.ow0;delete l.ow0}if(l.sh)shFix(l)});done('Original colors back.')}
+const C=[['#ffffff','White'],['#e5e5ea','Light gray'],['#8e8e93','Gray'],['#48484a','Dark gray'],['#000000','Black']];
 C.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.title=n;b.style.background=c;b.onclick=()=>{g$('apk').value=c;setColor(c,true)};g$('apw').appendChild(b)});
 g$('apk').addEventListener('input',e=>setColor(e.target.value,false));g$('apk').addEventListener('change',e=>setColor(e.target.value,true));
+try{window.__neon=Math.max(0,Math.min(100,+(localStorage.getItem('mf_neon')||0)||0))}catch(e){window.__neon=0}
+const nr=g$('neonr'),no=g$('neono');nr.value=window.__neon;no.textContent=window.__neon;
+function applyNeon(v){const T=TL();T.forEach(l=>{if(!v){l.gb=0}else{const lt=/^#[0-9a-f]{6}$/i.test(String(l.c||''))&&(window.__ref?window.__ref.rLum(window.__ref.rH2R(l.c)):1)>.4;l.gc=lt?l.c:'#ffffff';l.gb=+(v*.4).toFixed(1)}})}
+nr.addEventListener('input',()=>{const v=+nr.value;window.__neon=v;no.textContent=v;applyNeon(v);try{draw()}catch(e){}});
+nr.addEventListener('change',()=>{const v=+nr.value;try{localStorage.setItem('mf_neon',String(v))}catch(e){}if(!TL().length){toast('Neon '+v+' saved for new colours. There is no text yet.');return}done('Neon '+v+(v?'':' (off)')+'.')});
+const isDarkHex=shDark;
+const SD={on:0,size:14,alpha:85,dist:6,ang:90,col:'#000000'};try{Object.assign(SD,JSON.parse(localStorage.getItem('mf_shs')||'{}'))}catch(e){}window.__shs=SD;
+const shSave=()=>{try{localStorage.setItem('mf_shs',JSON.stringify(SD))}catch(e){}};
+function shUI(){const m={shs_s:['size','shs_so'],shs_a:['alpha','shs_ao'],shs_d:['dist','shs_do'],shs_g:['ang','shs_go']};for(const id in m){g$(id).value=SD[m[id][0]];g$(m[id][1]).textContent=SD[m[id][0]]}
+ P.querySelectorAll('[data-sho]').forEach(b=>b.style.borderColor=(+b.dataset.sho==SD.on)?'var(--a)':'');P.querySelectorAll('#shsw button').forEach(b=>b.style.borderColor=(b.dataset.c==SD.col)?'var(--a)':'#fff4')}
+SHSW.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.title=c;b.style.cssText='width:30px;height:30px;border-radius:50%;margin-right:6px;border:2px solid #fff4;background:'+c;b.onclick=()=>{SD.col=c;SD.on=1;shSave();shUI();shAll(true)};g$('shsw').appendChild(b)});
+function shAll(commitNow){TL().forEach(l=>{if(SD.on){l.sh=SD.size;l.sha=SD.alpha;l.shd=SD.dist;l.sag=SD.ang;l.shx=SD.col;shFix(l)}else l.sh=0});if(commitNow){if(!TL().length){toast('Shadow saved for new colours. There is no text yet.');return}done(SD.on?'Shadow on.':'Shadow off.')}else{try{draw()}catch(e){}}}
+P.querySelectorAll('[data-sho]').forEach(b=>b.onclick=()=>{SD.on=+b.dataset.sho;if(SD.on&&!SD.size)SD.size=14;shSave();shUI();shAll(true)});
+[['shs_s','size'],['shs_a','alpha'],['shs_d','dist'],['shs_g','ang']].forEach(([id,k])=>{const el=g$(id);el.addEventListener('input',()=>{SD[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=el.value;if(!SD.on&&k!='ang'){SD.on=1}shUI0();shAll(false)});el.addEventListener('change',()=>{shSave();shAll(true)})});
+function shUI0(){P.querySelectorAll('[data-sho]').forEach(b=>b.style.borderColor=(+b.dataset.sho==SD.on)?'var(--a)':'')}
+shUI();
 g$('apc').onclick=fitCenter;g$('aps').onclick=fitSize;g$('apo').onclick=origColor;g$('apx').onclick=()=>P.hidden=true;
 /* ---- easy size + place controls ---- */
 const gq=id=>g$(id);
@@ -815,7 +1002,54 @@ b.addEventListener('pointerdown',e=>{e.preventDefault();if(noText())return;go();
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))}
 hold('at2u',0,-1);hold('at2d',0,1);hold('at2l',-1,0);hold('at2r',1,0);
 gq('at2c').onclick=()=>{if(noText())return;const B=blockBox();moveAll(cv.width/2-B.cx,cv.height/2-B.cy);redraw();finish()};
-g$('atb').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden){cnt();syncPos()}};
+g$('atb').onclick=()=>{P.hidden=!P.hidden;const o=document.getElementById('avp');if(!P.hidden&&o)o.hidden=true;if(!P.hidden){cnt();syncPos()}};
+})();
+
+/* ===== edit ALL videos at once: look / size / place / darkness ===== */
+(function(){
+const V=document.createElement('div');V.id='avp';V.hidden=true;
+V.innerHTML='<div class="ath"><b>🎞 Edit all videos<small id="avn"></small></b><button type="button" id="avx" aria-label="Close">✕</button></div>'+
+'<div class="atl">Look<small>all videos together</small></div>'+
+'<div class="row2"><button type="button" class="bt" data-vl="full">⛶ Fill screen</button><button type="button" class="bt" data-vl="fit">↔ Fit all</button></div>'+
+'<div class="row2"><button type="button" class="bt" data-vl="card">▭ Card</button><button type="button" class="bt" data-vl="soft">🌫 Soft</button><button type="button" class="bt" data-vl="circle">⬤ Circle</button></div>'+
+'<div class="sec"><div class="atl">Size<small>all videos together</small></div><div class="row2"><button type="button" class="bt" id="av_sm">A −</button><button type="button" class="bt" id="av_sp">A +</button></div></div>'+
+'<div class="sec"><div class="atl">Place<small>all videos together</small></div><div class="pad"><i></i><button type="button" class="bt" id="av_u">▲</button><i></i><button type="button" class="bt" id="av_l">◀</button><button type="button" class="bt" id="av_c" title="Center">⊙</button><button type="button" class="bt" id="av_r">▶</button><i></i><button type="button" class="bt" id="av_d">▼</button><i></i></div></div>'+
+'<div class="sec"><div class="atl">Style<small>all videos together</small></div><div class="row2"><button type="button" class="bt" data-vs="rect">Square corners</button><button type="button" class="bt" data-vs="round">Rounded</button><button type="button" class="bt" data-vs="circle">Circle / oval</button></div>'+
+'<div class="row2"><span class="t">Size</span><input type="range" id="vs_sz" min="20" max="140" value="100"><output id="vs_szo">100%</output></div>'+
+'<div class="row2"><span class="t">Roundness</span><input type="range" id="vs_rr" min="0" max="50" value="10"><output id="vs_rro">10</output></div>'+
+'<div class="row2"><span class="t">Soft edge</span><input type="range" id="vs_fe" min="0" max="40" value="0"><output id="vs_feo">0</output></div>'+
+'<div class="row2"><span class="t">Shadow</span><input type="range" id="vs_sh" min="0" max="60" value="0"><output id="vs_sho">0</output></div>'+
+'<div class="row2"><span class="t">Ring</span><input type="range" id="vs_bw" min="0" max="20" value="0"><output id="vs_bwo">0</output></div>'+
+'<div class="row2"><span class="t">Ring color</span><button type="button" class="bt" data-vbc="#ffffff">White</button><button type="button" class="bt" data-vbc="#8e8e93">Gray</button><button type="button" class="bt" data-vbc="#000000">Black</button></div></div>'+
+'<div class="sec"><div class="atl">Darken<small>makes the text easier to read</small></div><div class="row2"><span class="t">Darkness</span><input type="range" id="av_dk" min="0" max="80" value="0"><output id="av_dko">0%</output></div></div>';
+document.body.appendChild(V);
+const g$=id=>document.getElementById(id),VL=()=>L.filter(l=>l.type=='vid');
+const none=()=>{if(!VL().length){toast('There are no videos on the timeline yet.','er');return true}return false};
+const cnt=()=>{const n=VL().length;g$('avn').textContent=' · '+n+' video'+(n==1?'':'s')};
+const mv=(l,p,d)=>{l[p]=(+l[p]||0)+d;(l.kf&&l.kf[p]||[]).forEach(k=>k.v+=d)};
+const scl=(l,p,f)=>{if(l[p]==null)return;l[p]*=f;(l.kf&&l.kf[p]||[]).forEach(k=>k.v*=f)};
+const redraw=()=>{try{draw()}catch(e){}};
+const fin=()=>{commit();ui();try{tl()}catch(e){}cnt()};
+const SL=[['vs_sz','sz'],['vs_rr','rr'],['vs_fe','fe'],['vs_sh','vsh'],['vs_bw','bw']];
+function syncSt(){const v=VL()[0];if(!v)return;const val={sz:Math.round(Math.abs(v.w)/cv.width*100),rr:v.rr==null?10:v.rr,fe:v.fe||0,vsh:v.vsh||0,bw:v.bw||0};SL.forEach(([id,k])=>{g$(id).value=val[k];g$(id+'o').textContent=val[k]+(k=='sz'?'%':'')});document.querySelectorAll('[data-vs]').forEach(b=>b.style.borderColor=(b.dataset.vs==(v.shp||'rect'))?'var(--a)':'')}
+SL.forEach(([id,k])=>{const el=g$(id);el.addEventListener('input',()=>{if(none()){return}const x=+el.value;g$(id+'o').textContent=x+(k=='sz'?'%':'');VL().forEach(l=>{if(k=='sz'){const r=l.h/l.w;l.w=cv.width*x/100;l.h=l.w*r}else l[k]=x});redraw()});el.addEventListener('change',()=>{if(VL().length)fin()})});
+document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{if(none())return;VL().forEach(l=>{if(b.dataset.vs=='rect')delete l.shp;else{l.shp=b.dataset.vs;l.cvr=1}});fin();redraw();syncSt()});
+document.querySelectorAll('[data-vbc]').forEach(b=>b.onclick=()=>{if(none())return;VL().forEach(l=>{l.bc=b.dataset.vbc;if(!l.bw)l.bw=3});fin();redraw();syncSt()});
+function syncDk(){const v=VL()[0];const d=v?Math.round((1-(v.op==null?1:v.op))*100):0;g$('av_dk').value=d;g$('av_dko').textContent=d+'%'}
+document.querySelectorAll('[data-vl]').forEach(b=>b.onclick=()=>{if(none())return;VL().forEach(l=>frApply(l,b.dataset.vl));fin();redraw();syncSt();toast('All videos: '+b.textContent.trim()+'.')});
+const stepSize=r=>{if(none())return;VL().forEach(l=>{scl(l,'w',r);scl(l,'h',r)});redraw();fin();syncSt()};
+g$('av_sm').onclick=()=>stepSize(1/1.1);g$('av_sp').onclick=()=>stepSize(1.1);
+function hold(id,fx,fy){const b=g$(id);let t1=0,t2=0,moved=false;
+ const go=()=>{VL().forEach(l=>{if(fx)mv(l,'x',fx*cv.width*.01);if(fy)mv(l,'y',fy*cv.height*.01)});moved=true;redraw()};
+ const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=0;if(moved){moved=false;fin()}};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(none())return;go();t1=setTimeout(()=>{t2=setInterval(go,50)},350)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))}
+hold('av_u',0,-1);hold('av_d',0,1);hold('av_l',-1,0);hold('av_r',1,0);
+g$('av_c').onclick=()=>{if(none())return;VL().forEach(l=>{l.x=cv.width/2;l.y=cv.height/2});redraw();fin()};
+g$('av_dk').addEventListener('input',e=>{if(none()){e.target.value=0;return}const d=+e.target.value;VL().forEach(l=>{l.op=1-d/100});g$('av_dko').textContent=d+'%';redraw()});
+g$('av_dk').addEventListener('change',()=>{if(VL().length)fin()});
+g$('avx').onclick=()=>V.hidden=true;
+g$('avb').onclick=()=>{V.hidden=!V.hidden;if(!V.hidden){const o=g$('atp');if(o)o.hidden=true;cnt();syncDk();syncSt()}};
 })();
 $('#aau').onclick=()=>$('#fa').click();
 $('#fa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Loading sound…');try{await setAudio(await f.arrayBuffer(),f.name);AU.file=f;msg('Sound ready. Now add or write the text, then press Fit.');toast('Sound added: '+f.name)}catch(x){msg('<span class="er">Could not read that file as sound.</span>')}};
@@ -870,7 +1104,7 @@ function capFont(tx){if(!ARB(tx)||QMODE()==='n')return '';try{const f=localStora
 const capCss=(f,h)=>(f=='Amiri Quran'?'':'bold ')+h+'px '+(f?'"'+f+'"':'system-ui')+',system-ui,sans-serif';
 const capOl=()=>{const o=+(($('#aol')||{}).value||0);return o?{ow:Math.max(1,Math.round(o*cv.width/720)),oc:($('#aoc')||{}).value||'#000000'}:{}};
 const capCol=()=>($('#atc')||{}).value||'#ffffff';
-(function(){const C=[['#ffffff','White'],['#000000','Black'],['#ffd400','Yellow'],['#d4af37','Gold'],['#ff9500','Orange'],['#ff3b30','Red'],['#ff2d92','Pink'],['#af52de','Purple'],['#0a84ff','Blue'],['#00c8ff','Sky blue'],['#00f5a0','Green'],['#34c759','Light green'],['#8e8e93','Grey']];
+(function(){const C=[['#ffffff','White'],['#e5e5ea','Light gray'],['#8e8e93','Gray'],['#48484a','Dark gray'],['#000000','Black']];
 const mk=(hid,iid)=>{const h=$(hid),inp=$(iid);if(!h||!inp)return;const mark=()=>h.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c==inp.value.toLowerCase()));
 C.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.title=n;b.dataset.c=c;b.style.background=c;b.onclick=()=>{inp.value=c;inp.dispatchEvent(new Event('input',{bubbles:true}));mark()};h.appendChild(b)});inp.addEventListener('input',mark);mark()};
 mk('#atcs','#atc');mk('#aocs','#aoc')})();
@@ -1196,7 +1430,23 @@ case 'undo':ld(hi-1);done++;break;
 case 'deselect':pick(null);done++;break}}catch(e){}}
 el.innerHTML='<span class="ok">✓</span> '+esc(j.reply||(done?'Done.':'Nothing changed.'));
 if(done&&Q('aim').classList.contains('o'))Q('aim').classList.remove('o')}
-const qclose=()=>Q('qpk').classList.remove('o');
+window.qAddX=async x=>addIt(normP(x));
+async function qWav(B,len){const sr=16000,n=Math.ceil(len*sr),oc=new OfflineAudioContext(1,n,sr),sc=oc.createBufferSource();sc.buffer=B;sc.connect(oc.destination);sc.start(0,0,len);
+ const r=await oc.startRendering(),f=r.getChannelData(0),ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ const u=new Uint8Array(ab);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)}
+window.qIdent=async()=>{if(!D&&!init())throw new Error('Quran text not loaded');if(!AU.buf)throw new Error('Add the recitation sound first.');
+ const data=await qWav(AU.buf,Math.min(150,AU.buf.duration)),sl=D.s.map(x=>x[0]+'='+x[2]+'('+x[5]+')').join(', ');
+ const pr='The audio is a recitation of the Quran. Identify the surah and the verse numbers that are recited. The recording may start in the middle of a verse and may stop before a verse ends: give the first and the last verse it touches.\nSurahs (number=name(verses)): '+sl+'\nReply with ONLY JSON: {"surah":n,"from":n,"to":n,"confidence":0-100}. If you do not recognise it, use confidence 0. Never guess.';
+ const ms=[AI.m,...(AI.ok||[])].filter((m,i,a)=>m&&/gemini/i.test(m)&&a.indexOf(m)==i).slice(0,4);if(!ms.length)ms.push(AI.m);let last;
+ for(const m of ms){for(let k=0;k<3;k++){try{const j=await aj('gemini',AI.k,'/models/'+m+':generateContent',{contents:[{parts:[{inlineData:{mimeType:'audio/wav',data}},{text:pr}]}],generationConfig:{maxOutputTokens:600,temperature:0}});
+   const tx=j.candidates[0].content.parts.map(x=>x.text||'').join(''),mm=/\{[\s\S]*\}/.exec(tx);if(!mm)throw new Error('The AI gave no answer.');const R=JSON.parse(mm[0]),su=Math.round(+R.surah);
+   if(!(su>=1&&su<=114))return{surah:0,confidence:0};const cnt=D.s[su-1][5],a=Math.max(1,Math.min(cnt,Math.round(+R.from)||1)),z=Math.max(a,Math.min(cnt,Math.round(+R.to)||a));
+   return{surah:su,from:a,to:z,confidence:+R.confidence||0,name:D.s[su-1][2]}}
+  catch(e){last=e;const msg=String(e&&e.message||e);if(/high demand|overload|unavailable|temporar|503|429|quota|rate.?limit|try again/i.test(msg)||e.status==503||e.status==429){if(k<2)await new Promise(r=>setTimeout(r,k?4000:1500));else break;continue}if(e.status==404||/not found|not supported|unsupported/i.test(msg))break;throw e}}}
+ const e=new Error('Gemini is busy right now (too many people are using it). Please try again in a minute.');e.busy=true;throw e};
+window.askAIx=askAI;const qclose=()=>Q('qpk').classList.remove('o');
 function init(){let ok=false;try{D=JSON.parse(Q('qd').textContent);ok=verify(D)}catch(e){}
 if(!ok){D=null;Q('qsh').textContent='The embedded Quran text did not pass its completeness check. Reload the page.';return false}
 BIS=D.v[0][0];fill('');setSurah(1);
@@ -1550,7 +1800,7 @@ async function libUse(m){
   const b=await dbGet('libblob:'+m.id);if(!b){toast('This file is missing from storage.','er');return}
   if(/^image\//.test(m.type)){try{add('img',await loadImg(b));toast('Added "'+m.name+'" to the timeline.')}catch(x){toast('This image could not be opened.','er')}return}
   const f=new File([b],m.name+(/webm/.test(m.type)?'.webm':'.mp4'),{type:m.type});
-  const r=await addVideoFile(f);if(r){t=r.l.s;play=0;toast('Added "'+m.name+'" to the timeline.')}
+  const r=await addVideoFile(f);if(r){r.l.lib=m.id;t=r.l.s;play=0;toast('Added "'+m.name+'" to the timeline.')}
 }
 async function libDelete(m){
   try{await dbDel('lib:'+m.id);await dbDel('libblob:'+m.id)}catch(e){}
@@ -1560,15 +1810,17 @@ function renderLib(){
   const box=document.getElementById('vlib');if(!box)return;
   const kids=[el('div',{class:'vh'},el('b',null,'🎞 My media'+(lib.length?' ('+lib.length+')':''))),
     el('div',{class:'hint'},lib.length?'Tap a video or image to add it to the timeline again. They stay here even after you close the page.':'Every video or image you import will appear here and stay saved.')];
+  if(lib.some(isVid)){const nw=lib.filter(x=>isVid(x)&&!x.ai).length;kids.splice(2,0,el('button',{class:'go2',style:'width:100%;margin:6px 0',onclick:()=>libAnalyzeAll()},libProg||(nw?'✨ Let the AI look at my videos ('+nw+' new)':'✨ All videos were looked at by the AI')))}
   const pages=Math.max(1,Math.ceil(lib.length/LIB_PER));if(libPg>=pages)libPg=pages-1;if(libPg<0)libPg=0;
   const grid=el('div',{class:'lg'});
   for(const m of lib.slice(libPg*LIB_PER,libPg*LIB_PER+LIB_PER)){
     const bt=el('div',{class:'bt'},el('button',{class:'go2',onclick:()=>libUse(m)},'＋ Add'));
+     if(isVid(m))bt.append(el('button',{title:'Let the AI look at this video',onclick:()=>libAnalyzeOne(m)},m.ai?'↻':'✨'));
     if(libConfirm==m.id)bt.append(el('button',{class:'rd',onclick:()=>libDelete(m)},'Yes'),el('button',{onclick:()=>{libConfirm=null;renderLib()}},'No'));
     else bt.append(el('button',{class:'dg',onclick:()=>{libConfirm=m.id;clearTimeout(libT);libT=setTimeout(()=>{libConfirm=null;renderLib()},5000);renderLib()}},'🗑'));
     grid.append(el('div',{class:'pc'},
       m.thumb?el('img',{src:m.thumb,alt:'',onclick:()=>libUse(m)}):el('div',{class:'nt',onclick:()=>libUse(m)},/^image\//.test(m.type)?'🖼':'🎬'),
-      el('div',{class:'bd'},el('div',{class:'nm2'},m.name),el('div',{class:'mt'},[m.dur?fmtD(m.dur):'',fmtB(m.size)].filter(Boolean).join(' · ')),bt)));
+      el('div',{class:'bd'},el('div',{class:'nm2'},m.name),el('div',{class:'mt'},[m.dur?fmtD(m.dur):'',fmtB(m.size)].filter(Boolean).join(' · ')),...(m.ai?[el('div',{class:'ait'},m.ai.tags.slice(0,4).join(' · ')+(m.ai.hasPeople?' · 👤':''))]:[]),bt)));
   }
   kids.push(grid);
   if(pages>1){const pv=el('button',{onclick:()=>{libPg--;libConfirm=null;renderLib()}},'‹ Prev'),nx=el('button',{onclick:()=>{libPg++;libConfirm=null;renderLib()}},'Next ›');
@@ -1591,6 +1843,337 @@ async function libBackfill(){
   await dbPut('libfilled',1);
 }
 
+
+/* ---------- the AI looks at the library, then picks a DIFFERENT video for every part ---------- */
+let libProg='',anBusy=false;
+const isVid=m=>!/^image\//.test(m.type||'');
+function aiReady(){if(!AI.p||!AI.k){toast('Connect an AI key first: ✨ AI → step 1','er');return false}return true}
+const pj=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('The AI did not answer with JSON.');return JSON.parse(t.slice(a,b+1))};
+async function frameOf(blob){const u=URL.createObjectURL(blob),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ try{await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('This browser cannot open the video.')),12000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot open the video.'))}});
+  const d=isFinite(v.duration)&&v.duration>0?v.duration:1;
+  await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('The video did not respond.')),8000);v.onseeked=()=>{clearTimeout(to);res()};v.currentTime=Math.min(d-.05,d*.5)});
+  const sc=Math.min(1,512/Math.max(v.videoWidth||512,v.videoHeight||288)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((v.videoWidth||512)*sc));c.height=Math.max(1,Math.round((v.videoHeight||288)*sc));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72).split(',')[1]}
+ finally{URL.revokeObjectURL(u);v.removeAttribute('src');v.load()}}
+const APR='You are helping choose background videos for a calm, respectful video. Look at the picture of ONE video clip. Reply with ONLY a JSON object: {"description":"one short sentence","tags":["6 to 10 lowercase English words"],"mood":"calm|serene|sad|hopeful|joyful|dramatic|dark|neutral","scene":"nature|water|sky|space|city|indoor|abstract|other","hasPeople":true or false}. hasPeople is true if any person, face, body part or crowd is visible.';
+async function libAnalyze(m,force){if(!isVid(m)||(m.ai&&!force))return;
+ const b=await dbGet('libblob:'+m.id);if(!b)throw new Error('The file is missing from storage.');
+ const j=pj(await chatV([{img:await frameOf(b)},{text:APR}],1500));
+ m.ai={description:String(j.description||'').slice(0,200),tags:(Array.isArray(j.tags)?j.tags:[]).map(x=>String(x).toLowerCase().trim()).filter(Boolean).slice(0,10),mood:String(j.mood||'neutral').toLowerCase(),scene:String(j.scene||'other').toLowerCase(),hasPeople:j.hasPeople===true||String(j.hasPeople).toLowerCase()==='true',at:Date.now()};
+ await dbPut('lib:'+m.id,m);renderLib()}
+async function libAnalyzeOne(m){if(!aiReady())return;try{toast('The AI is looking at “'+m.name+'”…');await libAnalyze(m,true);toast('✓ '+m.name+': '+m.ai.tags.slice(0,4).join(', '))}catch(e){toast('The AI could not look at this video: '+e.message,'er')}}
+async function libAnalyzeAll(quiet){if(anBusy||!aiReady())return 0;const todo=lib.filter(m=>isVid(m)&&!m.ai);
+ if(!todo.length){if(!quiet)toast('The AI already looked at all your videos.');return 0}
+ anBusy=true;let ok=0,fail=0,stop=false,why='';
+ for(let i=0;i<todo.length&&!stop;i++){libProg='Looking at video '+(i+1)+' of '+todo.length+'…';renderLib();mvMsg(libProg);
+  try{await libAnalyze(todo[i]);ok++}catch(e){fail++;why=e.message;if(e.status==401||e.status==403||/cannot look at pictures/.test(e.message))stop=true}}
+ libProg='';anBusy=false;renderLib();
+ if(!quiet||fail)toast(ok?('✓ The AI looked at '+ok+' video'+(ok>1?'s':'')+'.'+(fail?' '+fail+' failed.':'')):('✗ The AI could not look at the videos. '+why),ok?undefined:'er');
+ return ok}
+
+const MV={rows:[],locks:{},every:8,busy:false,forceN:0};
+const gv=id=>document.getElementById(id);
+function mvMsg(t,c){const e=gv('vmmsg');if(e){e.className='hint'+(c?' '+c:'');e.textContent=t}}
+function mvParts(every,forceN){const T=dur,tx=L.filter(l=>l.type=='text'&&String(l.text||'').trim()).sort((a,b)=>a.s-b.s);
+ const N=forceN||(every>=999?1:Math.max(1,Math.round(T/every))),ends=[...new Set(tx.map(l=>+(+l.e).toFixed(2)))].filter(x=>x>1&&x<T-1).sort((a,b)=>a-b);
+ let cuts=[];const sn=(MV.snapCuts||[]).filter(x=>x>1&&x<T-1);for(let k=1;k<N;k++){const tg=k*T/N;let best=null,bd=1e9;for(const e of sn){const d=Math.abs(e-tg);if(d<bd){bd=d;best=e}}if(best==null||bd>=T/N*.45){best=null;bd=1e9;for(const e of ends){const d=Math.abs(e-tg);if(d<bd){bd=d;best=e}}}cuts.push(best!=null&&bd<T/N*.45?best:+tg.toFixed(2))}
+ cuts=[...new Set(cuts)].sort((a,b)=>a-b).filter((x,i,a)=>x>.5&&x<T-.5&&(i==0||x-a[i-1]>.5));
+ const bnd=[0,...cuts,T];
+ return bnd.slice(0,-1).map((s,i)=>{const e=bnd[i+1];return{i,s,e,len:e-s,text:tx.filter(l=>l.s>=s-.01&&l.s<e-.01).map(l=>String(l.text).replace(/\s+/g,' ').trim()).join(' ').slice(0,400)}})}
+const usedByHand=()=>new Set(L.filter(l=>l.type=='vid'&&l.lib&&!l.auto).map(l=>l.lib));
+const mvPool=()=>{const um=usedByHand();return lib.filter(m=>isVid(m)&&m.dur>0&&m.ai&&!um.has(m.id))};
+const wrd=s=>String(s).toLowerCase().match(/[a-z]{3,}/g)||[];
+function score(m,part,nat,style){let s=0;const w=new Set([...wrd(part.text),...wrd(style)]),a=m.ai;[...a.tags,...wrd(a.description),a.mood,a.scene].forEach(x=>{if(w.has(x))s+=2});if(nat&&a.hasPeople)s-=5;if(m.dur>=part.len-.05)s+=1;return s}
+/* the no-repeat rule is enforced HERE, in code, whatever the AI answers */
+function mvRepair(choices,parts,pool,nat,style,locks){
+ const by=Object.fromEntries(pool.map(m=>[m.id,m])),used=new Set(),rows=parts.map(p=>({p,m:null,st:'',why:'',note:'',lock:false,tried:new Set()}));
+ parts.forEach((p,i)=>{const id=locks&&locks[i];if(id&&by[id]&&!used.has(id)){used.add(id);rows[i].m=by[id];rows[i].st='lock';rows[i].lock=true}});
+ const ch=Array.isArray(choices)?choices:[];
+ rows.forEach((r,i)=>{if(r.m)return;const c=ch.find(x=>x&&+x.part===i+1);if(!c||c.video==null||c.video==='')return;const id=String(c.video).trim();
+  if(!by[id]){r.note='The AI chose a video that does not exist. Removed.';return}
+  if(used.has(id)){r.note='The AI chose the same video twice. The repeat was removed.';return}
+  used.add(id);r.m=by[id];r.st='ai';r.why=String(c.why||'').slice(0,160)});
+ const rank=(r,a,b)=>score(b,r.p,nat,style)-score(a,r.p,nat,style)||pool.indexOf(a)-pool.indexOf(b);
+ rows.forEach(r=>{if(r.m)return;const free=pool.filter(m=>!used.has(m.id));if(!free.length){r.st='missing';r.note=(r.note?r.note+' ':'')+'No unused video is left for this part.';return}
+  free.sort((a,b)=>rank(r,a,b));r.m=free[0];used.add(free[0].id);r.st='auto';r.why='Chosen by the app (best unused video).'});
+ rows.forEach(r=>{if(!r.m||r.lock||r.m.dur>=r.p.len-.05)return;const free=pool.filter(m=>!used.has(m.id)&&m.dur>=r.p.len-.05);if(!free.length)return;free.sort((a,b)=>rank(r,a,b));used.delete(r.m.id);r.m=free[0];used.add(r.m.id);r.st='auto';r.why='A longer video, so nothing has to loop.'});
+ return rows}
+function mvPlan(rows){let cur=0;const out=[];rows.forEach((r,i)=>{if(!r.m)return;const rp=gv('vmrp')&&gv('vmrp').checked,stop=r.p.e;let guard=0;do{const len=Math.min(r.m.dur,Math.max(stop-cur,0));if(len<.05)break;out.push({i,m:r.m,s:cur,len});cur+=len}while(rp&&cur<stop-.05&&++guard<40)});out.covered=cur;if(MV.cutOn&&MV.cuts&&MV.cuts.length&&typeof lwSplit=='function'){const sp=lwSplit(out,rows,mvPool(),gv('vmnat').checked,gv('vmst').value.trim(),MV.cuts);MV.cutStat=sp.stat;return sp}MV.cutStat=null;return out}
+const MPR=(parts,pool,nat,style)=>'You choose background videos for a video project. Every PART gets ONE different video.\nRULES:\n- Use each video at most ONCE. Never repeat a video id.\n- If there are more parts than videos, use null for the parts that cannot get a video.\n- Prefer a video that is at least as long as the part, so it never has to loop.\n- Pick the video whose mood and scene fit the MEANING of the part. Keep it calm and respectful.\n'+(nat?'- Do not choose a video with people:yes unless no other video is left.\n':'')+(style?'- The user wants this style or mood: '+style+'\n':'')+(typeof QMODE=='function'&&QMODE()=='q'?'- This is a Quran recitation. Prefer calm nature visuals (sky, clouds, water, desert, mountains, night).\n':'')+refTxt()+'\nPARTS:\n'+parts.map((p,i)=>(i+1)+'. ('+p.len.toFixed(1)+' s) '+(p.text||'(no text)')).join('\n')+'\n\nVIDEOS:\n'+pool.map(m=>m.id+': '+m.ai.description+' | tags: '+m.ai.tags.join(', ')+' | mood: '+m.ai.mood+' | scene: '+m.ai.scene+' | people: '+(m.ai.hasPeople?'yes':'no')+' | '+m.dur.toFixed(1)+' s').join('\n')+'\n\nReply with ONLY JSON: {"choices":[{"part":1,"video":"<video id>","why":"short reason"}]}';
+/* ===== black screen while the reciter is silent ===== */
+let SILK=null,SILS=null;
+function silSegs(){const key=AU.name+'|'+AU.buf.duration;if(SILK===key&&SILS)return SILS;
+ const d=AU.buf.getChannelData(0),fl=Math.floor(AU.buf.sampleRate*.02),n=Math.floor(d.length/fl),e=new Float32Array(n);
+ for(let i=0;i<n;i++){let q=0;for(let j=0;j<fl;j+=2){const v=d[i*fl+j];q+=v*v}e[i]=Math.sqrt(q/(fl/2))}
+ const so=[...e].sort((a,b)=>a-b),th=Math.max(so[Math.floor(n*.1)]*3,so[Math.floor(n*.98)]*.08),o=[];let a=-1;
+ for(let i=0;i<=n;i++){const on=i<n&&e[i]>th;if(on&&a<0)a=i;else if(!on&&a>=0){o.push([a*.02,i*.02]);a=-1}}
+ const m=[];o.forEach(x=>{const l=m[m.length-1];if(l&&x[0]-l[1]<.25)l[1]=x[1];else m.push([...x])});
+ SILS=m.filter(x=>x[1]-x[0]>.12);SILK=key;return SILS}
+function silSpans(min){const S=silSegs(),B=AU.buf.duration,gaps=[];let p=0;
+ S.forEach(x=>{if(x[0]-p>=min)gaps.push([p,x[0]]);p=x[1]});if(B-p>=min)gaps.push([p,B]);
+ const cl=AU.clips&&AU.clips.length?AU.clips:[{s:0,o:0,d:B}],out=[];
+ cl.forEach(c=>gaps.forEach(g=>{const a=Math.max(g[0],c.o),b=Math.min(g[1],c.o+c.d);if(b-a>=min*.9)out.push([c.s+a-c.o+.06,c.s+b-c.o-.08])}));
+ return out.map(([a,b])=>[Math.max(0,a),Math.min(dur,b)]).filter(x=>x[1]-x[0]>=.25).sort((x,y)=>x[0]-y[0])}
+function silMsg(m,c){const e=gv('vmsm');if(e){e.textContent=m;e.style.color=c=='er'?'#ff6b6b':c=='ok'?'var(--a)':''}}
+function silApply(quiet){const on=gv('vmsil')&&gv('vmsil').checked,had=L.some(l=>l.sil);L=L.filter(l=>!l.sil);
+ if(!on||!AU.buf){if(had&&!quiet){commit();ui();tl()}if(!quiet)silMsg(on?'Add the recitation sound first (Sound tab).':'Black screens are off.',on?'er':'');return 0}
+ const sp=silSpans(+gv('vmsl').value);let at=0;L.forEach((l,i)=>{if(l.type=='vid')at=i+1});
+ const mk=sp.map(([a,b])=>{const id=uid++,f=Math.min(.15,(b-a)/3);return{id,type:'rect',name:'⚫ Silence black',x:cv.width/2,y:cv.height/2,w:cv.width*1.04,h:cv.height*1.04,rot:0,op:1,c:'#000000',text:'',s:+a.toFixed(3),e:+b.toFixed(3),kf:{},fdi:f,fdo:f,sil:1}});
+ L.splice(at,0,...mk);if(!quiet){commit();ui();tl()}
+ if(!quiet)silMsg(mk.length?'✓ '+mk.length+' black screen'+(mk.length>1?'s':'')+' where the reciter is silent: '+mk.slice(0,8).map(x=>x.s.toFixed(1)+'–'+x.e.toFixed(1)+' s').join(' · ')+(mk.length>8?' …':''):'No silence this long was found. Try a shorter silence.',mk.length?'ok':'er');
+ return mk.length}
+gv('vmsil').onchange=()=>silApply(false);gv('vmsl').onchange=()=>{if(gv('vmsil').checked)silApply(false)};
+gv('vmsb').onclick=()=>{if(!gv('vmsil').checked)gv('vmsil').checked=true;silApply(false)};
+async function mvApply(){const d0=dur,r0=$('#ra').value,oc=commit;commit=()=>{};
+ try{L=L.filter(l=>!(l.type=='vid'&&l.auto));const made=[];
+  for(const pl of mvPlan(MV.rows)){const b=await dbGet('libblob:'+pl.m.id);if(!b)continue;
+   const r=await addVideoFile(new File([b],pl.m.name+(/webm/.test(pl.m.type)?'.webm':'.mp4'),{type:pl.m.type}));if(!r)continue;
+   const l=r.l;l.s=+pl.s.toFixed(3);l.e=+(pl.s+pl.len).toFixed(3);l.vo=0;l.lib=pl.m.id;l.auto=1;l.mute=1;l.name='Auto video '+(pl.i+1)+' · '+pl.m.name.slice(0,18);
+   {const lk=gv('vmlk').value;if(lk=='full'){const k=Math.max(cv.width/l.w,cv.height/l.h);l.w*=k;l.h*=k}else frApply(l,lk)}l.op=gv('vmdk').checked?.8:1;made.push(l)}
+  L=L.filter(l=>!made.includes(l));L.unshift(...made);
+  dur=d0;$('#du').value=d0;if($('#ra').value!==r0){$('#ra').value=r0;$('#ra').onchange()}
+  sel=null;tab='add';t=0;play=0}
+ finally{commit=oc}
+ try{await lwColours(true)}catch(e){}
+ try{silApply(true)}catch(e){console.warn(e)}
+ commit();ui();tl()}
+function mvDraw(err){const box=gv('vmrows'),nat=gv('vmnat').checked,rows=MV.rows;box.replaceChildren();
+ rows.forEach((r,i)=>{const nm={ai:'✓ Chosen by the AI',auto:'↻ Chosen by the app',lock:'🔒 Locked',missing:'✗ Missing'}[r.st]||'';
+  const bt=el('div',{class:'bt2'});
+  if(r.m){bt.append(el('button',{type:'button',onclick:()=>mvSwap(i)},'🔄 Swap'),el('button',{type:'button',onclick:()=>{r.lock=!r.lock;MV.locks[i]=r.lock?r.m.id:undefined;r.st=r.lock?'lock':'ai';mvDraw()}},r.lock?'🔓 Unlock':'🔒 Lock'))}
+  box.append(el('div',{class:'vmr'},r.m&&r.m.thumb?el('img',{src:r.m.thumb,alt:''}):el('div',{class:'ph'},'no video'),
+   el('div',null,el('div',{class:'tx'},(i+1)+'. '+(r.p.text||'(no text)')),el('div',{class:'wy'},(r.m?r.m.name+' · ':'')+fmtD(r.p.s)+'–'+fmtD(r.p.e)),el('div',{class:'wy'},nm+(r.why?' · '+r.why:'')),r.note?el('div',{class:'wy er'},r.note):'',bt)))});
+ const ids=rows.map(r=>r.m&&r.m.id).filter(Boolean),uniq=new Set(ids).size===ids.length,cov=mvPlan(rows).covered,T=dur,miss=rows.filter(r=>!r.m).length;
+ let msg=(uniq?'✔ No video is used twice. ':'✗ A video is used twice. ')+ids.length+' of '+rows.length+' parts have a video.';
+ if(err)msg+=' The AI did not answer ('+err+'), so the app chose by tags.';
+ if(miss)msg+=' '+miss+' part(s) need more videos.';
+ if(cov<T-.05)msg+=' ⚠ The videos cover only '+cov.toFixed(1)+' s of '+T.toFixed(1)+' s. Add longer videos (nothing is looped).';
+ mvMsg(msg,uniq&&!miss&&cov>=T-.05?'ok':'er')}
+async function mvSwap(i){const r=MV.rows[i];if(!r||!r.m||MV.busy)return;MV.busy=true;
+ try{const nat=gv('vmnat').checked,style=gv('vmst').value.trim(),used=new Set(MV.rows.map(x=>x.m&&x.m.id).filter(Boolean));let free=mvPool().filter(m=>!used.has(m.id));
+  if(!free.length){toast('No other unused video. Add more videos to My media.','er');return}
+  const fresh=free.filter(m=>!r.tried.has(m.id));if(fresh.length)free=fresh;else r.tried.clear();
+  free.sort((a,b)=>score(b,r.p,nat,style)-score(a,r.p,nat,style));r.tried.add(r.m.id);r.m=free[0];r.st='auto';r.why='Swapped by you.';r.note='';
+  await mvApply();mvDraw()}
+ finally{MV.busy=false}}
+function refTxt(){try{const R=typeof RF!='undefined'&&RF.rep;if(!R||!Array.isArray(R.sequence)||!R.sequence.length)return'';return'- The user gave a REFERENCE video. Copy its feeling'+(R.look?' ('+String(R.look).slice(0,160)+')':'')+'. Its scenes in order: '+R.sequence.slice(0,8).map(x=>(x&&x.scene||'?')+' / '+(x&&x.mood||'?')+(x&&x.what?' ('+x.what+')':'')).join(' -> ')+'. Follow this order and mood, but choose sharper, better-looking videos.\n'}catch(e){return''}}
+function vmAuto(pool){const T=dur,ds=pool.map(m=>m.dur).sort((a,b)=>b-a),rp=gv('vmrp')&&gv('vmrp').checked;if(!rp)for(let n=3;n<=6&&n<=ds.length;n++)if(ds.slice(0,n).reduce((a,b)=>a+b,0)>=T-.5)return n;return Math.max(3,Math.min(6,Math.round(T/12)))}
+async function mvRun(){if(MV.busy||!aiReady())return;
+ if(!db){mvMsg('Saved videos need browser storage, which is not available here.','er');return}
+ MV.busy=true;const go=gv('vmgo');go.disabled=true;
+ try{const vsel=gv('vmev').value,nat=gv('vmnat').checked,style=gv('vmst').value.trim();
+  if(vsel!==MV.every){MV.locks={};MV.every=vsel}
+  if(!lib.some(isVid)){mvMsg('“My media” has no videos yet. Import videos first (Add tab → Video).','er');return}
+  mvMsg('1 of 3 · Looking at the videos the AI has not seen yet…');await libAnalyzeAll(true);
+  if(gv('lwon').checked)await lwFind(true);else MV.cutOn=false;
+  MV.snapCuts=MV.cutOn&&MV.cuts?MV.cuts.slice():[];MV.cuts=[];
+  const pool=mvPool();let N=MV.forceN||(vsel=='auto'?vmAuto(pool):+vsel);MV.forceN=0;N=Math.max(1,Math.min(N,pool.length||1));const parts=mvParts(N>1?dur/N:999,N);
+  if(!pool.length){mvMsg('No video is ready. The AI could not look at your videos, or they are already used by hand in this project.','er');return}
+  if(parts.length>pool.length){const n=pool.length;gv('vmrows').replaceChildren(el('button',{type:'button',class:'go2',onclick:()=>{MV.forceN=n;mvRun()}},'Use '+n+' longer part'+(n>1?'s':'')+' instead'));
+   mvMsg('You need '+parts.length+' videos for '+parts.length+' parts, but only '+n+' can be used. Add '+(parts.length-n)+' more video'+(parts.length-n>1?'s':'')+', or use fewer, longer parts. Nothing is repeated.','er');return}
+  mvMsg('2 of 3 · The AI is choosing…');let ch=null,err='';
+  try{ch=pj(await chatV([{text:MPR(parts,pool,nat,style)}],1500)).choices}catch(e){err=e.message}
+  MV.rows=mvRepair(ch,parts,pool,nat,style,MV.locks);
+  mvMsg('3 of 3 · Putting the videos on the timeline…');await mvApply();mvDraw(err);{const sc=MV.snapCuts||[],nsn=MV.rows.filter((r,i)=>i>0&&r.p&&sc.some(c=>Math.abs(c-r.p.s)<.06)).length;if(gv('lwon').checked)lwMsg(sc.length?'✓ '+MV.rows.length+' videos. '+nsn+' of '+Math.max(0,MV.rows.length-1)+' changes happen right when a long word ends.':'No long word found, so the videos change between text parts.',sc.length?'ok':'')}}
+ catch(e){mvMsg('✗ '+e.message,'er')}
+ finally{MV.busy=false;go.disabled=false}}
+gv('vman').onclick=()=>libAnalyzeAll();gv('vmgo').onclick=mvRun;window.mvGo=mvRun;
+window.__mv={mvRepair,mvParts,mvPlan,MV};
+
+/* ---------- long words: cut the video when the reciter leaves a held word ---------- */
+const lwMsg=(t,c)=>{const m=gv('lwmsg');if(m){m.textContent=t;m.className='hint'+(c=='er'?' er':c=='ok'?' ok':'')}};
+const lwTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+/* find held notes: steady voiced pitch for a while. Returns [{s,e,len}] in seconds of the sound */
+function lwDetect(data,sr,minHold){
+ const f=Math.max(1,Math.round(sr/8000)),sr2=sr/f,n=Math.floor(data.length/f),x=new Float32Array(n);
+ for(let i=0;i<n;i++){let s=0;for(let k=0;k<f;k++)s+=data[i*f+k];x[i]=s/f}
+ const win=Math.round(sr2*.04),hop=Math.round(sr2*.02),lo=Math.floor(sr2/450),hi=Math.ceil(sr2/75),NF=Math.floor((n-win-hi)/hop);if(NF<10)return[];
+ const rms=new Float32Array(NF);for(let i=0;i<NF;i++){let s=0;for(let k=0;k<win;k++){const v=x[i*hop+k];s+=v*v}rms[i]=Math.sqrt(s/win)}
+ const so=[...rms].sort((a,b)=>a-b),ref=so[Math.floor(so.length*.95)],gate=ref*Math.pow(10,-28/20);
+ const st=new Float32Array(NF),vo=new Uint8Array(NF);
+ for(let i=0;i<NF;i++){if(rms[i]<gate||rms[i]<1e-4)continue;const o=i*hop;let e0=0;for(let k=0;k<win;k++)e0+=x[o+k]*x[o+k];
+  const r=new Float32Array(hi+1);let mx=0;
+  for(let l=lo;l<=hi;l++){let c=0,e1=0;for(let k=0;k<win;k++){c+=x[o+k]*x[o+k+l];e1+=x[o+k+l]*x[o+k+l]}r[l]=c/Math.sqrt(e0*e1+1e-12);if(r[l]>mx)mx=r[l]}
+  if(mx<.6)continue;let best=0;for(let l=lo+1;l<hi;l++)if(r[l]>=mx*.9&&r[l]>=r[l-1]&&r[l]>=r[l+1]){best=l;break}
+  if(!best)continue;st[i]=12*Math.log2((sr2/best)/100);vo[i]=1}
+ const med=a=>{const b=[...a].sort((p,q)=>p-q);return b[b.length>>1]},holds=[],T=hop/sr2,W=win/sr2;
+ let i=0;while(i<NF){if(!vo[i]){i++;continue}
+  const s=i,buf=[st[i]],eb=[rms[i]];let last=i,miss=0,j=i+1;
+  while(j<NF){if(vo[j]){if(Math.abs(st[j]-med(buf.slice(-12)))<=1.8&&rms[j]>=.4*med(eb.slice(-12))){buf.push(st[j]);eb.push(rms[j]);last=j;miss=0}else break}else{miss++;if(miss>3)break}j++}
+  const len=(last-s)*T+W;if(len>=minHold)holds.push({s:s*T,e:last*T+W,len});i=Math.max(j,last+1)}
+ return holds}
+/* cut times (on the timeline) = the moment each long word ends and the next word starts */
+function lwCuts(holds,gap,total){const out=[];let last=-99;holds.sort((a,b)=>a.e-b.e).forEach(h=>{const t=+(h.e+.03).toFixed(2);if(t>=1&&t<=total-1&&t-last>=gap){out.push({t,len:+h.len.toFixed(2)});last=t}});return out}
+function lwOnTimeline(holds){const cl=AU.clips&&AU.clips.length?AU.clips:[{s:0,o:0,d:AU.buf.duration}],out=[];
+ cl.forEach(c=>holds.forEach(h=>{if(h.e>c.o+.05&&h.e<=c.o+c.d+.05)out.push({s:c.s+Math.max(0,h.s-c.o),e:c.s+(h.e-c.o),len:h.len})}));return out}
+async function lwFind(quiet){if(!AU.buf){MV.cuts=[];MV.cutOn=false;if(!quiet)lwMsg('Add the recitation sound first (Sound tab).','er');return[]}
+ if(!quiet)lwMsg('Listening to the recitation…');await new Promise(r=>setTimeout(r,30));
+ const min=+gv('lwsn').value,gap=+gv('lwgap').value,key=AU.name+'|'+AU.buf.duration+'|'+min;
+ if(MV.holdKey!==key){MV.holds=lwDetect(AU.buf.getChannelData(0),AU.buf.sampleRate,min);MV.holdKey=key}
+ const cuts=lwCuts(lwOnTimeline(MV.holds.map(h=>({...h}))),gap,dur);MV.cuts=cuts.map(c=>c.t);MV.cutOn=gv('lwon').checked;
+ if(!quiet){lwMsg(cuts.length?'✓ '+cuts.length+' long word'+(cuts.length>1?'s':'')+' found. The video changes at: '+cuts.slice(0,12).map(c=>lwTime(c.t)).join(' · ')+(cuts.length>12?' …':'')+'. Now press “Pick videos for me”.':'No long word found. Try “Medium words too”, or a shorter gap.',cuts.length?'ok':'er')}
+ return cuts}
+/* split the planned videos at the cuts; the new pieces get a different video (a repeat is the last choice) */
+function lwSplit(segs,rows,pool,nat,style,cuts,edge=1.2){const out=[],st={cuts:0,fresh:0,repeats:0},inRows=new Set(rows.filter(r=>r.m).map(r=>r.m.id));
+ let free=pool.filter(m=>!inRows.has(m.id));const order=[];let tick=0;const touch=m=>{order[m.id]=++tick};segs.forEach(sg=>touch(sg.m));
+ segs.forEach((sg,si)=>{const end=sg.s+sg.len,cs=(cuts||[]).filter(c=>c>sg.s+edge&&c<end-edge);const b=[sg.s,...cs,end];
+  for(let j=0;j<b.length-1;j++){const s=b[j],pl=b[j+1]-s;let m=sg.m;
+   if(j>0){st.cuts++;const part=rows[sg.i]&&rows[sg.i].p||{text:'',len:pl},prev=out[out.length-1].m,nxt=segs[si+1]&&segs[si+1].m;
+    if(free.length){free.sort((a,c)=>score(c,part,nat,style)-score(a,part,nat,style)||((c.dur>=pl)-(a.dur>=pl)));m=free.shift();st.fresh++}
+    else{const cand=pool.filter(x=>x.id!==prev.id&&!(nxt&&x.id===nxt.id)&&x.id!==sg.m.id).sort((a,c)=>(order[a.id]||0)-(order[c.id]||0));m=cand[0]||pool.find(x=>x.id!==prev.id)||sg.m;st.repeats++}
+    touch(m)}
+   out.push({i:sg.i,m,s:+s.toFixed(3),len:Math.min(m.dur,pl)})}});
+ out.covered=segs.covered;out.stat=st;return out}
+/* text colour that stays readable on the video behind it */
+const LWH=[[42,.8],[200,.8],[342,.75],[152,.65],[24,.85],[45,.3]];
+function lwColourPlan(vids,texts,mode){const res=[];if(mode=='keep')return res;const vs=vids.slice().sort((a,b)=>a.s-b.s);
+ texts.forEach(t=>{const ov=vs.map((v,i)=>({v,i})).filter(o=>o.v.s<t.e-.05&&o.v.e>t.s+.05);if(!ov.length)return;const worst=Math.max(...ov.map(o=>o.v.lum));
+  const hx=/^#[0-9a-f]{6}$/i.test(String(t.c||''));let k=null;
+  if(mode=='each'){const h=LWH[ov[0].i%LWH.length];k=rMakeLook(h[0],h[1],worst)}
+  else{const bad=!hx||!rIsNeutral(t.c)||rCon(rLum(rH2R(t.c)),worst)<4.5;if(bad){const q=hx?rR2S(rH2R(t.c)):{h:42,s:.8};k=rMakeLook(q.s>.15?q.h:42,Math.max(q.s,.6),worst)}}
+  if(k)res.push({t,k})});return res}
+const lwLum=m=>new Promise(res=>{if(m._lum!=null)return res(m._lum);if(!m.thumb)return res(null);const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=14;const g=c.getContext('2d');g.drawImage(im,0,0,24,14);const d=g.getImageData(0,0,24,14).data;let r=0,gg=0,b=0,n=24*14;for(let i=0;i<n;i++){r+=d[i*4];gg+=d[i*4+1];b+=d[i*4+2]}m._lum=rLum([r/n,gg/n,b/n])}catch(e){m._lum=null}res(m._lum)};im.onerror=()=>res(null);im.src=m.thumb});
+async function lwColours(noCommit){const mode=gv('lwtc').value;if(mode=='keep')return 0;const vids=[];
+ for(const l of L.filter(x=>x.type=='vid')){const m=l.lib&&lib.find(x=>x.id==l.lib);const lu=m?await lwLum(m):null;if(lu==null)continue;vids.push({s:l.s,e:l.e,lum:lu*Math.pow(l.op==null?1:l.op,2.2)})}
+ const texts=L.filter(l=>l.type=='text'&&String(l.text||'').trim());const plan=lwColourPlan(vids,texts,mode);
+ plan.forEach(({t,k})=>{t.c=k.c;t.gc=k.gc;t.gb=k.gb;t.oc=k.oc;t.ow=k.ow;t.sh=k.sh||0;t.shc=k.shc||t.shc;t.shd=k.shd;t.sag=k.sag;t.sha=k.sha;t.shx=k.shx});if(plan.length&&!noCommit){commit();ui();tl()}return plan.length}
+gv('lwfind').onclick=()=>lwFind(false);
+gv('lwcol').onclick=async()=>{const b=gv('lwcol');b.disabled=true;try{if(!L.some(l=>l.type=='vid'&&l.lib)){lwMsg('Put videos from “My media” on the timeline first (Pick videos for me).','er')}else{const n=await lwColours(false);lwMsg(gv('lwtc').value=='keep'?'Text colour is set to “never change”.':'✓ '+n+' text layer'+(n==1?'':'s')+' changed. Tap ↶ to undo.','ok')}}catch(e){lwMsg('✗ '+e.message,'er')}b.disabled=false};
+window.__lw={lwDetect,lwCuts,lwSplit,lwColourPlan};
+
+/* ---------- reference video: how it was made + copy its style (better and similar) ---------- */
+const RF={file:null,rep:null,busy:false};
+const rmsg=(t,c)=>{const m=gv('rmsg');m.textContent=t;m.className='hint'+(c=='er'?' er':c=='ok'?' ok':'')};
+const rseek=(v,t)=>new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('The video did not respond.')),8000);v.onseeked=()=>{clearTimeout(to);res()};v.currentTime=t});
+function rGray(c,w,h){const d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return g}
+function rShift(a,b,w,h,R){let best=1e18,bx=0,by=0;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){let s=0,n=0;for(let y=R;y<h-R;y+=2)for(let x=R;x<w-R;x+=2){const d=a[y*w+x]-b[(y+dy)*w+x+dx];s+=d<0?-d:d;n++}s/=n;if(s<best){best=s;bx=dx;by=dy}}return[bx,by]}
+async function measureRef(file){const u=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ try{await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('This browser cannot open the video. Try MP4 (H.264) or WebM.')),12000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot open the video. Try MP4 (H.264) or WebM.'))}});
+  const dur=isFinite(v.duration)&&v.duration>0?v.duration:1,W=v.videoWidth||640,H=v.videoHeight||360,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const frames=[],lum=[],sharp=[],blk=[];
+  for(const f of [.06,.18,.30,.42,.54,.66,.78,.92]){await rseek(v,Math.min(dur-.05,Math.max(0,dur*f)));
+   const sc=Math.min(1,512/Math.max(W,H)),c=mk(Math.max(1,Math.round(W*sc)),Math.max(1,Math.round(H*sc)));c.getContext('2d').drawImage(v,0,0,c.width,c.height);frames.push(c.toDataURL('image/jpeg',.7).split(',')[1]);
+   const w=Math.min(320,c.width),h=Math.max(8,Math.round(c.height*w/c.width)),s=mk(w,h);s.getContext('2d').drawImage(v,0,0,w,h);const g=rGray(s,w,h);
+   let m=0;for(const x of g)m+=x;m/=g.length;lum.push(m);
+   let ls=0,ln=0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const l=4*g[y*w+x]-g[y*w+x-1]-g[y*w+x+1]-g[(y-1)*w+x]-g[(y+1)*w+x];ls+=l*l;ln++}sharp.push(Math.sqrt(ls/ln));
+   const bw=Math.min(W,640),bh=Math.min(H,360),k=mk(bw,bh);k.getContext('2d').drawImage(v,Math.floor((W-bw)/2),Math.floor((H-bh)/2),bw,bh,0,0,bw,bh);const q=rGray(k,bw,bh);let eb=0,nb=0,ei=0,ni=0;
+   for(let y=0;y<bh;y+=3)for(let x=1;x<bw;x++){const d=Math.abs(q[y*bw+x]-q[y*bw+x-1]);if(x%8==0){eb+=d;nb++}else{ei+=d;ni++}}blk.push(nb&&ni&&ei>0?(eb/nb)/(ei/ni):1)}
+  /* shake: tiny frames 0.1 s apart in the middle of the clip */
+  const sw=64,sh=Math.max(8,Math.round(64*H/W)),sk=mk(sw,sh),t0=Math.max(0,Math.min(dur-1.3,dur*.3)),sg=[],R=4;
+  for(let i=0;i<10&&t0+i*.1<dur-.02;i++){await rseek(v,t0+i*.1);sk.getContext('2d').drawImage(v,0,0,sw,sh);sg.push(rGray(sk,sw,sh))}
+  const sf=[];for(let i=1;i<sg.length;i++)sf.push(rShift(sg[i-1],sg[i],sw,sh,R));
+  let mag=0,rev=0,pairs=0;sf.forEach((s,i)=>{mag+=Math.hypot(s[0],s[1]);if(i){const p=sf[i-1];if(s[0]*p[0]<0||s[1]*p[1]<0)rev++;pairs++}});mag=sf.length?mag/sf.length:0;const revr=pairs?rev/pairs:0;
+  /* pace: look through the WHOLE video (about 2 pictures a second, at most 90) and count the big changes = cuts */
+  let cutsN=0;{const ns=Math.max(6,Math.min(90,Math.floor(dur*2))),pw=32,ph=Math.max(8,Math.round(32*H/W)),pk=mk(pw,ph);let pg=null;for(let i=0;i<ns;i++){await rseek(v,Math.min(dur-.05,(i+.5)*dur/ns));pk.getContext('2d').drawImage(v,0,0,pw,ph);const g=rGray(pk,pw,ph);if(pg){let d=0;for(let j=0;j<g.length;j++)d+=Math.abs(g[j]-pg[j]);if(d/g.length>26)cutsN++}pg=g}}
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,fps=30,bitrate=file.size*8/dur,bpp=bitrate/(W*H*fps);
+  const r={w:W,h:H,dur:+dur.toFixed(1),mb:+(file.size/1048576).toFixed(1),kbps:Math.round(bitrate/1000),bpp:+bpp.toFixed(3),brightness:Math.round(avg(lum)),sharpness:+avg(sharp).toFixed(1),blockiness:+avg(blk).toFixed(2),shakePx:+mag.toFixed(2),shakeFlips:+revr.toFixed(2),cuts:cutsN,shotSec:+(dur/(cutsN+1)).toFixed(1)};
+  r.flags={dark:r.brightness<70,bright:r.brightness>200,blurry:r.sharpness<12,shaky:sf.length>=4&&mag>=.8&&revr>=.4,overCompressed:r.bpp<.04||(r.blockiness>1.6&&r.bpp<.1),small:Math.min(W,H)<480};
+  return{frames,stats:r}}
+ finally{URL.revokeObjectURL(u);v.removeAttribute('src');v.load()}}
+const FLAGT={dark:'looks dark',bright:'looks too bright',blurry:'looks blurry',shaky:'looks shaky',overCompressed:'looks over-compressed',small:'low resolution'};
+const RPR=st=>'You study ONE reference video so a Quran text video can be made in a similar style, but better. You see 8 pictures taken evenly through the WHOLE video, in order (picture 1 = start, picture 8 = end). Measured by the app: '+JSON.stringify(st)+' (brightness 0-255; sharpness low = blurry; blockiness above 1.2 = blocky compression; shakePx = average camera jitter in pixels at 64 px width; cuts = number of big scene changes found over the whole video; shotSec = average seconds per shot).\n'+
+'The editor can only do this: text colour (#rrggbb), text outline width 0-24 and colour, text glow 0-80 and colour, a font from its list, background colour, rain/haze/darkening overlay, sound effects (waves, wind, birds, crickets, rain...), seconds per slide, ratio 16:9|9:16|1:1|4:5|4:3, look plain|outline|glow|neon.\n'+
+'Reply with ONLY JSON (videoCount is ONE whole number from 3 to 6: how many different background videos a copy of this style needs; sequence has ONE item per picture, in order): {"description":"one short sentence about the video","mood":"calm|serene|sad|hopeful|joyful|dramatic|dark|neutral","scene":"nature|water|sky|space|city|indoor|abstract|other","hasPeople":true or false,"palette":["3 to 5 #rrggbb colours seen"],"look":"one short sentence about colour grade, contrast and pace","problems":[{"issue":"dark|blurry|shaky|over-compressed|too bright|other","fix":"one short practical fix"}],"pace":"slow|medium|fast","videoCount":4,"sequence":[{"scene":"nature|water|sky|space|city|indoor|abstract|other","mood":"calm|serene|sad|hopeful|joyful|dramatic|dark|neutral","what":"3 to 6 words"}],"copyRequest":"ONE short plain-English request to the editor that makes my project look SIMILAR to the reference but better, using only the editor actions above (darkening for readable text, a fitting sound or effect, pace, background colour; do NOT mention text colour, glow or outline, the app picks those). Do not use verse text. Do not add anything the editor cannot do."}. problems must be empty if the video has no real problem. Do not invent problems.';
+function rDraw(rep,st){const f=Object.keys(st.flags).filter(k=>st.flags[k]),pal=(Array.isArray(rep.palette)?rep.palette:[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x));
+ gv('rrep').innerHTML='<div class="hint"><b>'+esc(rep.description||'')+'</b></div>'+
+ '<div class="hint">Mood: '+esc(rep.mood||'')+' · Scene: '+esc(rep.scene||'')+' · '+(rep.hasPeople?'people seen':'no people')+'</div>'+
+ (pal.length?'<div style="display:flex;gap:6px;margin:6px 0">'+pal.map(c=>'<span title="'+c+'" style="width:26px;height:26px;border-radius:6px;background:'+c+';border:1px solid #fff3"></span>').join('')+'</div>':'')+
+ '<div class="hint">'+esc(rep.look||'')+'</div>'+(Array.isArray(rep.sequence)&&rep.sequence.length?'<div class="hint">Story of the video: '+rep.sequence.slice(0,8).map(x=>esc((x&&x.scene)||'')+(x&&x.mood?' ('+esc(x.mood)+')':'')).join(' → ')+'</div>':'')+
+ '<div class="hint">How it was made: '+st.w+'×'+st.h+' · '+st.dur+' s · '+st.mb+' MB · ~'+st.kbps+' kbps · brightness '+st.brightness+'/255 · sharpness '+st.sharpness+' · blocks '+st.blockiness+' · shake '+st.shakePx+' px'+(st.cuts!=null?' · '+st.cuts+' cuts (~'+st.shotSec+' s per shot)':'')+'</div>'+
+ (f.length?'<div class="hint er">⚠ '+f.map(k=>FLAGT[k]).join(' · ')+'</div>':'<div class="hint ok">✓ No technical problem found.</div>')+
+ ((rep.problems||[]).length?'<ul class="hint" style="margin:6px 0;padding-left:18px">'+rep.problems.slice(0,5).map(p=>'<li><b>'+esc(p.issue)+'</b>: '+esc(p.fix)+'</li>').join('')+'</ul>':'')+
+ (rep.copyRequest?'<div class="hint">The change that will be made: “'+esc(rep.copyRequest)+'”</div>':'')}
+const RMAX=3;RF.items=[];RF.sel=-1;
+async function rThumb(file){const u=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ try{await new Promise((res,rej)=>{const to=setTimeout(rej,8000);v.onloadeddata=()=>{clearTimeout(to);res()};v.onerror=()=>{clearTimeout(to);rej()}});
+  await rseek(v,Math.min((v.duration||1)*.3,(v.duration||1)-.05));const w=200,h=Math.round(w*(v.videoHeight||9)/(v.videoWidth||16)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return c.toDataURL('image/jpeg',.6)}
+ catch(e){return''}finally{URL.revokeObjectURL(u);v.removeAttribute('src');v.load()}}
+function rTiles(){const box=gv('rtiles');box.replaceChildren();
+ for(let i=0;i<RMAX;i++){const it=RF.items[i];
+  if(it){box.append(el('div',{class:'rt f'+(i==RF.sel?' sel':''),role:'button',tabindex:'0',title:it.file.name,onclick:()=>rSelect(i)},
+    it.thumb?el('img',{src:it.thumb,alt:''}):'🎬',
+    el('span',{class:'x',title:'Remove',onclick:e=>{e.stopPropagation();RF.items.splice(i,1);rSelect(Math.min(RF.sel,RF.items.length-1))}},'✕'),
+    it.rep?el('span',{class:'ok'},'✓ checked'):''))}
+  else box.append(el('div',{class:'rt',role:'button',tabindex:'0',title:'Add a reference video',onclick:()=>gv('rfile').click()},'+'))}}
+function rSelect(i){RF.sel=i;const it=RF.items[i];RF.file=it?it.file:null;
+ if(it&&it.rep){RF.rep=it.rep;RF.st=it.st;rDraw(it.rep,it.st);gv('rapply').disabled=!it.rep.copyRequest;rmsg('✓ “'+it.file.name+'” is checked. Press “Make my project similar”.','ok')}
+ else{RF.rep=null;gv('rrep').replaceChildren();gv('rapply').disabled=true;rmsg(it?'“'+it.file.name+'” is added. Press “Check the reference video”.':'Tap a + to add a reference video. You can add up to '+RMAX+'.')}
+ gv('rgo').disabled=!RF.items.some(x=>!x.rep);rTiles()}
+gv('rfile').onchange=async()=>{const fs=[...gv('rfile').files];gv('rfile').value='';let last=-1;
+ for(const f of fs){if(RF.items.length>=RMAX)break;const it={file:f,thumb:'',rep:null,st:null};RF.items.push(it);last=RF.items.length-1;rTiles();it.thumb=await rThumb(f)}
+ if(fs.length>RMAX-RF.items.length+fs.length&&RF.items.length>=RMAX&&fs.length>1)rmsg('Only '+RMAX+' reference videos fit.','er');if(last>=0)rSelect(last)};
+gv('rgo').onclick=async()=>{if(RF.busy||!aiReady())return;const todo=RF.items.filter(x=>!x.rep);if(!todo.length)return;RF.busy=true;gv('rgo').disabled=true;gv('rapply').disabled=true;let n=0,fail='';
+ for(const it of todo){n++;const tag=todo.length>1?'Video '+n+' of '+todo.length+' · ':'';
+  try{rmsg(tag+'1 of 2 · Watching the whole video (this takes a little while)…');const m=await measureRef(it.file);
+   rmsg(tag+'2 of 2 · The AI is looking at the pictures…');const rep=pj(await chatV([...m.frames.map(img=>({img})),{text:RPR(m.stats)}],2500));
+   it.rep=rep;it.st=m.stats;if(!it.thumb)it.thumb='data:image/jpeg;base64,'+m.frames[1];await rSaveStyle(rep,m.stats,m.frames[1],it.file.name)}
+  catch(e){fail=e.message;if(e.status==401||e.status==403)break}
+  rTiles()}
+ RF.busy=false;const cur=RF.items[RF.sel];rSelect(cur&&cur.rep?RF.sel:Math.max(0,RF.items.findIndex(x=>x.rep)));
+ if(fail)rmsg('✗ '+fail+(RF.items.some(x=>x.rep)?' (the others worked)':''),'er')};
+rTiles();
+gv('rapply').onclick=async()=>{if(!RF.rep||!RF.rep.copyRequest||RF.busy||!aiReady())return;const fx=Object.keys(RF.st.flags).filter(k=>RF.st.flags[k]).map(k=>FLAGT[k]).join(', ');
+ const req=String(RF.rep.copyRequest).slice(0,500)+(fx?' (The reference '+fx+'; do not copy that problem, do it better.)':'');
+ await window.askAIx(req,gv('rmsg'));try{await rBeauty('ref')}catch(e){}try{const vc=Math.round(+RF.rep.videoCount);if(vc>=3&&vc<=6){gv('vmev').value=String(vc);toast('Video count set to '+vc+' like the reference. Now press “Pick videos for me”.')}}catch(e){}};
+/* ---- colours: beautiful text ---- */
+const rH2R=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const rR2H=r=>'#'+r.map(x=>Math.round(Math.min(255,Math.max(0,x))).toString(16).padStart(2,'0')).join('');
+function rR2S(r){let[a,b,c]=r.map(x=>x/255);const mx=Math.max(a,b,c),mn=Math.min(a,b,c),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx==a?(b-c)/d+(b<c?6:0):mx==b?(c-a)/d+2:(a-b)/d+4;h*=60}return{h,s,l}}
+function rS2R(h,s,l){h=((h%360)+360)%360;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]}
+const rLum=r=>{const f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(r[0])+.7152*f(r[1])+.0722*f(r[2])};
+const rCon=(a,b)=>{const x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)};
+const rHSL=(h,s,l)=>rR2H(rS2R(h,s,l));
+
+/* from a hue (and the picture brightness 0..1) make text + glow + outline that look good and stay readable */
+const RN={white:'#ffffff',lgray:'#e5e5ea',gray:'#8e8e93',black:'#000000'};
+const rIsNeutral=h=>{if(!/^#[0-9a-f]{6}$/i.test(String(h||'')))return false;return rR2S(rH2R(h)).s<.12};
+function rNeutralLook(name,bgLum){const c=RN[name]||RN.white,lc=rLum(rH2R(c));let gc,gb,sh,oc,ow=3;
+ if(name=='black'){gc='#ffffff';gb=10;sh=0;oc='#ffffff'}
+ else if(name=='gray'){gc='#ffffff';gb=0;sh=12;oc='#000000';ow=4}
+ else{gc=name=='white'?'#ffffff':'#d1d1d6';gb=16;sh=16;oc='#000000'}
+ const ok=rCon(lc,bgLum)>=4.5;if(!ok)ow=Math.min(6,ow+2);
+ const nl=window.__neon|0,SS=window.__shs||{on:0};gb=nl?+(nl*.4).toFixed(1):0;sh=SS.on?SS.size:0;if(nl&&name!='black')gc=c;if(name=='black')ow=0;let shx=SS.col||'#000000';if(shDark(c)&&shDark(shx))shx='#ffffff';const shc=shRgba(shx,(SS.alpha==null?85:SS.alpha)/100),shd=SS.on?SS.dist:undefined,sag=SS.on?SS.ang:undefined,sha=SS.on?SS.alpha:undefined;
+ return{c,gc,oc,gb,ow,sh,shc,shd,sag,sha,shx,ok}}
+/* the text colour is ALWAYS white, light gray or black - the hue arguments are ignored on purpose */
+function rMakeLook(h,s,bgLum){const cw=rCon(1,bgLum),cb=rCon(0,bgLum);return rNeutralLook(cb>cw?'black':(bgLum<.12?'lgray':'white'),bgLum)}
+function rFromPalette(pal){let best=null,bs=-1;pal.filter(x=>/^#[0-9a-f]{6}$/i.test(x)).forEach(x=>{const q=rR2S(rH2R(x)),sc=q.s*(.35+Math.min(q.l,.6));if(q.s>=.2&&sc>bs){bs=sc;best=q}});return best?{h:best.h,s:best.s}:{h:42,s:.8}}
+function rFrameInfo(){const w=96,h=Math.max(8,Math.round(96*cv.height/cv.width)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);const d=c.getContext('2d').getImageData(0,0,w,h).data;let r=0,g=0,b=0,n=w*h;for(let i=0;i<n;i++){r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2]}const avg=[r/n,g/n,b/n];
+ const big=document.createElement('canvas'),k=Math.min(1,512/Math.max(cv.width,cv.height));big.width=Math.round(cv.width*k);big.height=Math.round(cv.height*k);big.getContext('2d').drawImage(cv,0,0,big.width,big.height);
+ return{lum:rLum(avg),avg:rR2H(avg),img:big.toDataURL('image/jpeg',.7).split(',')[1]}}
+const rBMsg=(t,c)=>{const m=gv('rbmsg');m.textContent=t;m.className='hint'+(c=='er'?' er':c=='ok'?' ok':'')};
+function rApplyLook(k){let ts=L.filter(l=>l.type=='text'&&l.q&&l.q.r==='v');if(!ts.length)ts=L.filter(l=>l.type=='text');if(!ts.length)return 0;
+ ts.forEach(l=>{l.c=k.c;l.gc=k.gc;l.gb=k.gb;l.oc=k.oc;l.ow=k.ow;l.sh=k.sh||0;l.shc=k.shc||l.shc;l.shd=k.shd;l.sag=k.sag;l.sha=k.sha;l.shx=k.shx});commit();ui();tl();return ts.length}
+const rNm={'#ffffff':'white','#e5e5ea':'light gray','#8e8e93':'gray','#000000':'black'};
+async function rBeauty(mode){const fi=rFrameInfo();let k=null,why='';
+ if(mode=='ai'){if(!aiReady())return;
+  try{const j=pj(await chatV([{img:fi.img},{text:'This is a frame from my video project (ignore any text already on it). Choose the best text colour for Arabic Quran text placed over this picture. You may ONLY answer white, lightgray, gray or black. Pick the one that is easiest to read and looks elegant on this picture. Reply with ONLY JSON: {"colour":"white|lightgray|gray|black","why":"one short sentence"}.'}],600));
+   const nm={white:'white',lightgray:'lgray',lgray:'lgray',gray:'gray',grey:'gray',black:'black'}[String(j.colour||j.color||'').toLowerCase().replace(/[^a-z]/g,'')];
+   if(nm&&rCon(rLum(rH2R(RN[nm])),fi.lum)>=3){k=rNeutralLook(nm,fi.lum);why=String(j.why||'').slice(0,160)}
+   else why='The AI colour was not readable enough, so the app chose white or black for you.'}
+  catch(e){why='The AI could not help ('+e.message+'). The app chose the colour.'}
+  if(!k)k=rMakeLook(0,0,fi.lum)}
+ else if(mode=='ref'){if(!RF.rep){rBMsg('Check a reference video first (or use a saved style).','er');return}k=rMakeLook(0,0,fi.lum);if(k.c==RN.white&&/calm|serene|hopeful/.test(String(RF.rep.mood||''))&&fi.lum<.5)k=rNeutralLook('lgray',fi.lum);why='Matched to the reference mood, always white, gray or black.'}
+ else k=rNeutralLook(RN[mode]?mode:'white',fi.lum);
+ const n=rApplyLook(k);if(!n){rBMsg('Add some text to the project first.','er');return}
+ rBMsg('✓ '+n+' text layer'+(n>1?'s':'')+' now '+(rNm[k.c]||k.c)+'. '+why+' Tap ↶ to undo.','ok')}
+gv('rbgo').onclick=async()=>{const b=gv('rbgo');b.disabled=true;try{await rBeauty(gv('rbp').value)}catch(e){rBMsg('✗ '+e.message,'er')}b.disabled=false};
+/* ---- saved reference styles ---- */
+async function rSaveStyle(rep,st,thumb,name){if(!db)return;const id='r'+Date.now().toString(36);RF.cur=id;try{await dbPut('refstyle:'+id,{id,name,at:Date.now(),rep,st,thumb})}catch(e){}await rList()}
+let rTry=0;async function rList(){const box=gv('rsaved');box.replaceChildren();if(!db){if(rTry++<20){box.textContent='Loading…';setTimeout(rList,500)}else box.textContent='Saving needs browser storage, which is not available here.';return}
+ let items=[];try{for(const k of await dbKeys())if(String(k).startsWith('refstyle:')){const v=await dbGet(k);if(v)items.push(v)}}catch(e){}
+ items.sort((a,b)=>b.at-a.at);if(!items.length){box.append(el('div',{class:'hint'},'Nothing saved yet.'));return}
+ items.forEach(it=>{const pal=(it.rep.palette||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x));
+  box.append(el('div',{class:'hint',style:'display:flex;gap:8px;align-items:center;margin:6px 0'},
+   el('img',{src:'data:image/jpeg;base64,'+it.thumb,style:'width:56px;height:36px;object-fit:cover;border-radius:6px;background:#000',alt:''}),
+   el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},it.name),el('div',null,(it.rep.mood||'')+' · '+new Date(it.at).toLocaleDateString())),
+   el('div',{style:'display:flex;gap:3px'},...pal.slice(0,4).map(c=>el('span',{style:'width:14px;height:14px;border-radius:4px;background:'+c}))),
+   el('button',{type:'button',onclick:()=>{RF.rep=it.rep;RF.st=it.st;RF.file=null;rDraw(it.rep,it.st);gv('rapply').disabled=!it.rep.copyRequest;rmsg('✓ Saved style “'+it.name+'” is ready. Press “Make my project similar”.','ok')}},'Use'),
+   el('button',{type:'button',onclick:async()=>{try{await dbDel('refstyle:'+it.id)}catch(e){}rList()}},'🗑')))})}
+
+rList();
+window.__ref={measureRef,RF,rMakeLook,rFromPalette,rCon,rLum,rH2R};
+
+
 /* ---------- start ---------- */
 (async()=>{
   try{
@@ -1612,16 +2195,19 @@ async function libBackfill(){
 
 <div id="tkm" role="dialog" aria-label="TikTok description"><div class="tkb">
 <div class="tkh"><b>📝 TikTok description<small id="tks">Built from this video</small></b><button id="tkx" class="tkx" type="button" aria-label="Close">✕</button></div>
+<button type="button" id="tksm" style="width:100%;padding:13px;margin:0 0 4px;border:0;border-radius:12px;background:var(--a);color:#04140d;font-weight:800;font-size:15px;cursor:pointer">✨ One click: text · videos · listen · write</button><div class="hint" id="tksmm" style="margin:0 0 10px">Gemini finds the surah and listens to the reciter, your library videos are picked, then Groq writes the description and hashtags.</div>
 <div class="tkseg" id="tkl"><button type="button" data-l="ar">العربية</button><button type="button" data-l="en">English</button><button type="button" data-l="both" class="on">Both</button></div>
 <div class="tklb">🎙 Reciter <span>shown in the caption and as a hashtag</span></div>
 <div class="rsw" id="rsw"><div class="rsb"><span class="rsi">🔍</span><input id="tkre" type="text" placeholder="Search reciter · ابحث عن القارئ" autocomplete="off" spellcheck="false"><button type="button" id="rsx" class="rsc" aria-label="Clear" hidden>✕</button><button type="button" id="rss" class="rsg">Search</button></div><div class="rsp" id="rsp" hidden></div></div>
+<div class="rsdet"><button type="button" id="rsd" class="tkmini">🎧 Detect the reciter from the sound</button><span id="rsdc"></span><span class="hint" id="rsdm">The AI listens to about 25 seconds of your recitation. Needs a Google Gemini key.</span></div>
+<details class="tkex" id="tkex"><summary>📜 Exported verses · <b id="tkexn">0</b></summary><div id="tkexl"></div><button type="button" id="tkexc" class="tkmini">Clear list</button></details>
 <div class="tklb">Description <span id="tkc"></span></div>
 <textarea id="tkd" spellcheck="false" rows="12"></textarea>
-<div class="tklb" style="margin-top:14px">Hashtags · max 5 <span><button type="button" id="tkai" class="tkmini">✨ AI pick best 5</button></span></div>
+<div class="tklb" style="margin-top:14px">Hashtags · max 7 <span><button type="button" id="tkai" class="tkmini">✨ AI pick best 7</button></span></div>
 <div class="tkchips" id="tkt"></div>
 <div class="tkcnt" id="tkh"></div>
 <div class="tkadd"><input id="tkn" type="text" placeholder="Add your own hashtag" autocomplete="off"><button type="button" id="tka">+ Add</button></div>
-<div class="tkrow"><button type="button" id="tkr">🔄 Another wording</button><button type="button" id="tkk"># Copy tags</button><button type="button" id="tkcp" class="go">📋 Copy all</button></div>
+<div class="tkrow"><button type="button" id="tkr">🔄 Another wording</button><button type="button" id="tkw">✨ AI new text</button><button type="button" id="tkk"># Copy tags</button><button type="button" id="tkcp" class="go">📋 Copy all</button></div>
 <button type="button" id="tkg" class="tkgo">⬆ Copy &amp; open TikTok upload</button>
 <button type="button" id="tkgy" class="tkgo" style="margin-top:8px;background:#ff0000">▶ Copy &amp; open YouTube upload</button>
 <div class="tkst"><span><b>1</b> Copy</span><span><b>2</b> Upload video</span><span><b>3</b> Paste in Description</span></div>
@@ -1631,7 +2217,7 @@ async function libBackfill(){
 const G=id=>document.getElementById(id);
 const arn=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 let D=null,meta=[],lang='both',seed=Math.floor(Math.random()*97),tags=[],ctx=null,aiTok=0;
-const MAXT=5;
+const MAXT=7;
 const getD=()=>{if(!D){try{D=JSON.parse(G('qd').textContent)}catch(e){D={s:[]}}}return D};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const hasText=()=>{try{return L.some(l=>l.type=='text')}catch(e){return false}};
@@ -1713,13 +2299,19 @@ function recInfo(){let v=G('tkre').value.trim();
  if(r)return{ar:r[0],en:r[1],tAr:r[2],tEn:r[3]};
  const ar=/[\u0600-\u06FF]/.test(v),t=ar?slug(v):v.toLowerCase().replace(/[^a-z0-9]/g,'');return t?{ar:v,en:v,tAr:t,tEn:t}:null}
 
-const AR_OPEN=['تلاوة خاشعة تريح القلب 🤍','آيات من الذكر الحكيم تطمئن بها القلوب 🌙','اللهم اجعل القرآن ربيع قلوبنا 🤲','استمع وتدبّر وارتقِ بروحك ✨'];
-const AR_END=['شاركها صدقة جارية 🤲','لا تنسوا الدعاء لنا ولوالدينا 🤍','اكتب سبحان الله لتثبّت الأجر 🌿','انشر الخير يصلك الأجر بإذن الله 🌙'];
-const EN_OPEN=['A calming recitation for your heart 🤍','Words of peace from the Holy Quran 🌙','Take a minute to listen and reflect ✨','A beautiful reminder for today 🤲'];
-const EN_END=['Share it as sadaqah jariyah 🤲','Remember us and our parents in your duas 🤍','Send it to someone who needs peace today 🌿','Tag a friend and spread the reminder 🌙'];
+const AR_OPEN=['تلاوة خاشعة تريح القلب 🤍','آيات من الذكر الحكيم تطمئن بها القلوب 🌙','اللهم اجعل القرآن ربيع قلوبنا 🤲','استمع وتدبّر وارتقِ بروحك ✨','دقيقة مع كلام الله تغيّر يومك 🌿','صوتٌ يلامس القلب وآياتٌ تشرح الصدر 🌙','لحظات سكينة مع القرآن الكريم 🕊️','خذ نفسًا عميقًا واستمع لهذه الآيات 🤍','ما أجمل أن يبدأ يومك بآيات من كتاب الله ✨','إلى كل قلب متعب… هذه الآيات لك 🌿','اجعل لقلبك نصيبًا من القرآن اليوم 🤲','تلاوة تأخذك إلى عالم من الطمأنينة 🌙','استمع بإنصات وجدّد إيمانك 🤍','نورٌ يهدي القلوب وشفاءٌ لما في الصدور ✨','ريّح سمعك وقلبك مع هذه التلاوة 🎧'];
+const AR_END=['شاركها صدقة جارية 🤲','لا تنسوا الدعاء لنا ولوالدينا 🤍','اكتب سبحان الله لتثبّت الأجر 🌿','انشر الخير يصلك الأجر بإذن الله 🌙','أرسلها لمن تحب فالدالّ على الخير كفاعله 🤍','اللهم اجعل القرآن شفيعًا لنا يوم القيامة 🤲','لا تنسَ أن تصلّي على النبي ﷺ 🌹','اكتب «اللهم صلّ وسلّم على نبينا محمد» ✨','دعوة بظهر الغيب لك ولمن شاركها 🤍','اللهم اغفر لنا ولوالدينا وللمسلمين أجمعين 🤲','شاركها مع أهلك وأحبابك 🌿','اجعلها رفيقك قبل النوم 🌙'];
+const AR_RP=['🔁 أعد النشر (Repost) حتى لا تنساها ويتذكّرها غيرك 🤍','🔁 Repost لتجدها متى احتجت إليها 🌿','🔁 أعد نشرها لتبقى معك ويصلك أجرها بإذن الله 🤲','🔁 اضغط Repost كي لا تضيع منك هذه التلاوة 🌙','🔁 Repost الآن… فقد تكون سببًا في طمأنينة قلب 🤍','🔁 أعد النشر ليتذكّر من يراها ويدعو لك 🤲','🔁 لا تنسَ Repost لتعود إليها متى شئت ✨','🔁 Repost ودع الأجر يجري لك بإذن الله 🌿'];
+const EN_OPEN=['A calming recitation for your heart 🤍','Words of peace from the Holy Quran 🌙','Take a minute to listen and reflect ✨','A beautiful reminder for today 🤲','One minute with the words of Allah can change your day 🌿','Let your heart find calm in these verses 🕊️','Press play, breathe, and let the Quran settle your heart 🤍','To every tired heart: this one is for you 🌙','A recitation that brings peace to the soul ✨','Start your day with the words of Allah 🤲','Listen closely, reflect deeply 🌿','Gentle verses for a restless heart 🤍','Pause the noise and listen to this beautiful recitation 🎧','Let these verses be a light for you today ✨'];
+const EN_END=['Share it as sadaqah jariyah 🤲','Remember us and our parents in your duas 🤍','Send it to someone who needs peace today 🌿','Tag a friend and spread the reminder 🌙','Do not forget to send blessings upon the Prophet ﷺ 🌹','Make dua for the one who shared this with you 🤲','May Allah forgive us, our parents and all Muslims 🤍','Share it with your family and loved ones 🌿','Make it your companion before you sleep 🌙','Whoever guides to good earns the same reward 🤍','Say SubhanAllah to keep the reward 🌿'];
+const EN_RP=['🔁 Repost so you never lose it and others remember too 🤍','🔁 Repost this so it comes back to you whenever you need peace 🌿','🔁 Hit Repost, it may be the reason someone finds calm today 🌙','🔁 Repost it so you remember, and they remember you in their duas 🤲','🔁 Do not forget to Repost, keep this reminder close ✨','🔁 Repost now and let the reward keep flowing, in shaa Allah 🌿','🔁 Repost so your friends remember this recitation 🤍','🔁 One tap on Repost keeps this reminder alive 🌙'];
+// never the same wording twice in a row: remembers what was used recently (per device)
+const POOLS={ao:AR_OPEN,ae:AR_END,ar:AR_RP,eo:EN_OPEN,ee:EN_END,er:EN_RP};let WD=null;
+function newWording(){WD={};for(const k in POOLS){let u=[];try{u=JSON.parse(ls.get('mf_used_'+k)||'[]')}catch(e){}const n=POOLS[k].length,keep=u.slice(-Math.floor(n*.6)),c=[];for(let i=0;i<n;i++)if(!keep.includes(i))c.push(i);const i=c[Math.floor(Math.random()*c.length)];WD[k]=i;u.push(i);ls.set('mf_used_'+k,JSON.stringify(u.slice(-n)))}}
+const W=k=>{if(!WD)newWording();return (WD.c&&WD.c[k])||POOLS[k][WD[k]]};
 const SP={1:['الفاتحة'],2:['البقرة'],18:['جمعة_مباركة','fridayreminder'],36:['يس','قلب_القرآن'],55:['الرحمن'],56:['الواقعة'],67:['الملك','المنجية'],112:['قل_هو_الله_احد','الاخلاص'],113:['المعوذتين','رقية_شرعية'],114:['المعوذتين','رقية_شرعية']};
 // best-known Quran hashtags on TikTok, biggest reach first
-const RANK=[['quran','en'],['fyp','x'],['القرآن_الكريم','ar'],['islam','en'],['quranrecitation','en'],['قران','ar'],['تلاوة','ar'],['muslim','en'],['allah','en'],['foryou','x'],['قرآن','ar'],['islamicreminder','en'],['اسلاميات','ar'],['ذكر','ar']];
+const RANK=[['quran','en'],['fyp','x'],['القرآن_الكريم','ar'],['islam','en'],['quranrecitation','en'],['قران','ar'],['تلاوة','ar'],['muslim','en'],['allah','en'],['foryou','x'],['قرآن','ar'],['islamicreminder','en'],['اسلاميات','ar'],['ذكر','ar'],['quranverses','en'],['قران_كريم','ar'],['تلاوة_خاشعة','ar'],['islamicquotes','en']];
 const pick=(a,o=0)=>a[(seed+o)%a.length];
 const slug=s=>String(s).normalize('NFKD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').trim().replace(/[\s\-']+/g,'_').replace(/[^\w\u0600-\u06FF]/g,'');
 const lat=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
@@ -1753,15 +2345,15 @@ function build(){
  const refAr=S.map(m=>'📖 سورة '+m.ar+' · '+(m.ty=='meccan'?'مكية':'مدنية')+' · '+(full(m)?ayN(m.total):(m.a==m.b?'الآية '+arn(m.a):'الآيات '+arn(m.a)+'–'+arn(m.b)))).join('\n');
  const refEn=S.map(m=>'📖 Surah '+m.en+' ('+m.mean+') · '+(full(m)?m.total+' verses':(m.a==m.b?'verse '+m.a:'verses '+m.a+'–'+m.b))).join('\n');
  const rAr=R?'🎙 القارئ: '+R.ar:'',rEn=R?'🎙 Reciter: '+R.en:'';
- const A=S.length?[pick(AR_OPEN),VB,refAr,rAr,pick(AR_END,1)].filter(Boolean).join('\n\n'):[pick(AR_OPEN),ar,rAr,pick(AR_END,1)].filter(Boolean).join('\n');
- const E=S.length?[pick(EN_OPEN),lang=='en'?VB:'',refEn,rEn,pick(EN_END,1)].filter(Boolean).join('\n\n'):[pick(EN_OPEN),en,rEn,pick(EN_END,1)].filter(Boolean).join('\n');
- const desc=lang=='ar'?A:lang=='en'?E:A+'\n\n———\n\n'+E;
+ const A=S.length?[W('ao'),VB,refAr,rAr,W('ae')].filter(Boolean).join('\n\n'):[W('ao'),ar,rAr,W('ae')].filter(Boolean).join('\n');
+ const E=S.length?[W('eo'),lang=='en'?VB:'',refEn,rEn,W('ee')].filter(Boolean).join('\n\n'):[W('eo'),en,rEn,W('ee')].filter(Boolean).join('\n');
+ const body=lang=='ar'?A:lang=='en'?E:A+'\n\n———\n\n'+E,top=lang=='ar'?W('ar'):lang=='en'?W('er'):W('ar')+'\n'+W('er'),desc=top+'\n\n'+body;
  // hashtags: surah + reciter first, then the biggest Quran tags. Max 5 on.
  const useEn=lang=='en',sT=[],spT=[];
  S.forEach(m=>{sT.push(useEn?'surah'+lat(m.en):'سورة_'+slug(m.ar));(SP[m.n]||[]).forEach(x=>{if(useEn===/[a-z]/i.test(x))spT.push(x)})});
  const rT=R?(useEn?R.tEn:R.tAr):'';
  const pool=RANK.filter(x=>lang=='both'||x[1]==='x'||x[1]===(useEn?'en':'ar')).map(x=>x[0]);
- const fixed=uniq([sT[0],rT]);
+ const fixed=uniq([sT[0],rT,R&&lang=='both'?R.tEn:'']);
  const best=uniq([...fixed,...pool]).slice(0,MAXT);
  const extra=uniq([...sT.slice(1),...spT,...pool,...RANK.map(x=>x[0])]).filter(x=>!best.some(b=>b.toLowerCase()==x.toLowerCase()));
  ctx={S,R,fixed,pool,extra,lang};
@@ -1781,7 +2373,7 @@ async function aiPick(auto){
  try{
   const c=ctx,need=MAXT-c.fixed.length,v=c.S.map(m=>'Surah '+m.en+' / سورة '+m.ar+(full(m)?'':' verses '+m.a+'-'+m.b)).join(' + ')||'Quran verses';
   const q='You pick TikTok hashtags for a Quran recitation video.\nVideo: '+v+(c.R?'. Reciter: '+c.R.en+' / '+c.R.ar:'')+'. Caption language: '+(c.lang=='ar'?'Arabic':c.lang=='en'?'English':'Arabic and English')+'.\n'
-   +'Already chosen (do not repeat): '+(c.fixed.join(', ')||'none')+'.\nChoose the '+need+' hashtags with the biggest reach on TikTok for this kind of video that also fit it. Candidates: '+[...c.pool,...c.extra].slice(0,16).join(', ')+'. You may use a different one only if you are sure it is more popular and relevant.\n'
+   +'Already chosen (do not repeat): '+(c.fixed.join(', ')||'none')+'.\nChoose the '+need+' hashtags with the biggest reach on TikTok for this kind of video that also fit it.'+(c.R?' At least 2 of them must be tags that fans of this reciter really search and use (his name or famous nickname in Arabic or English spelling, his recitation style) but only real, popular tags.':'')+' Candidates: '+[...(window.__vtags||[]),...c.pool,...c.extra].slice(0,18).join(', ')+'.'+(window.__scene?' The video on screen shows: '+window.__scene+'. Include 1 or 2 tags that match what is on screen.':'')+' You may use a different one only if you are sure it is more popular and relevant.\n'
    +'Rules: no # sign, no spaces (use _), letters/digits/underscore only. Reply with ONLY a JSON array of exactly '+need+' strings.';
   const out=await chat(q,200),m=/\[[\s\S]*?\]/.exec(out);if(!m)throw 0;
   const ai=JSON.parse(m[0]).map(clean).filter(Boolean);if(my!==aiTok)return;
@@ -1789,7 +2381,7 @@ async function aiPick(auto){
   tags=[...best.map(t=>({t,on:true})),...uniq([...old,...c.extra]).filter(x=>!best.some(z=>z.toLowerCase()==x.toLowerCase())).slice(0,7).map(t=>({t,on:false}))];
   chips();stat('✨ AI picked these '+MAXT+' for your video · '+MAXT+' / '+MAXT);
  }catch(e){if(my===aiTok){if(!auto)note('The AI could not answer. Using the built-in ranking.');stat()}}
- finally{b.disabled=false;b.textContent='✨ AI pick best 5'}}
+ finally{b.disabled=false;b.textContent='✨ AI pick best 7'}}
 function openCap(){fill(true);G('tkm').classList.add('o')}
 const closeCap=()=>G('tkm').classList.remove('o');
 async function copy(v){try{await navigator.clipboard.writeText(v);return true}catch(e){}
@@ -1801,10 +2393,129 @@ const YT='https://www.youtube.com/upload';
 async function goYT(){if(!G('tkm').classList.contains('o'))fill(false);const ok=await copy(compose());window.open(YT,'_blank','noopener');note(ok?'Description copied. Paste it on YouTube':'Open 📝 Caption and copy the description')}
 G('cpo').onclick=openCap;G('tkx').onclick=closeCap;G('ttb').onclick=goTT;G('tkg').onclick=goTT;G('ytb').onclick=goYT;G('tkgy').onclick=goYT;G('tkai').onclick=()=>aiPick(false);
 G('tkm').addEventListener('click',e=>{if(e.target===G('tkm'))closeCap()});
-G('tkr').onclick=()=>{seed++;TA.value=build().desc;stat()};
+G('tkr').onclick=()=>{newWording();TA.value=build().desc;stat()};
+G('tkw').onclick=async()=>{if(typeof AI==='undefined'||!AI.p){note('Connect an AI key first: ✨ AI → step 1');return}
+ const b=G('tkw'),o=b.textContent;b.disabled=true;b.textContent='✨ Writing…';
+ try{if(!ctx)build();const c=ctx,v=c.S.map(m=>'Surah '+m.en+(full(m)?'':' verses '+m.a+'-'+m.b)).join(' + ')||'Quran verses';
+  let used=[];try{used=JSON.parse(ls.get('mf_ai_used')||'[]')}catch(e){}
+  const avoid=[...used.slice(-8),...['ao','eo'].map(k=>POOLS[k][WD[k]])].join(' | ');
+  const q='Write fresh, warm, respectful opening and closing lines for the description of a Quran recitation video.\nVideo: '+v+(c.R?'. Reciter: '+c.R.en:'')+'.'+(window.__scene?' The video on screen shows: '+window.__scene+', so let the lines fit that mood.':'')+'\nReturn ONLY a JSON object with keys ao, ae, eo, ee. ao = Arabic opening line, ae = Arabic closing line (a dua or an invitation to share), eo = English opening line, ee = English closing line. Each under 90 characters, ending with one emoji. No hashtags, no Quran quotes, no hadith quotes. Do not reuse any of these lines: '+avoid;
+  const out=await chat(q,500),m=/\{[\s\S]*\}/.exec(out);if(!m)throw 0;const j=JSON.parse(m[0]),ks=['ao','ae','eo','ee'];
+  if(!ks.every(k=>typeof j[k]==='string'&&j[k].trim().length>5&&j[k].length<200&&!used.includes(j[k])))throw 0;
+  WD.c={};ks.forEach(k=>WD.c[k]=j[k].trim());ls.set('mf_ai_used',JSON.stringify([...used,...ks.map(k=>j[k])].slice(-40)));
+  TA.value=build().desc;stat('✨ New text written by the AI')}
+ catch(e){note('The AI could not write new text. Try 🔄 Another wording.')}
+ finally{b.disabled=false;b.textContent=o}};
 G('tkcp').onclick=async()=>flash(G('tkcp'),await copy(compose()));
 G('tkk').onclick=async()=>flash(G('tkk'),await copy(tags.filter(x=>x.on).map(x=>'#'+x.t).join(' ')));
 TA.addEventListener('input',()=>stat());
+const BUSY=/high demand|overload|unavailable|temporar|503|429|quota|rate.?limit|try again/i;
+async function gemAudio(q,data){const ms=[AI.m,...(AI.ok||[])].filter((m,i,a)=>m&&/gemini/i.test(m)&&a.indexOf(m)==i).slice(0,4);if(!ms.length)ms.push(AI.m);let last;
+ for(const m of ms){for(let k=0;k<3;k++){try{return await aj('gemini',AI.k,'/models/'+m+':generateContent',{contents:[{parts:[{inlineData:{mimeType:'audio/wav',data}},{text:q}]}],generationConfig:{maxOutputTokens:1500,temperature:0}})}
+   catch(e){last=e;const msg=String(e&&e.message||e);if(BUSY.test(msg)||e.status==503||e.status==429){if(k<2)await new Promise(r=>setTimeout(r,k?4000:1500));else break;continue}if(e.status==404||/not found|not supported|unsupported/i.test(msg))break;throw e}}}
+ const e=new Error('Gemini is busy right now (too many people are using it). Please try again in a minute.');e.busy=true;throw e}
+function recWav(){const B=AU&&AU.buf;if(!B)throw new Error('Add the recitation sound first (Sound tab).');
+ const sr=16000,len=Math.min(25,B.duration),ws=Math.max(0,Math.min(B.duration-len,B.duration/2-len/2)),oc=new OfflineAudioContext(1,Math.ceil(len*sr),sr),sc=oc.createBufferSource();sc.buffer=B;sc.connect(oc.destination);sc.start(0,ws,len);
+ return oc.startRendering().then(r=>{const f=r.getChannelData(0),n=f.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+  const u=new Uint8Array(ab);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)})}
+function useReciter(name){G('tkre').value=name;G('tkre').dispatchEvent(new Event('change'));if(typeof AI!=='undefined'&&AI.p&&AI.k)aiPick(true)}
+async function detectReciter(){const m=G('rsdm'),c=G('rsdc'),b=G('rsd');c.textContent='';
+ try{if(typeof AI==='undefined'||!AI.p||!AI.k)throw new Error('Connect an AI key first: ✨ AI → step 1.');
+  if(AI.p!=='gemini')throw new Error('Only Google Gemini can listen to sound. Add a free Gemini key in ✨ AI → step 1, or search the reciter by name below.');
+  b.disabled=true;m.textContent='🎧 Listening to your recitation…';const data=await recWav();
+  const q='Listen to this Quran recitation. Which famous reciter (qari) is it? Compare the voice, the style (murattal, mujawwad, hadr) and the way of reading. Reply with ONLY JSON: {"candidates":[{"name_en":"","name_ar":"","confidence":0}]} with up to 3 candidates, most likely first, confidence 0 to 100. If you do not recognise the voice, return an empty candidates list. Never invent a reciter.';
+  const j=await gemAudio(q,data);
+  const tx=j.candidates[0].content.parts.map(x=>x.text||'').join(''),mm=/\{[\s\S]*\}/.exec(tx);if(!mm)throw new Error('The AI gave no answer.');
+  const cand=(JSON.parse(mm[0]).candidates||[]).filter(x=>x&&(x.name_en||x.name_ar)).slice(0,3);
+  if(!cand.length){m.textContent='The AI could not recognise this voice. Search the reciter by name above.';return}
+  m.textContent='The AI’s guess (it can be wrong, please check). Tap the right reciter:';
+  cand.forEach(x=>{const r=findRC((x.name_ar||'')+' '+(x.name_en||'')),nm=r?r[0]:(x.name_ar||x.name_en),bt=document.createElement('button');bt.type='button';bt.className='tkmini';bt.textContent=(r?r[1]:(x.name_en||x.name_ar))+' · '+Math.round(+x.confidence||0)+'%';bt.onclick=()=>{useReciter(nm);m.textContent='✓ '+bt.textContent.split(' · ')[0]+' chosen. The hashtags are being picked for this reciter…'};c.appendChild(bt)});
+ }catch(e){m.textContent='⚠ '+(e&&e.message||'Could not detect the reciter.')}finally{b.disabled=false}}
+G('rsd').onclick=detectReciter;
+/* ===== ONE CLICK: Gemini looks + listens, Grok writes ===== */
+async function withProv(p,fn){const e=(typeof KEYS!=='undefined'?KEYS:[]).find(x=>x.p==p);if(!e)throw new Error('NOKEY:'+p);
+ const bak={...AI};try{for(const x in AI)delete AI[x];Object.assign(AI,{p:e.p,k:e.k,m:e.m,ok:e.ok,oks:e.oks,stt:e.stt,tts:e.tts});return await fn()}finally{for(const x in AI)delete AI[x];Object.assign(AI,bak)}}
+const hasKey=p=>typeof KEYS!=='undefined'&&KEYS.some(x=>x.p==p);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let LOOKC={};try{LOOKC=JSON.parse(ls.get('mf_look')||'{}')}catch(e){LOOKC={}}
+async function snapAt(tm){const t0=t,pl=play,hid=L.filter(l=>l.sil||l.type=='text'||l.type=='fx'),sv=hid.map(l=>l.op);play=0;hid.forEach(l=>l.op=0);
+ try{t=tm;draw();await wait(550);draw();await wait(120);draw();const w=384,h=Math.round(w*cv.height/cv.width),k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(cv,0,0,w,h);return k.toDataURL('image/jpeg',.72).split(',')[1]}
+ finally{hid.forEach((l,i)=>l.op=sv[i]);t=t0;play=pl;try{draw()}catch(e){}}}
+async function lookVideos(say){const vs=L.filter(l=>l.type=='vid'&&!l.sil),keyOf=l=>String(l.lib||l.name||l.id),seen=new Set(),todo=[];
+ vs.forEach(l=>{const k=keyOf(l);if(!LOOKC[k]&&!seen.has(k)){seen.add(k);todo.push(l)}});
+ const known=new Set(vs.map(keyOf).filter(k=>LOOKC[k])).size,fresh=todo.slice(0,8);
+ if(fresh.length){say('3/5 Gemini is looking at '+fresh.length+' new video'+(fresh.length>1?'s':'')+(known?' (and already knows '+known+')':'')+'…');
+  const parts=[];for(let i=0;i<fresh.length;i++){const l=fresh[i],img=await snapAt(l.s+Math.max(.2,Math.min((l.e-l.s)/2,l.e-l.s-.2)));parts.push({text:'Picture '+(i+1)+':'},{img})}
+  parts.push({text:'These are frames from the background videos of my Quran recitation video (ignore any text on them). For every picture reply with ONLY a JSON array of objects like {"i":1,"scene":"sunset over the sea","mood":"calm","tags":["sunset","sea","nature"]}. scene = 2 to 5 words of what you really see. tags = 3 popular English TikTok hashtag words (no #, no spaces) that fit exactly what is visible.'});
+  let out;if(hasKey('gemini'))out=await withProv('gemini',()=>chatV(parts,1500));else if(typeof VIS!=='undefined'&&VIS.includes(AI.p))out=await chatV(parts,1500);else throw new Error('No AI that can look at pictures. Add a Gemini key in ✨ AI → step 1.');
+  const m=/\[[\s\S]*\]/.exec(out);if(!m)throw new Error('Gemini gave no answer about the videos.');
+  JSON.parse(m[0]).forEach(o=>{const l=fresh[(+o.i||0)-1];if(l&&o.scene)LOOKC[keyOf(l)]={scene:String(o.scene).slice(0,60),mood:String(o.mood||'').slice(0,30),tags:(o.tags||[]).map(clean).filter(Boolean).slice(0,4)}});
+  const ks=Object.keys(LOOKC);if(ks.length>80)ks.slice(0,ks.length-80).forEach(k=>delete LOOKC[k]);ls.set('mf_look',JSON.stringify(LOOKC))}
+ const all=vs.map(l=>LOOKC[keyOf(l)]).filter(Boolean);
+ window.__scene=uniq(all.map(x=>x.scene+(x.mood?' ('+x.mood+')':''))).slice(0,5).join('; ');window.__vtags=uniq(all.flatMap(x=>x.tags)).slice(0,8);
+ return{n:fresh.length,known,count:all.length}}
+async function recCands(){const data=await recWav();
+ const q='Listen to this Quran recitation. Which famous reciter (qari) is it? Compare the voice, the style (murattal, mujawwad, hadr) and the way of reading. Reply with ONLY JSON: {"candidates":[{"name_en":"","name_ar":"","confidence":0}]} with up to 3 candidates, most likely first, confidence 0 to 100. If you do not recognise the voice, return an empty candidates list. Never invent a reciter.';
+ const j=await gemAudio(q,data);
+ const tx=j.candidates[0].content.parts.map(x=>x.text||'').join(''),mm=/\{[\s\S]*\}/.exec(tx);if(!mm)throw new Error('The AI gave no answer.');
+ return(JSON.parse(mm[0]).candidates||[]).filter(x=>x&&(x.name_en||x.name_ar)).slice(0,3)}
+let LISK='';
+/* ===== remember the "5 · Fit the text to the sound" choices, and use them in the one click ===== */
+const FITIDS=['agr','apos','atc','aol','aoc'],fitVal=id=>{const e=document.getElementById(id);return e?e.value:''};
+function fitSave(){try{const o={};FITIDS.forEach(id=>{const e=document.getElementById(id);if(e)o[id]=e.value});localStorage.setItem('mf_fit',JSON.stringify(o))}catch(e){}}
+function fitLoad(){try{const o=JSON.parse(localStorage.getItem('mf_fit')||'null');if(!o)return;FITIDS.forEach(id=>{const e=document.getElementById(id);if(e&&o[id]!=null&&e.value!==o[id]){e.value=o[id];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}})}catch(e){}}
+FITIDS.forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener('change',fitSave);e.addEventListener('input',fitSave)}});
+['atcs','aocs','afit'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('click',()=>setTimeout(fitSave,0))});
+fitLoad();
+const fitWords=()=>({w:'1',t:'1',l:'full',p:'smart'}[fitVal('agr')]||'smart');
+function applyFitStyle(){let saved=false;try{saved=!!localStorage.getItem('mf_fit')}catch(e){}if(!saved)return;
+ const c=fitVal('atc'),ow=+fitVal('aol')||0,oc=fitVal('aoc'),pos=fitVal('apos'),hex=/^#[0-9a-f]{6}$/i;
+ L.filter(l=>l.q&&l.q.r==='v').forEach(l=>{if(hex.test(c))l.c=c;l.ow=(hex.test(c)&&shDark(c))?0:ow;if(l.ow&&hex.test(oc))l.oc=oc;if(l.sh)shFix(l);if(pos!=='c'&&!(l.kf&&l.kf.y&&l.kf.y.length))l.y=cv.height*(pos==='u'?.28:.72)});
+ commit();ui();tl()}
+async function oneClick(){const b=G('tksm'),m=G('tksmm'),say=x=>m.textContent=x,rep=[];b.disabled=true;
+ const nice=e=>e&&e.busy?'Gemini is busy right now, click again in a minute':String(e&&e.message||e);
+ const vids=()=>L.some(l=>l.type=='vid'&&!l.sil);
+ try{
+  // 1 TEXT: find the surah + verses from the sound and put the Quran text on the timeline, timed to the recitation
+  try{if(L.some(l=>l.q))rep.push('Quran text already on the timeline');
+   else if(!AU.buf)rep.push('⚠ text: add the recitation sound first (Sound tab)');
+   else if(!hasKey('gemini')||typeof window.qIdent!=='function')rep.push('⚠ text: add a Gemini key to recognise the surah');
+   else{say('1/5 Gemini is finding the surah and verses…');const id=await withProv('gemini',()=>window.qIdent());
+    if(!id.surah||id.confidence<40)rep.push('⚠ text: the surah was not recognised, pick it by hand in 📖 Quran');
+    else{say('1/5 Putting '+id.name+' '+id.from+'–'+id.to+' on the timeline…');const wp=hasKey('groq')?'groq':'gemini';
+     await withProv(wp,()=>window.qAddX({surah:id.surah,from:id.from,to:id.to,words:fitWords(),sync:true}));applyFitStyle();
+     rep.push(L.some(l=>l.q)?'text: '+id.name+' '+id.from+'–'+id.to+(id.confidence<70?' ('+Math.round(id.confidence)+'% sure, please check)':''):'⚠ text: could not place the verses')}}}
+  catch(e){rep.push('⚠ text: '+nice(e))}
+  // 2 VIDEOS: pick from your library and place them
+  try{if(vids())rep.push('videos already on the timeline');
+   else if(typeof window.mvGo!=='function')rep.push('⚠ videos: not available');
+   else{say('2/5 Picking videos from your library…');await window.mvGo();rep.push(vids()?'videos picked from your library':'⚠ videos: none were picked (see the message in 🎞 Videos)')}}
+  catch(e){rep.push('⚠ videos: '+nice(e))}
+  // 3 LOOK
+  try{if(!vids())rep.push('nothing to look at yet');else{const r=await lookVideos(say);rep.push(r.n?'looked at '+r.n+' new video'+(r.n>1?'s':''):'videos already known ('+r.known+')')}}
+  catch(e){rep.push('⚠ look: '+nice(e))}
+  // 4 LISTEN
+  try{const key=AU.buf?AU.name+'|'+AU.buf.duration:'';
+   if(!AU.buf)rep.push('no recitation sound to listen to');
+   else if(G('tkre').value.trim()&&LISK===key)rep.push('reciter already chosen');
+   else if(!hasKey('gemini'))rep.push('⚠ listen: add a Gemini key to recognise the voice');
+   else{say('4/5 Gemini is listening to the reciter…');const c=await withProv('gemini',recCands);LISK=key;
+    if(!c.length)rep.push('the voice was not recognised, search the reciter by name');
+    else if((+c[0].confidence||0)>=60){const r=findRC((c[0].name_ar||'')+' '+(c[0].name_en||''));G('tkre').value=r?r[0]:(c[0].name_ar||c[0].name_en);G('tkre').dispatchEvent(new Event('change'));rep.push('reciter: '+(r?r[1]:(c[0].name_en||c[0].name_ar))+' ('+Math.round(+c[0].confidence)+'%)')}
+    else rep.push('not sure about the voice ('+(c[0].name_en||c[0].name_ar)+', '+Math.round(+c[0].confidence||0)+'%), use 🎧 Detect to choose')}}
+  catch(e){rep.push('⚠ listen: '+nice(e))}
+  // 5 WRITE
+  const wp=['groq','xai'].find(hasKey);say('5/5 '+(wp?PV[wp].n:'The AI')+' is writing the text and hashtags…');fill(true);
+  const write=async()=>{await aiPick(true);await G('tkw').onclick()};
+  try{if(wp){await withProv(wp,write);rep.push('description + hashtags written by '+PV[wp].n)}
+   else if(typeof AI!=='undefined'&&AI.p){await write();rep.push('description + hashtags written by '+(PV[AI.p]?PV[AI.p].n:'the AI'))}
+   else rep.push('⚠ write: connect an AI key first')}
+  catch(e){rep.push('⚠ write: '+nice(e))}
+  say('Done · '+rep.join(' · '));
+ }finally{b.disabled=false}}
+G('tksm').onclick=oneClick;
 G('tkre').addEventListener('change',()=>{ls.set('mf_reciter',G('tkre').value.trim());fill(true)});
 function addTag(){const v=clean(G('tkn').value);if(!v)return;const e=tags.find(x=>x.t.toLowerCase()===v.toLowerCase());
  if(e){if(!e.on&&onN()<MAXT)e.on=true}else tags.push({t:v,on:onN()<MAXT});
@@ -1812,8 +2523,38 @@ function addTag(){const v=clean(G('tkn').value);if(!v)return;const e=tags.find(x
 G('tka').onclick=addTag;G('tkn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag()}});
 G('tkl').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;G('tkl').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fill(true)};
 let was=G('ex').textContent;
-new MutationObserver(()=>{const n=G('ex').textContent;if(/^Exporting/.test(was)&&n==='Export')setTimeout(openCap,700);was=n}).observe(G('ex'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{const n=G('ex').textContent;if(/^Exporting/.test(was)&&n==='Export')setTimeout(()=>{newWording();openCap()},700);was=n}).observe(G('ex'),{childList:true,characterData:true,subtree:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G('tkm').classList.contains('o'))closeCap()});
+// ===== remember exported verses: each verse is exported only once (asks before repeating) =====
+const EXK='mf_exported';
+const exList=()=>{try{const a=JSON.parse(ls.get(EXK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const exSave=a=>ls.set(EXK,JSON.stringify(a.slice(-500)));
+const vName=m=>'Surah '+m.en+' ('+m.ar+') · '+(m.a==m.b?'verse '+m.a:'verses '+m.a+'–'+m.b);
+const dFmt=t=>{try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}catch(e){return''}};
+function exHits(S){const l=exList(),o=[];S.forEach(m=>l.forEach(x=>{if(x.n===m.n&&x.a<=m.b&&m.a<=x.b)o.push({m,x})}));return o}
+function exRender(){const l=exList(),box=G('tkexl');G('tkexn').textContent=l.length;box.innerHTML='';
+ if(!l.length){box.textContent='Nothing exported yet.';return}
+ for(let i=l.length-1;i>=0;i--){const x=l[i],s0=getD().s[x.n-1],d=document.createElement('div');d.className='exi';
+  d.textContent='Surah '+(s0?s0[2]:x.n)+' · '+(x.a==x.b?'verse '+x.a:'verses '+x.a+'–'+x.b)+' · '+dFmt(x.t);
+  const b=document.createElement('button');b.type='button';b.textContent='✕';b.title='Remove from the list';
+  b.onclick=()=>{const k=exList();k.splice(i,1);exSave(k);exRender()};d.appendChild(b);box.appendChild(d)}}
+function exRecord(S){const l=exList();S.forEach(m=>{const j=l.findIndex(x=>x.n===m.n&&x.a===m.a&&x.b===m.b);if(j>=0)l.splice(j,1);l.push({n:m.n,a:m.a,b:m.b,t:Date.now()})});exSave(l);exRender();note('✅ Saved to your exported verses')}
+let pendEx=null,xvObs=false;
+function watchDone(){if(xvObs||!G('xv'))return;xvObs=true;
+ new MutationObserver(()=>{if(pendEx&&/started downloading/.test(G('xv').textContent)){const p=pendEx;pendEx=null;exRecord(p)}}).observe(G('xv'),{childList:true,subtree:true,characterData:true})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xgo,#xold');if(!b)return;
+ const fm=b.id=='xold'?'webm':(((document.querySelector('#xpm [data-fmt].xsel'))||{}).dataset||{}).fmt;
+ if(fm!=='mp4'&&fm!=='webm'){pendEx=null;return}
+ let S=[];try{S=segs()}catch(x){}
+ pendEx=S.length?S:null;if(!S.length)return;watchDone();
+ const h=exHits(S);if(!h.length)return;
+ const lines=[...new Set(h.map(({m,x})=>'• '+vName(m)+' (exported '+dFmt(x.t)+')'))].join('\n');
+ if(!confirm('⚠ You already exported this verse:\n\n'+lines+'\n\nOK = export it again\nCancel = stop')){e.stopPropagation();e.preventDefault();pendEx=null}},true);
+let w2=G('ex').textContent;
+new MutationObserver(()=>{const n=G('ex').textContent;if(/^Exporting/.test(w2)&&n==='Export'&&pendEx){const p=pendEx;pendEx=null;exRecord(p)}w2=n}).observe(G('ex'),{childList:true,characterData:true,subtree:true});
+G('qadd').addEventListener('click',()=>{const m=snap();if(!m)return;const h=exHits([m]);if(h.length)note('⚠ You already exported this verse ('+dFmt(h[0].x.t)+')')},true);
+G('tkexc').onclick=()=>{if(exList().length&&confirm('Clear the whole list of exported verses?')){exSave([]);exRender()}};
+exRender();
 })();
 </script>
 <style id="ui2">
